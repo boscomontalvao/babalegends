@@ -125,7 +125,7 @@ public class MatchService {
         ensureScheduled(match);
         long confirmedCount = attendanceService.countMatchConfirmed(matchId);
         if (match.getScheduledAt().isAfter(LocalDateTime.now())) {
-            throw new ConflictException("Cannot complete a match that doesn't happen;");
+            throw new ConflictException("Cannot complete a match that hasn't happened yet");
         }
         match.setCompletedAt(Instant.now());
         match.setStatus(MatchStatus.COMPLETED);

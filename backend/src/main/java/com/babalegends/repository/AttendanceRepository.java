@@ -46,10 +46,10 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
     @Query("""
             select new com.babalegends.dto.MatchConfirmedCountDto(a.match.id, count(a))
             from Attendance a
-            where a.match.id = :matchIds and a.status = :status
+            where a.match.id in :matchIds and a.status = :status
             group by a.match.id
             """)
-    List<MatchConfirmedCountDto> countByMatchId(Collection<UUID> matchId, AttendanceStatus status);
+    List<MatchConfirmedCountDto> countByMatchId(Collection<UUID> matchIds, AttendanceStatus status);
 
     @Modifying(flushAutomatically = true)
     @Query("""

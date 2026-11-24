@@ -1,35 +1,100 @@
-backend/HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# ==========================================
+# GERAL / SISTEMA / EDITORES
+# ==========================================
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.history/*
 
-### STS ###
+# IDEs
+.idea/
+*.iws
+*.iml
+*.ipr
 .apt_generated
 .classpath
 .factorypath
 .project
 .settings
+.settings/
 .springBeans
 .sts4-cache
+.c9/
+*.launch
+*.sublime-workspace
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
 
-### IntelliJ IDEA ###
-.idea/
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
+# Visual Studio Code
 .vscode/
 
+# ==========================================
+# IA / AGENTES / ASSISTENTES (Antigravity, Cursor, Copilot, etc.)
+# ==========================================
+# Pastas de agentes, skills e prompts
+agents/
+.agents/
+skills/
+.skills/
+prompts/
+.prompts/
+graphify-out/
+.graphifyignore
+skills-lock.json
+
+# Arquivos e instruções de agentes
+*agent*.md
+*Agent*.md
+*AGENT*.md
+*skill*.md
+*Skill*.md
+*SKILL*.md
+CLAUDE.md
+copilot-instructions.md
+.cursorrules
+
+# Configurações e ferramentas de IA
+.gemini/
+.antigravity/
+.cursor/
+.claude/
+.windsurf/
+.codeium/
+.aider*
+.roo/
+.roomodes
+
+# ==========================================
+# BACKEND (Spring Boot / Maven / Java)
+# ==========================================
+backend/HELP.md
+target/
+build/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
 uploads/
+
+# ==========================================
+# FRONTEND (Angular / Node.js)
+# ==========================================
+node_modules/
+dist/
+tmp/
+out-tsc/
+bazel-out/
+.angular/
+.sass-cache/
+connect.lock
+coverage/
+libpeerconnection.log
+testem.log
+typings/
+__screenshots__/
