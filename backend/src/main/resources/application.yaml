@@ -30,7 +30,10 @@ jwt:
 # Image handler
 app:
   storage:
-    type: local
+    type: s3
+    s3:
+      bucket: babalegends-bucket
+      region: us-east-1
   upload-dir: ./uploads
   public-base-url: http://localhost:8080
   voting:
