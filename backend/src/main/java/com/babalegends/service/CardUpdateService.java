@@ -2,8 +2,8 @@ package com.babalegends.service;
 
 import com.babalegends.domain.CardEvolutionCalculator;
 import com.babalegends.domain.Score;
+import com.babalegends.entity.GroupUserAttributes;
 import com.babalegends.entity.Match;
-import com.babalegends.entity.PlayerAttributes;
 import com.babalegends.entity.User;
 import com.babalegends.entity.enums.MatchStatus;
 import com.babalegends.entity.enums.VoteCategory;
@@ -21,6 +21,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -31,7 +32,9 @@ public class CardUpdateService {
     private final MatchRepository matchRepository;
     private final VoteRepository voteRepository;
     private final AttendanceService attendanceService;
-    private final PlayerAttributesService playerAttributesService;
+    private final GroupService groupService;
+    private final GroupUserAttributesService groupUserAttributesService;
+    private final UserAttributesService userAttributesService;
     private final CardEvolutionCalculator cardEvolutionCalculator;
 
     @Value("${app.voting.window-hours:48}")
@@ -51,11 +54,17 @@ public class CardUpdateService {
             return;
         }
 
+        UUID groupId = match.getGroup().getId();
         List<UUID> participantsIds = attendanceService.listConfirmedUsers(matchId).stream()
                 .map(User::getId)
                 .toList();
 
-        Map<UUID, PlayerAttributes> cardsByPlayerId = playerAttributesService.getAttributesByUserIds(participantsIds);
+        Map<UUID, GroupUserAttributes> cardsByPlayerId = groupUserAttributesService.getForUpdateByUserIds(groupId, participantsIds);
+        if (cardsByPlayerId.size() < participantsIds.size()) {
+            log.warn("Missing group card for {} participant(s) in match {} (group {})",
+                    participantsIds.size() - cardsByPlayerId.size(), matchId, groupId);
+        }
+
         Map<UUID, Map<VoteCategory, Integer>> currentCards = new HashMap<>();
         cardsByPlayerId.forEach((playerId, card) -> currentCards.put(playerId,
                 mapAttributesToVoteCategories(card)));
@@ -63,34 +72,41 @@ public class CardUpdateService {
                 .map(vote -> new Score(vote.getVoted().getId(), vote.getCategory(), vote.getScore()))
                 .toList();
 
-        Map<UUID, Map<VoteCategory, Integer>> newCards = cardEvolutionCalculator.evolve(currentCards, scores);
-        newCards.forEach((playerId, newValues) ->
-                updateCard(cardsByPlayerId.get(playerId), newValues));
+        CardEvolutionCalculator.EvolutionResult evolution = cardEvolutionCalculator.evolveDetailed(currentCards, scores);
+        evolution.cards().forEach((playerId, newValues) -> {
+            GroupUserAttributes card = cardsByPlayerId.get(playerId);
+            updateCard(card, newValues);
+            if (evolution.calibratedPlayers().contains(playerId)) {
+                card.setCalibrated(true);
+            }
+        });
+
+        Set<UUID> activeCalibratedPlayers = groupService.filterActiveMemberIds(groupId, evolution.calibratedPlayers());
+        userAttributesService.recalculateProfiles(activeCalibratedPlayers);
 
         match.setVotesAppliedAt(Instant.now());
-        log.info("Applied {} scores from match {} to {} cards", scores.size(),
-                matchId, cardsByPlayerId.size());
+        log.info("Applied {} scores from match {} to {} group cards ({} calibrated)",
+                scores.size(), matchId, cardsByPlayerId.size(), evolution.calibratedPlayers().size());
     }
 
-    private Map<VoteCategory, Integer> mapAttributesToVoteCategories(PlayerAttributes playerAttributes) {
+    private Map<VoteCategory, Integer> mapAttributesToVoteCategories(GroupUserAttributes groupAttributes) {
         Map<VoteCategory, Integer> attributeValues = new EnumMap<>(VoteCategory.class);
-        attributeValues.put(VoteCategory.PACE, (int) playerAttributes.getPace());
-        attributeValues.put(VoteCategory.SHOOTING, (int) playerAttributes.getShooting());
-        attributeValues.put(VoteCategory.PASSING, (int) playerAttributes.getPassing());
-        attributeValues.put(VoteCategory.DRIBBLING, (int) playerAttributes.getDribbling());
-        attributeValues.put(VoteCategory.DEFENDING, (int) playerAttributes.getDefending());
-        attributeValues.put(VoteCategory.PHYSICALITY, (int) playerAttributes.getPhysicality());
+        attributeValues.put(VoteCategory.PACE, (int) groupAttributes.getPace());
+        attributeValues.put(VoteCategory.SHOOTING, (int) groupAttributes.getShooting());
+        attributeValues.put(VoteCategory.PASSING, (int) groupAttributes.getPassing());
+        attributeValues.put(VoteCategory.DRIBBLING, (int) groupAttributes.getDribbling());
+        attributeValues.put(VoteCategory.DEFENDING, (int) groupAttributes.getDefending());
+        attributeValues.put(VoteCategory.PHYSICALITY, (int) groupAttributes.getPhysicality());
         return attributeValues;
     }
 
-    private void updateCard(PlayerAttributes playerAttributes, Map<VoteCategory, Integer> newValues) {
-        playerAttributes.setPace(newValues.get(VoteCategory.PACE).shortValue());
-        playerAttributes.setShooting(newValues.get(VoteCategory.SHOOTING).shortValue());
-        playerAttributes.setPassing(newValues.get(VoteCategory.PASSING).shortValue());
-        playerAttributes.setDribbling(newValues.get(VoteCategory.DRIBBLING).shortValue());
-        playerAttributes.setDefending(newValues.get(VoteCategory.DEFENDING).shortValue());
-        playerAttributes.setPhysicality(newValues.get(VoteCategory.PHYSICALITY).shortValue());
-        playerAttributes.setOverall(newValues.get(VoteCategory.OVERALL).shortValue());
+    private void updateCard(GroupUserAttributes groupAttributes, Map<VoteCategory, Integer> newValues) {
+        groupAttributes.setPace(newValues.get(VoteCategory.PACE).shortValue());
+        groupAttributes.setShooting(newValues.get(VoteCategory.SHOOTING).shortValue());
+        groupAttributes.setPassing(newValues.get(VoteCategory.PASSING).shortValue());
+        groupAttributes.setDribbling(newValues.get(VoteCategory.DRIBBLING).shortValue());
+        groupAttributes.setDefending(newValues.get(VoteCategory.DEFENDING).shortValue());
+        groupAttributes.setPhysicality(newValues.get(VoteCategory.PHYSICALITY).shortValue());
+        groupAttributes.setOverall(newValues.get(VoteCategory.OVERALL).shortValue());
     }
 }
-

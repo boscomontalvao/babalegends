@@ -19,10 +19,13 @@ public record MemberResponseDto(
         String picture,
 
         @Schema(description = "Papel do membro no grupo", example = "MEMBER")
-        GroupRole role
+        GroupRole role,
+
+        @Schema(description = "Nota geral (overall) do membro neste grupo", example = "72")
+        int overall
 ) {
-    public static MemberResponseDto from(GroupMember member, String pictureUrl) {
+    public static MemberResponseDto from(GroupMember member, String pictureUrl, int overall) {
         User user = member.getUser();
-        return new MemberResponseDto(user.getId(), user.getName(), pictureUrl, member.getRole());
+        return new MemberResponseDto(user.getId(), user.getName(), pictureUrl, member.getRole(), overall);
     }
 }

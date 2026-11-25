@@ -1,6 +1,7 @@
 package com.babalegends.repository;
 
 import com.babalegends.entity.TeamPlayer;
+import com.babalegends.entity.enums.MatchStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -27,6 +28,14 @@ public interface TeamPlayerRepository extends JpaRepository<TeamPlayer, UUID> {
                     where tp2.team.match.id = :matchId and tp2.user.id = :userId)
             """)
     List<TeamPlayer> findMyTeamPlayersByMatchIdAndUserIdWithUserAndTeam(UUID matchId, UUID userId);
+
+    @Query("""
+            select count(tp) > 0 from TeamPlayer tp
+            where tp.user.id = :userId
+                and tp.team.match.group.id = :groupId
+                and tp.team.match.status = :status
+            """)
+    boolean existsByGroupIdAndUserIdAndMatchStatus(UUID groupId, UUID userId, MatchStatus status);
 
     @Modifying(flushAutomatically = true)
     @Query("""

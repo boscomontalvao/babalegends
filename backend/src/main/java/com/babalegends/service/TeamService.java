@@ -6,9 +6,8 @@ import com.babalegends.dto.CardResponseDto;
 import com.babalegends.dto.MyTeamResponseDto;
 import com.babalegends.dto.TeamPlayerResponseDto;
 import com.babalegends.dto.TeamResponseDto;
-import com.babalegends.dto.UserOverallDto;
+import com.babalegends.entity.GroupUserAttributes;
 import com.babalegends.entity.Match;
-import com.babalegends.entity.PlayerAttributes;
 import com.babalegends.entity.Team;
 import com.babalegends.entity.TeamPlayer;
 import com.babalegends.entity.User;
@@ -28,6 +27,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -40,7 +40,8 @@ public class TeamService {
 
     private final MatchService matchService;
     private final TeamPlayerRepository teamPlayerRepository;
-    private final PlayerAttributesService playerAttributesService;
+    private final GroupUserAttributesService groupUserAttributesService;
+    private final UserAttributesService userAttributesService;
     private final GroupService groupService;
     private final AttendanceService attendanceService;
     private final TeamRepository teamRepository;
@@ -49,8 +50,9 @@ public class TeamService {
 
     @Transactional
     public List<TeamResponseDto> drawTeams(UUID requesterId, UUID matchId, int teamCount) {
-        Match match = matchService.requireMatchForUpdate(requesterId, matchId);
-        groupService.requireAdmin(match.getGroup().getId(), requesterId);
+        Match match = matchService.requireMatchWithLockedGroupForUpdate(requesterId, matchId);
+        UUID groupId = match.getGroup().getId();
+        groupService.requireAdmin(groupId, requesterId);
 
         if (match.getStatus() != MatchStatus.SCHEDULED) {
             throw new ConflictException("Teams can only be drawn for scheduled matches.");
@@ -69,19 +71,21 @@ public class TeamService {
         }
 
         List<UUID> confirmedUsersIds = confirmedUsers.stream().map(User::getId).toList();
-        Map<UUID, UserOverallDto> playersOverall = playerAttributesService.getOverallDtoByUserIds(confirmedUsersIds);
+        Map<UUID, Short> overallsByUserId = groupUserAttributesService.getOverallsByGroupAndUserIds(groupId, confirmedUsersIds);
+        Map<UUID, String> cardPicturesByUserId = userAttributesService.getCardPictureKeysByUserIds(confirmedUsersIds);
+
         List<RatedPlayer> ratedPlayers = confirmedUsers.stream()
-                .map(user -> new RatedPlayer(user, ratingOfDtoOrDefault(playersOverall, user.getId())))
+                .map(user -> new RatedPlayer(user, ratingOrDefault(overallsByUserId, user.getId())))
                 .toList();
 
-        List<List<RatedPlayer>> drawTeams = teamBalancer.draw(ratedPlayers, teamCount);
+        List<List<RatedPlayer>> drawnTeams = teamBalancer.draw(ratedPlayers, teamCount);
 
         teamPlayerRepository.deleteByMatchId(matchId);
         teamRepository.deleteByMatchId(matchId);
 
         List<TeamResponseDto> result = new ArrayList<>();
-        for (int i = 0; i < drawTeams.size(); i++) {
-            List<RatedPlayer> members = drawTeams.get(i);
+        for (int i = 0; i < drawnTeams.size(); i++) {
+            List<RatedPlayer> members = drawnTeams.get(i);
 
             Team team = new Team();
             team.setMatch(match);
@@ -95,15 +99,38 @@ public class TeamService {
                 return teamPlayer;
             }).toList());
 
-            result.add(toDto(team, members, playersOverall));
+            result.add(toDto(team, members, cardPicturesByUserId));
         }
 
         return result;
     }
 
+    @Transactional
+    public void deleteTeams(UUID requesterId, UUID matchId) {
+        Match match = matchService.requireMatchForUpdate(requesterId, matchId);
+        groupService.requireAdmin(match.getGroup().getId(), requesterId);
+
+        if (match.getStatus() != MatchStatus.SCHEDULED) {
+            throw new ConflictException("Teams can only be deleted for scheduled matches.");
+        }
+
+        if (match.getScheduledAt().isBefore(LocalDateTime.now())) {
+            throw new ConflictException("Cannot delete teams for a past match.");
+        }
+
+        teamPlayerRepository.deleteByMatchId(matchId);
+        teamRepository.deleteByMatchId(matchId);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isPlayerInScheduledMatchTeams(UUID groupId, UUID userId) {
+        return teamPlayerRepository.existsByGroupIdAndUserIdAndMatchStatus(groupId, userId, MatchStatus.SCHEDULED);
+    }
+
     @Transactional(readOnly = true)
     public List<TeamResponseDto> getTeams(UUID requesterId, UUID matchId) {
-        matchService.requireMatchAccess(requesterId, matchId);
+        Match match = matchService.requireMatchAccess(requesterId, matchId);
+        UUID groupId = match.getGroup().getId();
 
         List<TeamPlayer> teamPlayers = teamPlayerRepository.findAllByMatchIdWithUserAndTeam(matchId);
 
@@ -111,11 +138,12 @@ public class TeamService {
             return List.of();
         }
 
-        Map<UUID, UserOverallDto> overall = playerAttributesService.getOverallDtoByUserIds(
-                teamPlayers.stream()
-                        .map(teamPlayer -> teamPlayer.getUser().getId())
-                        .collect(Collectors.toSet())
-        );
+        Set<UUID> playerIds = teamPlayers.stream()
+                .map(teamPlayer -> teamPlayer.getUser().getId())
+                .collect(Collectors.toSet());
+
+        Map<UUID, Short> overallsByUserId = groupUserAttributesService.getOverallsByGroupAndUserIds(groupId, playerIds);
+        Map<UUID, String> cardPicturesByUserId = userAttributesService.getCardPictureKeysByUserIds(playerIds);
 
         Map<UUID, List<TeamPlayer>> byTeam = teamPlayers.stream()
                 .collect(Collectors.groupingBy(teamPlayer ->
@@ -126,15 +154,16 @@ public class TeamService {
             Team team = list.getFirst().getTeam();
             List<RatedPlayer> members = list.stream()
                     .map(teamPlayer -> new RatedPlayer(teamPlayer.getUser(),
-                            ratingOfDtoOrDefault(overall, teamPlayer.getUser().getId())))
+                            ratingOrDefault(overallsByUserId, teamPlayer.getUser().getId())))
                     .toList();
-            return toDto(team, members, overall);
+            return toDto(team, members, cardPicturesByUserId);
         }).toList();
     }
 
     @Transactional(readOnly = true)
     public MyTeamResponseDto getMyTeam(UUID requesterId, UUID matchId) {
-        matchService.requireMatchAccess(requesterId, matchId);
+        Match match = matchService.requireMatchAccess(requesterId, matchId);
+        UUID groupId = match.getGroup().getId();
 
         List<TeamPlayer> myTeamPlayers = teamPlayerRepository.findMyTeamPlayersByMatchIdAndUserIdWithUserAndTeam(
                 matchId, requesterId);
@@ -147,9 +176,30 @@ public class TeamService {
                 .map(teamPlayer -> teamPlayer.getUser().getId())
                 .toList();
 
-        Map<UUID, PlayerAttributes> cardsByUserId = playerAttributesService.getAttributesByUserIds(myTeamPlayersIds);
+        Map<UUID, GroupUserAttributes> cardsByUserId = groupUserAttributesService.getByGroupAndUserIds(groupId, myTeamPlayersIds);
+        Map<UUID, String> cardPicturesByUserId = userAttributesService.getCardPictureKeysByUserIds(myTeamPlayersIds);
+
         List<CardResponseDto> players = myTeamPlayers.stream()
-                .map(teamPlayer -> cardMapper.convertAttributesToCardResponse(teamPlayer.getUser(), cardsByUserId.get(teamPlayer.getUser().getId())))
+                .map(teamPlayer -> {
+                    User user = teamPlayer.getUser();
+                    GroupUserAttributes groupAttributes = cardsByUserId.get(user.getId());
+                    String cardPictureKey = cardPicturesByUserId.get(user.getId());
+                    if (groupAttributes == null) {
+                        return new CardResponseDto(
+                                user.getId(),
+                                user.getName(),
+                                cardMapper.getPictureUrl(cardPictureKey, user.getPicture()),
+                                DEFAULT_RATING,
+                                DEFAULT_RATING,
+                                DEFAULT_RATING,
+                                DEFAULT_RATING,
+                                DEFAULT_RATING,
+                                DEFAULT_RATING,
+                                DEFAULT_RATING
+                        );
+                    }
+                    return cardMapper.convertAttributesToCardResponse(user, groupAttributes, cardPictureKey);
+                })
                 .sorted(Comparator.comparingInt(CardResponseDto::overall).reversed())
                 .toList();
 
@@ -165,18 +215,17 @@ public class TeamService {
         return String.valueOf((char) ('A' + index));
     }
 
-    private int ratingOfDtoOrDefault(Map<UUID, UserOverallDto> overallByUserId, UUID userId) {
-        UserOverallDto dto = overallByUserId.get(userId);
-        return dto == null ? DEFAULT_RATING : dto.overall();
+    private int ratingOrDefault(Map<UUID, Short> overallByUserId, UUID userId) {
+        Short overall = overallByUserId.get(userId);
+        return overall == null ? DEFAULT_RATING : overall;
     }
 
-    private TeamResponseDto toDto(Team team, List<RatedPlayer> members, Map<UUID, UserOverallDto> overallByUserId) {
+    private TeamResponseDto toDto(Team team, List<RatedPlayer> members, Map<UUID, String> cardPicturesByUserId) {
         List<TeamPlayerResponseDto> players = members.stream()
                 .sorted(Comparator.comparingInt(RatedPlayer::rating).reversed())
                 .map(member -> {
                     User user = member.user();
-                    UserOverallDto userOverallDto = overallByUserId.get(user.getId());
-                    String cardPictureKey = userOverallDto == null ? null : userOverallDto.cardPicture();
+                    String cardPictureKey = cardPicturesByUserId.get(user.getId());
                     return new TeamPlayerResponseDto(
                             user.getId(),
                             user.getName(),
@@ -184,7 +233,7 @@ public class TeamService {
                             member.rating());
                 })
                 .toList();
-        
+
         int averageRating = (int) Math.round(members.stream().mapToInt(RatedPlayer::rating)
                 .average().orElse(0));
         return new TeamResponseDto(team.getId(), team.getName(), averageRating, players);

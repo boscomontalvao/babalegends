@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,9 @@ public class CardEvolutionCalculator {
         this.learningRate = learningRate;
     }
 
+    public record EvolutionResult(Map<UUID, Map<VoteCategory, Integer>> cards, Set<UUID> calibratedPlayers) {
+    }
+
     /**
      * @param currentCards current attributes (0 to 100, the six attributes only) of each participant
      * @param scores       scores received in the match
@@ -46,6 +50,15 @@ public class CardEvolutionCalculator {
      */
     public Map<UUID, Map<VoteCategory, Integer>> evolve(Map<UUID, Map<VoteCategory, Integer>> currentCards,
                                                         List<Score> scores) {
+        return evolveDetailed(currentCards, scores).cards();
+    }
+
+    /**
+     * Evolves participant cards and reports which participants actually had valid rating evidence
+     * (in at least one category) during this match.
+     */
+    public EvolutionResult evolveDetailed(Map<UUID, Map<VoteCategory, Integer>> currentCards,
+                                          List<Score> scores) {
 
         Map<VoteCategory, CategoryStats> statsByCategory = buildStatsByCategory(currentCards.keySet(), scores);
 
@@ -57,13 +70,18 @@ public class CardEvolutionCalculator {
                 .orElse(0);
 
         Map<UUID, Map<VoteCategory, Integer>> newCards = new HashMap<>();
+        Set<UUID> calibratedPlayers = new HashSet<>();
         currentCards.forEach((playerId, currentCard) -> {
             Evidence playerOverallEvidence = statsByCategory.get(VoteCategory.OVERALL).evidenceFor(playerId);
             double overallAdjustment = overallAdjustment(playerOverallEvidence, groupAverageOverall, currentCard);
+            boolean hasValidEvidence = playerOverallEvidence != null;
 
             Map<VoteCategory, Integer> newCard = new EnumMap<>(VoteCategory.class);
             for (VoteCategory attribute : ATTRIBUTES) {
                 Evidence playerAttributeEvidence = statsByCategory.get(attribute).evidenceFor(playerId);
+                if (playerAttributeEvidence != null) {
+                    hasValidEvidence = true;
+                }
                 newCard.put(attribute, newAttributeValue(
                         currentCard.get(attribute),
                         playerOverallEvidence,
@@ -73,8 +91,11 @@ public class CardEvolutionCalculator {
             }
             newCard.put(VoteCategory.OVERALL, clamp(Math.round(meanOfAttributes(newCard))));
             newCards.put(playerId, newCard);
+            if (hasValidEvidence) {
+                calibratedPlayers.add(playerId);
+            }
         });
-        return newCards;
+        return new EvolutionResult(newCards, Set.copyOf(calibratedPlayers));
     }
 
     private Map<VoteCategory, CategoryStats> buildStatsByCategory(Set<UUID> participants, List<Score> scores) {

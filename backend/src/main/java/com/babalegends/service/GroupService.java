@@ -7,6 +7,7 @@ import com.babalegends.dto.MemberResponseDto;
 import com.babalegends.dto.UpdateGroupRequestDto;
 import com.babalegends.entity.Group;
 import com.babalegends.entity.GroupMember;
+import com.babalegends.entity.GroupUserAttributes;
 import com.babalegends.entity.User;
 import com.babalegends.entity.enums.GroupRole;
 import com.babalegends.event.UserDeletionEvent;
@@ -22,8 +23,11 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -33,6 +37,8 @@ public class GroupService {
     private final UserService userService;
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
+    private final GroupUserAttributesService groupUserAttributesService;
+    private final UserAttributesService userAttributesService;
     private final FileStorageService fileStorageService;
     private final AttendanceService attendanceService;
 
@@ -55,8 +61,13 @@ public class GroupService {
     @Transactional(readOnly = true)
     public List<MemberResponseDto> listMyGroupMembers(UUID requesterId, UUID groupId) {
         requireMember(groupId, requesterId);
-        return groupMemberRepository.findAllByGroupIdWithUser(groupId).stream()
-                .map(member -> MemberResponseDto.from(member, userService.getUserPictureUrl(member.getUser())))
+        List<GroupMember> members = groupMemberRepository.findAllByGroupIdWithUser(groupId);
+        Map<UUID, Integer> overallsByUserId = groupUserAttributesService.getOverallsByGroupId(groupId);
+        return members.stream()
+                .map(member -> MemberResponseDto.from(
+                        member,
+                        userService.getUserPictureUrl(member.getUser()),
+                        overallsByUserId.getOrDefault(member.getUser().getId(), GroupUserAttributesService.DEFAULT_RATING)))
                 .toList();
     }
 
@@ -80,6 +91,7 @@ public class GroupService {
         groupMember.setUser(creator);
         groupMember.setRole(GroupRole.ADMIN);
         groupMemberRepository.save(groupMember);
+        groupUserAttributesService.createIfAbsent(group, creator);
 
         return GroupResponseDto.from(group, GroupRole.ADMIN);
     }
@@ -115,10 +127,18 @@ public class GroupService {
         membership.setGroup(me.getGroup());
         membership.setRole(GroupRole.MEMBER);
         groupMemberRepository.save(membership);
+        GroupUserAttributes groupAttributes = groupUserAttributesService.createIfAbsent(me.getGroup(), newUser);
+        if (groupAttributes.isCalibrated()) {
+            groupMemberRepository.flush();
+            userAttributesService.recalculateProfile(newUser.getId());
+        }
         attendanceService.createPendingForUpcomingMatches(groupId, newUser);
 
-
-        return MemberResponseDto.from(membership, userService.getUserPictureUrl(newUser));
+        return MemberResponseDto.from(
+                membership,
+                userService.getUserPictureUrl(newUser),
+                groupAttributes.getOverall()
+        );
     }
 
     @Transactional
@@ -128,9 +148,12 @@ public class GroupService {
                                               GroupRole newRole) {
         requireAdmin(groupId, requesterId);
         GroupMember target = findMemberOrThrow(groupId, targetUserId);
+        int overall = groupUserAttributesService.findByGroupAndUser(groupId, targetUserId)
+                .map(attributes -> (int) attributes.getOverall())
+                .orElse(GroupUserAttributesService.DEFAULT_RATING);
 
         if (target.getRole() == newRole) {
-            return MemberResponseDto.from(target, userService.getUserPictureUrl(target.getUser()));
+            return MemberResponseDto.from(target, userService.getUserPictureUrl(target.getUser()), overall);
         }
 
         if (target.getRole() == GroupRole.ADMIN) {
@@ -138,7 +161,7 @@ public class GroupService {
         }
 
         target.setRole(newRole);
-        return MemberResponseDto.from(target, userService.getUserPictureUrl(target.getUser()));
+        return MemberResponseDto.from(target, userService.getUserPictureUrl(target.getUser()), overall);
     }
 
 
@@ -190,7 +213,11 @@ public class GroupService {
         }
 
         groupMemberRepository.delete(target);
+        groupMemberRepository.flush();
         attendanceService.removeFromUpcomingMatches(groupId, targetUserId);
+        groupUserAttributesService.findByGroupAndUser(groupId, targetUserId)
+                .filter(GroupUserAttributes::isCalibrated)
+                .ifPresent(ignored -> userAttributesService.recalculateProfile(targetUserId));
     }
 
     public GroupMember requireCanSchedule(UUID groupId, UUID userId) {
@@ -220,14 +247,23 @@ public class GroupService {
         return me;
     }
 
-    private void lockGroup(UUID groupId) {
+    public void lockGroup(UUID groupId) {
         groupRepository.findWithLockById(groupId)
                 .orElseThrow(() -> new NotFoundException("Group not found"));
     }
 
-    private GroupMember findMemberOrThrow(UUID groupId, UUID userId) {
-        return groupMemberRepository.findByGroupIdAndUserId(groupId, userId)
+    @Transactional(readOnly = true)
+    public GroupMember findMemberOrThrow(UUID groupId, UUID userId) {
+        return groupMemberRepository.findByGroupIdAndUserIdWithUser(groupId, userId)
                 .orElseThrow(() -> new NotFoundException("Member not found in this group"));
+    }
+
+    @Transactional(readOnly = true)
+    public Set<UUID> filterActiveMemberIds(UUID groupId, Collection<UUID> userIds) {
+        if (userIds.isEmpty()) {
+            return Set.of();
+        }
+        return groupMemberRepository.findUserIdsByGroupIdAndUserIdIn(groupId, userIds);
     }
 
     private void ensureNotLastAdmin(UUID groupId) {

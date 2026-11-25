@@ -2,7 +2,7 @@ package com.babalegends.controller;
 
 import com.babalegends.dto.CardResponseDto;
 import com.babalegends.security.UserPrincipal;
-import com.babalegends.service.PlayerAttributesService;
+import com.babalegends.service.UserAttributesService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -22,12 +22,12 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class CardController {
 
-    private final PlayerAttributesService playerAttributesService;
+    private final UserAttributesService userAttributesService;
 
     @Operation(summary = "Obter meu Card de jogador", description = "Retorna a carta de atributos estilo FIFA/Ultimate Team com overall e métricas do jogador.")
     @GetMapping
     public ResponseEntity<CardResponseDto> getMyCard(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(playerAttributesService.getMyCard(principal.getId()));
+        return ResponseEntity.ok(userAttributesService.getMyCard(principal.getId()));
     }
 
     @Operation(
@@ -36,7 +36,7 @@ public class CardController {
     @PutMapping("/picture")
     public ResponseEntity<CardResponseDto> updateCardPicture(@AuthenticationPrincipal UserPrincipal principal,
                                                              @RequestParam("image") MultipartFile image) {
-        return ResponseEntity.ok(playerAttributesService.updateCardPicture(principal.getId(), image));
+        return ResponseEntity.ok(userAttributesService.updateCardPicture(principal.getId(), image));
     }
 
     @Operation(
@@ -44,6 +44,6 @@ public class CardController {
             description = "Remove a foto personalizada da carta do jogador, fazendo com que ela volte a utilizar a foto de perfil.")
     @DeleteMapping("/picture")
     public ResponseEntity<CardResponseDto> removeCardPicture(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(playerAttributesService.removeCardPicture(principal.getId()));
+        return ResponseEntity.ok(userAttributesService.removeCardPicture(principal.getId()));
     }
 }

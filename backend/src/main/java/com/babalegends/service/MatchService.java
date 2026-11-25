@@ -158,6 +158,14 @@ public class MatchService {
         return match;
     }
 
+    @Transactional
+    public Match requireMatchWithLockedGroupForUpdate(UUID requesterId, UUID matchId) {
+        Match unlockedMatch = requireMatchAccess(requesterId, matchId);
+        groupService.lockGroup(unlockedMatch.getGroup().getId());
+        return matchRepository.findWithLockById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match not found."));
+    }
+
     /**
      * Lock the match and verify whether the match belong to the user group
      * and if the user has permission to schedule.

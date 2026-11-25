@@ -1,8 +1,9 @@
 package com.babalegends.mapper;
 
 import com.babalegends.dto.CardResponseDto;
-import com.babalegends.entity.PlayerAttributes;
+import com.babalegends.entity.GroupUserAttributes;
 import com.babalegends.entity.User;
+import com.babalegends.entity.UserAttributes;
 import com.babalegends.infrastructure.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -33,24 +34,41 @@ public class CardMapper {
     }
 
     /**
-     * Converts a {@link User} entity and corresponding {@link PlayerAttributes} into a {@link CardResponseDto}.
+     * Converts a {@link User} entity and corresponding {@link UserAttributes} into a {@link CardResponseDto}.
      *
      * @param user the player user entity
-     * @param playerAttributes the player attributes entity containing ratings and card image key
+     * @param userAttributes the user attributes entity containing ratings and card image key
      * @return a populated {@link CardResponseDto} with resolved picture URL and skill attributes
      */
-    public CardResponseDto convertAttributesToCardResponse(User user, PlayerAttributes playerAttributes) {
+    public CardResponseDto convertAttributesToCardResponse(User user, UserAttributes userAttributes) {
         return new CardResponseDto(
                 user.getId(),
                 user.getName(),
-                getPictureUrl(playerAttributes.getCardPicture(), user.getPicture()),
-                playerAttributes.getOverall(),
-                playerAttributes.getPace(),
-                playerAttributes.getShooting(),
-                playerAttributes.getPassing(),
-                playerAttributes.getDribbling(),
-                playerAttributes.getDefending(),
-                playerAttributes.getPhysicality()
+                getPictureUrl(userAttributes.getCardPicture(), user.getPicture()),
+                userAttributes.getOverall(),
+                userAttributes.getPace(),
+                userAttributes.getShooting(),
+                userAttributes.getPassing(),
+                userAttributes.getDribbling(),
+                userAttributes.getDefending(),
+                userAttributes.getPhysicality()
+        );
+    }
+
+    public CardResponseDto convertAttributesToCardResponse(User user,
+                                                           GroupUserAttributes groupAttributes,
+                                                           String cardPictureKey) {
+        return new CardResponseDto(
+                user.getId(),
+                user.getName(),
+                getPictureUrl(cardPictureKey, user.getPicture()),
+                groupAttributes.getOverall(),
+                groupAttributes.getPace(),
+                groupAttributes.getShooting(),
+                groupAttributes.getPassing(),
+                groupAttributes.getDribbling(),
+                groupAttributes.getDefending(),
+                groupAttributes.getPhysicality()
         );
     }
 }

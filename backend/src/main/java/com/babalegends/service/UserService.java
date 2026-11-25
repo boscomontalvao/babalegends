@@ -32,7 +32,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final PlayerAttributesService playerAttributesService;
+    private final UserAttributesService userAttributesService;
     private final FileStorageService fileStorageService;
     private final FileTransactionSupport fileTransactionSupport;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -75,7 +75,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(rawPassword));
 
         User saved = userRepository.save(user);
-        playerAttributesService.createWithDefaultAttributes(saved);
+        userAttributesService.createWithDefaultAttributes(saved);
         return saved;
     }
 
@@ -155,7 +155,7 @@ public class UserService {
 
         applicationEventPublisher.publishEvent(new UserDeletionEvent(userId));
 
-        String cardPictureKey = playerAttributesService.clearCardPicture(userId);
+        String cardPictureKey = userAttributesService.clearCardPicture(userId);
         String userPicture = user.getPicture();
         user.setEmail("delete-" + user.getId() + "@deleted.invalid");
         user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));

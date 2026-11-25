@@ -17,18 +17,18 @@ import lombok.Setter;
 import java.util.UUID;
 
 @Entity
-@Table(name = "tb_player_attributes")
+@Table(name = "tb_user_attributes")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class PlayerAttributes {
+public class UserAttributes {
 
     @Id
     @GeneratedValue
     @EqualsAndHashCode.Include
-    @Column(name = "player_attribute_id")
+    @Column(name = "user_attribute_id")
     private UUID id;
 
     @OneToOne(fetch = FetchType.LAZY)

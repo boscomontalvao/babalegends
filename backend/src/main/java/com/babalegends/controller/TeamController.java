@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,6 +34,14 @@ public class TeamController {
                                                            @PathVariable("matchId") UUID matchId,
                                                            @RequestBody @Valid DrawTeamsRequestDto drawTeamsRequestDto) {
         return ResponseEntity.ok(teamService.drawTeams(principal.getId(), matchId, drawTeamsRequestDto.teamCount()));
+    }
+
+    @Operation(summary = "Descartar times sorteados", description = "Apaga os times sorteados de uma partida futura agendada (exclusivo para administradores do grupo).")
+    @DeleteMapping("/matches/{matchId}/teams")
+    public ResponseEntity<Void> deleteTeams(@AuthenticationPrincipal UserPrincipal principal,
+                                            @PathVariable("matchId") UUID matchId) {
+        teamService.deleteTeams(principal.getId(), matchId);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Obter times sorteados da partida", description = "Retorna a lista de times e jogadores já sorteados para a partida informada.")

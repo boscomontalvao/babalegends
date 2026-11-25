@@ -167,4 +167,29 @@ class CardEvolutionCalculatorTest {
         assertEverything(result.get(b), 70);
         assertEverything(result.get(c), 55);
     }
+
+    @Test
+    void evolveDetailedMarksOnlyPlayersWithValidEvidenceAsCalibrated() {
+        Map<UUID, Map<VoteCategory, Integer>> cards = Map.of(a, card(50), b, card(50), c, card(50));
+        // match average across A (6,6,6) and C (8,8,8) with B having only 2 raters (7,7) -> match avg = 7.0
+        // Suppose D also gets exact match avg so values stay 50: here A moves down, C moves up, B has < minRaters
+        List<Score> votes = all(
+                rate(a, OVERALL, 6, 6, 6),
+                rate(b, OVERALL, 7, 7),
+                rate(c, OVERALL, 7, 7, 7));
+
+        var detailed = calculator.evolveDetailed(cards, votes);
+
+        assertThat(detailed.calibratedPlayers()).containsExactlyInAnyOrder(a, c);
+        assertThat(detailed.calibratedPlayers()).doesNotContain(b);
+    }
+
+    @Test
+    void evolveDetailedLeavesCalibratedEmptyWithoutVotes() {
+        Map<UUID, Map<VoteCategory, Integer>> cards = Map.of(a, card(50), b, card(50), c, card(50));
+
+        var detailed = calculator.evolveDetailed(cards, List.of());
+
+        assertThat(detailed.calibratedPlayers()).isEmpty();
+    }
 }
