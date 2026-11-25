@@ -1,0 +1,59 @@
+<section class="mx-auto flex max-w-lg flex-col gap-6" aria-labelledby="create-group-title">
+  <header>
+    <h1 id="create-group-title" class="font-display text-headline font-bold tracking-headline">
+      {{ hasGroups() ? 'Novo grupo' : 'Crie seu primeiro grupo' }}
+    </h1>
+    <p class="mt-1 text-sm tracking-body text-text-muted">
+      Um grupo reúne os jogadores fixos do seu baba. Você será o administrador.
+    </p>
+  </header>
+
+  <form class="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6" novalidate
+    (submit)="submitCreateGroup($event)">
+    <div class="flex flex-col gap-1">
+      <label for="group-name" class="font-display font-semibold tracking-ui">Nome do grupo</label>
+      <input id="group-name" type="text" autocomplete="off"
+        class="h-11 rounded-lg border border-border bg-surface-high px-3 text-sm text-text" [formField]="groupForm.name"
+        [attr.aria-invalid]="groupForm.name().touched() && groupForm.name().invalid()"
+        aria-describedby="group-name-error" />
+      <div id="group-name-error" class="min-h-4 text-xs text-danger">
+        @if (groupForm.name().touched()) {
+        @for (error of groupForm.name().errors(); track error.kind) {
+        <p>{{ error.message }}</p>
+        }
+        }
+      </div>
+    </div>
+
+    <label class="flex items-start gap-3 text-sm">
+      <input type="checkbox" class="mt-0.5 size-4 accent-primary" [formField]="groupForm.allowMemberScheduling" />
+      <span>
+        <span class="font-display text-base font-semibold tracking-ui">
+          Membros podem agendar partidas
+        </span>
+        <span class="block text-xs text-text-muted">
+          Se desligado, só administradores agendam. Sortear times é sempre só dos administradores.
+        </span>
+      </span>
+    </label>
+
+    <p role="alert" class="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"
+      [class.hidden]="!errorMessage()">
+      {{ errorMessage() }}
+    </p>
+
+    <div class="flex items-center justify-end gap-3">
+      @if (hasGroups()) {
+      <a [routerLink]="cancelRouteCommands()"
+        class="inline-flex h-12 items-center rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui">
+        Cancelar
+      </a>
+      }
+      <button type="submit"
+        class="h-12 rounded-xl bg-success px-5 font-display text-xl font-bold tracking-ui text-on-primary shadow-md hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+        [disabled]="groupForm().submitting()">
+        {{ groupForm().submitting() ? 'Criando…' : 'Criar grupo' }}
+      </button>
+    </div>
+  </form>
+</section>

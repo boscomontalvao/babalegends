@@ -1,0 +1,95 @@
+<dialog
+  #dialog
+  class="m-auto w-[min(36rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface p-6 text-text backdrop:bg-black/60"
+  aria-labelledby="draw-teams-title"
+>
+  <h2 id="draw-teams-title" class="font-display text-title font-bold leading-8 tracking-tight">
+    Sortear times
+  </h2>
+
+  @if (drawnTeams().length === 0) {
+    <p class="mt-2 text-sm tracking-body text-text-muted">
+      Os {{ confirmedCount() }} jogadores confirmados serão divididos em times equilibrados, com ao
+      menos 5 jogadores em cada. Sortear de novo substitui os times anteriores.
+    </p>
+
+    <div class="mt-5 flex flex-col gap-1">
+      <label for="draw-team-count" class="font-display font-semibold tracking-ui">
+        Quantidade de times
+      </label>
+      <select
+        id="draw-team-count"
+        class="h-11 rounded-lg border border-border bg-surface-high px-3 text-sm text-text"
+        (change)="updateTeamCount($event)"
+      >
+        @for (optionCount of teamCountOptions(); track optionCount) {
+          <option [value]="optionCount" [selected]="optionCount === teamCount()">
+            {{ optionCount }} times
+          </option>
+        }
+      </select>
+    </div>
+
+    <p
+      role="alert"
+      class="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"
+      [class.hidden]="!errorMessage()"
+    >
+      {{ errorMessage() }}
+    </p>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <button
+        type="button"
+        class="h-12 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui"
+        (click)="closeDialog()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="h-12 rounded-xl bg-success px-5 font-display text-xl font-bold tracking-ui text-on-primary hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+        [disabled]="isDrawingTeams() || teamCountOptions().length === 0"
+        (click)="drawTeams()"
+      >
+        {{ isDrawingTeams() ? 'Sorteando…' : 'Sortear' }}
+      </button>
+    </div>
+  } @else {
+    <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      @for (team of drawnTeams(); track team.id) {
+        <li class="rounded-xl border border-border bg-surface-high p-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-bold tracking-ui">Time {{ team.name }}</h3>
+            <p class="text-xs text-text-muted">
+              Média
+              <span class="rounded border border-gold/30 bg-gold/15 px-2 py-0.5 font-display text-base font-bold tracking-ui text-gold">
+                {{ team.averageRating }}
+              </span>
+            </p>
+          </div>
+          <ul class="mt-3 flex flex-col gap-1.5">
+            @for (player of team.players; track player.userId) {
+              <li class="flex items-center justify-between gap-2 text-sm">
+                <span class="truncate font-semibold tracking-body">{{ player.name }}</span>
+                <span class="font-display text-base font-bold tracking-ui text-text-muted">
+                  {{ player.rating }}
+                </span>
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+
+    <div class="mt-6 flex justify-end">
+      <button
+        type="button"
+        class="h-12 rounded-xl bg-success px-5 font-display text-xl font-bold tracking-ui text-on-primary hover:brightness-110"
+        (click)="closeDialog()"
+      >
+        Fechar
+      </button>
+    </div>
+  }
+</dialog>

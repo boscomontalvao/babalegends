@@ -1,0 +1,35 @@
+import { Component, computed, input } from '@angular/core';
+
+import { Icon } from '../../../shared/icon/icon';
+import {
+  formatDayAndMonth,
+  formatShortWeekdayName,
+  formatTimeOfDay,
+  parseLocalDateTime,
+} from '../../../shared/utils/local-date-time';
+import { Match } from '../data-access/match.model';
+import { MatchStatusBadge } from './match-status-badge';
+
+/** "Últimas partidas": finished or cancelled matches, already sorted by the caller. */
+@Component({
+  selector: 'app-recent-matches',
+  imports: [Icon, MatchStatusBadge],
+  templateUrl: './recent-matches.html',
+  host: { class: 'flex flex-col gap-4 rounded-2xl border border-border bg-surface p-[25px]' },
+})
+export class RecentMatches {
+  public readonly matches = input.required<Match[]>();
+
+  protected readonly matchRows = computed(() =>
+    this.matches().map((match) => {
+      const scheduledDate = parseLocalDateTime(match.scheduledAt);
+      return {
+        id: match.id,
+        scheduledAtLabel: `${formatShortWeekdayName(scheduledDate)}, ${formatDayAndMonth(scheduledDate)} - ${formatTimeOfDay(scheduledDate)}`,
+        location: match.location,
+        status: match.status,
+        confirmedLabel: `${match.confirmedCount}/${match.slots} confirmados`,
+      };
+    }),
+  );
+}

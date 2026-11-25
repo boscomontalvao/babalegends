@@ -1,0 +1,37 @@
+<header class="flex flex-wrap items-center justify-between gap-4">
+  <div class="flex items-center gap-3">
+    <span class="flex size-10 items-center justify-center rounded-xl bg-surface-high">
+      <app-icon name="ball" />
+    </span>
+    <div class="flex flex-wrap items-center gap-2">
+      <h2 class="font-display text-title font-bold leading-8 tracking-tight">{{ matchTitle() }}</h2>
+      <app-match-status-badge [status]="match().status" />
+    </div>
+  </div>
+
+  @if (canDrawTeams()) {
+    <div class="flex flex-col items-start gap-1 sm:items-end">
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-xl bg-success px-5 py-2.5 font-display text-xl font-bold tracking-ui text-on-primary shadow-lg hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
+        [disabled]="drawBlockedReason() !== undefined"
+        [attr.aria-describedby]="drawBlockedReason() ? 'draw-blocked-reason' : null"
+        (click)="openDrawTeamsDialog()"
+      >
+        <app-icon name="shuffle" />
+        Sortear times
+      </button>
+      @if (drawBlockedReason(); as reason) {
+        <p id="draw-blocked-reason" class="text-xs text-text-muted">{{ reason }}</p>
+      }
+    </div>
+  }
+</header>
+
+<app-slots-progress [confirmedCount]="match().confirmedCount" [slots]="match().slots" />
+
+<app-attendance-list [attendances]="matchDetail().attendances" />
+
+@if (canDrawTeams()) {
+  <app-draw-teams-dialog [matchId]="match().id" [confirmedCount]="match().confirmedCount" />
+}

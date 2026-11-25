@@ -1,0 +1,62 @@
+<section class="flex flex-col gap-3">
+  <h3 class="flex items-center gap-2 font-display font-semibold uppercase tracking-wide">
+    <span class="size-2.5 rounded-full bg-success" aria-hidden="true"></span>
+    Confirmados ({{ confirmedAttendances().length }})
+  </h3>
+  @if (confirmedAttendances().length > 0) {
+    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      @for (attendance of confirmedAttendances(); track attendance.userId) {
+        <li
+          class="flex h-[58px] items-center gap-2.5 rounded-xl border border-border bg-surface-high p-[11px]"
+        >
+          <app-avatar [name]="attendance.name" [picture]="attendance.picture" />
+          <span class="truncate text-sm font-semibold tracking-body">{{ attendance.name }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="text-sm text-text-muted">Ninguém confirmou presença ainda.</p>
+  }
+</section>
+
+@if (pendingAttendances().length > 0 || declinedAttendances().length > 0) {
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    @if (pendingAttendances().length > 0) {
+      <section class="flex flex-col gap-3">
+        <h3 class="flex items-center gap-2 font-display font-semibold uppercase tracking-wide">
+          <span class="size-2.5 rounded-full bg-warning" aria-hidden="true"></span>
+          Pendentes ({{ pendingAttendances().length }})
+        </h3>
+        <ul class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
+          @for (attendance of pendingAttendances(); track attendance.userId) {
+            <li
+              class="flex items-center gap-2.5 rounded-xl border border-warning/30 bg-surface-raised/50 p-[11px]"
+            >
+              <app-avatar [name]="attendance.name" [picture]="attendance.picture" tone="warning" />
+              <span class="truncate text-sm font-semibold tracking-body">{{ attendance.name }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (declinedAttendances().length > 0) {
+      <section class="flex flex-col gap-3">
+        <h3 class="flex items-center gap-2 font-display font-semibold uppercase tracking-wide">
+          <span class="size-2.5 rounded-full bg-danger" aria-hidden="true"></span>
+          Recusou ({{ declinedAttendances().length }})
+        </h3>
+        <ul class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
+          @for (attendance of declinedAttendances(); track attendance.userId) {
+            <li
+              class="flex items-center gap-2.5 rounded-xl border border-danger/20 bg-surface-raised/50 p-[11px]"
+            >
+              <app-avatar [name]="attendance.name" [picture]="attendance.picture" tone="danger" />
+              <span class="truncate text-sm font-semibold tracking-body">{{ attendance.name }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+}

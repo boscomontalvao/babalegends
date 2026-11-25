@@ -1,0 +1,121 @@
+@if (dashboardFacade.group(); as group) {
+<div class="flex flex-col gap-6">
+  <header>
+    <h1 class="font-display text-headline font-bold tracking-headline">
+      {{ dashboardFacade.greeting() }}@if (dashboardFacade.firstName(); as name) {, {{ name }}}
+    </h1>
+    <p class="text-sm tracking-body text-text-muted">
+      Visão geral do grupo
+      <strong class="font-semibold text-text">{{ group.name }}</strong>
+    </p>
+  </header>
+
+  @if (dashboardFacade.error()) {
+  <div role="alert"
+    class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-5 text-danger">
+    <p>Não foi possível carregar os dados do painel.</p>
+    <button type="button"
+      class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text"
+      (click)="dashboardFacade.reloadDashboard()">
+      Tentar de novo
+    </button>
+  </div>
+  } @else if (dashboardFacade.isLoading()) {
+  <div role="status" aria-busy="true" class="flex flex-col gap-6">
+    <span class="sr-only">Carregando o painel…</span>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      @for (item of [1, 2, 3]; track item) {
+      <div class="h-40 animate-pulse rounded-2xl border border-border bg-surface"></div>
+      }
+    </div>
+    <div class="h-96 animate-pulse rounded-2xl border border-border bg-surface"></div>
+  </div>
+  } @else {
+  @if (dashboardFacade.overdueMatches().length > 0) {
+  <app-overdue-matches
+    [matches]="dashboardFacade.overdueMatches()"
+    [canScheduleMatches]="dashboardFacade.canScheduleMatches()"
+    (matchResolved)="dashboardFacade.reloadDashboard()"
+  />
+  }
+
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+    <app-stat-card label="Próximo baba" icon="calendar">
+      @if (dashboardFacade.nextMatch(); as match) {
+      <p class="font-display text-headline font-bold leading-9 tracking-headline">
+        {{ dashboardFacade.nextMatchScheduleLabel() }}
+      </p>
+      <p class="flex items-center gap-1 text-xs tracking-ui text-text-muted">
+        <app-icon name="pin" />
+        {{ match.location }}
+      </p>
+      } @else {
+      <p class="font-display text-title font-bold leading-8 tracking-tight">
+        Sem partida agendada
+      </p>
+      }
+      <span footer>{{ dashboardFacade.nextMatchCountdown() ?? 'Nenhuma data marcada' }}</span>
+    </app-stat-card>
+
+    <app-stat-card label="Confirmados" icon="ball">
+      @if (dashboardFacade.nextMatchFill(); as matchFill) {
+      <div class="flex items-center justify-between gap-2">
+        <p class="flex items-baseline gap-1 font-display font-bold">
+          <span class="text-stat leading-[56px] tracking-stat">{{ matchFill.confirmed }}</span>
+          <span class="text-title text-text-subtle">/ {{ matchFill.slots }}</span>
+        </p>
+        <div class="flex flex-col items-end gap-1">
+          <span
+            class="rounded-full border border-primary/20 bg-primary/10 px-[11px] py-[5px] font-display font-semibold tracking-ui text-success">
+            {{ matchFill.percent }}% preenchido
+          </span>
+          <span class="text-xs tracking-ui text-text-muted">
+            {{ matchFill.missing === 0 ? 'Lista completa' : matchFill.missing === 1 ? 'Falta 1 atleta' : 'Faltam ' + matchFill.missing
+            + ' atletas' }}
+          </span>
+        </div>
+      </div>
+      } @else {
+      <p class="font-display text-stat font-bold leading-[56px] text-text-subtle">—</p>
+      }
+      <div footer class="flex items-center">
+        <div class="h-2 flex-1 overflow-hidden rounded-full bg-surface-high" role="progressbar"
+          aria-label="Vagas preenchidas da próxima partida" aria-valuemin="0" aria-valuemax="100"
+          [attr.aria-valuenow]="dashboardFacade.nextMatchFill()?.percent ?? 0">
+          <div class="h-full rounded-full bg-primary" [style.width.%]="dashboardFacade.nextMatchFill()?.percent ?? 0"></div>
+        </div>
+      </div>
+    </app-stat-card>
+
+    <app-stat-card label="Membros" icon="group">
+      <p class="flex items-baseline gap-1 font-display font-bold">
+        <span class="text-stat leading-[56px] tracking-stat">{{ dashboardFacade.memberCount() ?? '—' }}</span>
+        <span class="text-base font-semibold tracking-ui text-text-muted">
+          {{ dashboardFacade.memberCount() === 1 ? 'membro' : 'membros' }}
+        </span>
+      </p>
+      <span footer>Total de atletas inscritos</span>
+    </app-stat-card>
+  </div>
+
+  @if (dashboardFacade.nextMatchDetail(); as matchDetail) {
+  <app-next-match-card
+    [matchDetail]="matchDetail"
+    [canDrawTeams]="dashboardFacade.canDrawTeams()"
+    [currentDate]="dashboardFacade.currentDate()"
+  />
+  } @else {
+  <section class="rounded-2xl border border-border bg-surface p-[25px]">
+    <h2 class="font-display text-title font-bold leading-8 tracking-tight">
+      Nenhuma partida agendada
+    </h2>
+    <p class="mt-1 text-sm tracking-body text-text-muted">
+      Quando uma partida for marcada, a lista de presença aparece aqui.
+    </p>
+  </section>
+  }
+
+  <app-recent-matches [matches]="dashboardFacade.recentMatches()" />
+  }
+</div>
+}

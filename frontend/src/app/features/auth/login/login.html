@@ -1,0 +1,75 @@
+<main class="flex min-h-dvh items-center justify-center bg-bg px-4 py-10">
+  <div class="w-full max-w-sm">
+    <div class="mb-8 flex items-center justify-center gap-2">
+      <span class="flex size-9 items-center justify-center rounded-lg bg-surface-high">
+        <app-icon name="ball" />
+      </span>
+      <span class="font-display text-title font-bold leading-7 tracking-wider text-text">
+        BABALEGENDS
+      </span>
+    </div>
+
+    <section class="rounded-2xl border border-border bg-surface p-6" aria-labelledby="login-title">
+      <h1 id="login-title" class="font-display text-title font-bold leading-8 tracking-tight">
+        Entrar
+      </h1>
+      <p class="mt-1 text-sm tracking-body text-text-muted">
+        Acesse o painel do organizador do seu baba.
+      </p>
+
+      <form class="mt-6 flex flex-col gap-4" novalidate (submit)="submitLogin($event)">
+        <div class="flex flex-col gap-1">
+          <label for="login-email" class="font-display font-semibold tracking-ui">E-mail</label>
+          <input
+            id="login-email"
+            type="email"
+            autocomplete="username"
+            class="h-11 rounded-lg border border-border bg-surface-high px-3 text-sm text-text placeholder:text-text-subtle"
+            [formField]="loginForm.email"
+            [attr.aria-invalid]="loginForm.email().touched() && loginForm.email().invalid()"
+            aria-describedby="login-email-error"
+          />
+          <div id="login-email-error" class="min-h-4 text-xs text-danger">
+            @if (loginForm.email().touched()) {
+              @for (error of loginForm.email().errors(); track error.kind) {
+                <p>{{ error.message }}</p>
+              }
+            }
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="login-password" class="font-display font-semibold tracking-ui">Senha</label>
+          <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            class="h-11 rounded-lg border border-border bg-surface-high px-3 text-sm text-text placeholder:text-text-subtle"
+            [formField]="loginForm.password"
+            [attr.aria-invalid]="loginForm.password().touched() && loginForm.password().invalid()"
+            aria-describedby="login-password-error"
+          />
+          <div id="login-password-error" class="min-h-4 text-xs text-danger">
+            @if (loginForm.password().touched()) {
+              @for (error of loginForm.password().errors(); track error.kind) {
+                <p>{{ error.message }}</p>
+              }
+            }
+          </div>
+        </div>
+
+        <p role="alert" class="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" [class.hidden]="!errorMessage()">
+          {{ errorMessage() }}
+        </p>
+
+        <button
+          type="submit"
+          class="h-12 rounded-xl bg-success px-4 font-display text-xl font-bold tracking-ui text-on-primary shadow-md hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+          [disabled]="loginForm().submitting()"
+        >
+          {{ loginForm().submitting() ? 'Entrando…' : 'Entrar' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</main>

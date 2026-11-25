@@ -1,0 +1,42 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { Match, MatchDetail, MatchStatus } from './match.model';
+import { DrawTeamsRequest, Team } from './team.model';
+import { VotingStatus } from './voting.model';
+
+@Service()
+export class MatchesApi {
+  private readonly http = inject(HttpClient);
+
+  public listMatchesByGroup(groupId: string, status?: MatchStatus): Observable<Match[]> {
+    const params = status ? new HttpParams().set('status', status) : undefined;
+    return this.http.get<Match[]>(`/groups/${groupId}/matches`, { params });
+  }
+
+  public getMatchDetail(matchId: string): Observable<MatchDetail> {
+    return this.http.get<MatchDetail>(`/matches/${matchId}`);
+  }
+
+  public getMatchTeams(matchId: string): Observable<Team[]> {
+    return this.http.get<Team[]>(`/matches/${matchId}/teams`);
+  }
+
+  public drawTeams(matchId: string, teamCount: number): Observable<Team[]> {
+    const body: DrawTeamsRequest = { teamCount };
+    return this.http.post<Team[]>(`/matches/${matchId}/teams/draw`, body);
+  }
+
+  public completeMatch(matchId: string): Observable<Match> {
+    return this.http.post<Match>(`/matches/${matchId}/complete`, null);
+  }
+
+  public cancelMatch(matchId: string): Observable<Match> {
+    return this.http.post<Match>(`/matches/${matchId}/cancel`, null);
+  }
+
+  public getMyVotingStatus(matchId: string): Observable<VotingStatus> {
+    return this.http.get<VotingStatus>(`/matches/${matchId}/votes/me`);
+  }
+}
