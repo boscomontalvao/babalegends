@@ -1,0 +1,71 @@
+/*
+ * Design tokens of BabaLegends 
+ * Defined with Tailwind v4 `@theme`: each token becomes a CSS custom property (e.g. `var(--color-primary)`)
+ * and a utility class (e.g. `bg-primary`, `text-text-muted`, `font-display`).
+ * Use only these tokens in components; do not hard-code colors, fonts or radii.
+ */
+@theme {
+  /* Drop Tailwind's default palette so only the design colors exist. */
+  --color-*: initial;
+
+  /* Surfaces, from the deepest to the most raised */
+  --color-bg: #0b1410;
+  --color-sidebar: #101e18;
+  --color-surface: #12201a;
+  --color-surface-raised: #14221c;
+  --color-surface-high: #1a2d24;
+  --color-surface-muted: #1f2d27;
+  --color-surface-elevated: #293831;
+  --color-border: #2a4035;
+
+  /* Text */
+  --color-text: #f2f7f4;
+  --color-text-muted: #9db3a8;
+  --color-text-subtle: #5c7268;
+
+  /* Brand */
+  --color-primary: #4be277;
+  --color-on-primary: #05140b;
+
+  /* Feedback and status. Translucent variants use the opacity modifier: `bg-success/15`, `border-danger/30`. */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-info: #38bdf8;
+
+  /* Rating (OVR) highlight */
+  --color-gold: #f0c03e;
+  --color-on-gold: #3e2e00;
+
+  /* Drawn team header accents */
+  --color-team-a: #f43f5e;
+  --color-team-b: #3b82f6;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Typography */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
+
+  /* Display sizes not covered by Tailwind defaults (xs 12, sm 14, base 16, xl 20 already match the design) */
+  --text-title: 1.75rem;
+  /* 28px */
+  --text-title--line-height: 2rem;
+  --text-headline: 2.25rem;
+  /* 36px */
+  --text-headline--line-height: 2.5rem;
+  --text-stat: 3.5rem;
+  /* 56px */
+  --text-stat--line-height: 3.5rem;
+
+  /* Letter spacing of the design, as a fraction of the font size ("tracking-ui", "tracking-stat"...).
+     Tailwind defaults keep covering tight (-0.025em), wide (0.025em) and wider (0.05em). */
+  --tracking-headline: -0.01em; /* 36px titles */
+  --tracking-stat: -0.02em; /* 56px numbers */
+  --tracking-ui: 0.02em; /* 16px buttons, 12px captions */
+  --tracking-body: 0.01em; /* 14px text */
+  --tracking-label: 0.05em; /* uppercase labels ("PRÓXIMO BABA", table headers) */
+
+  /* Radii used by the design: sm 4px, lg 8px, xl 12px, 2xl 16px and full come from Tailwind defaults. */
+}
