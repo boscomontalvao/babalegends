@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -38,10 +39,12 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
             where a.user.id = :userId
                 and a.status = :attendanceStatus
                 and a.match.id in (select m.id from Match m
-                                   where m.group.id = :groupId and m.status = :matchStatus) 
+                                   where m.group.id = :groupId and m.status = :matchStatus
+                                       and m.scheduledAt > :now)
             """)
-    List<UUID> findMatchIdsByUserInGroup(UUID userId, UUID groupId,
-                                         AttendanceStatus attendanceStatus, MatchStatus matchStatus);
+    List<UUID> findUpcomingMatchIdsByUserInGroup(UUID userId, UUID groupId,
+                                                 AttendanceStatus attendanceStatus, MatchStatus matchStatus,
+                                                 LocalDateTime now);
 
     @Query("""
             select new com.babalegends.dto.MatchConfirmedCountDto(a.match.id, count(a))
@@ -51,12 +54,24 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
             """)
     List<MatchConfirmedCountDto> countByMatchId(Collection<UUID> matchIds, AttendanceStatus status);
 
+    @Query("""
+            select count(a) > 0 from Attendance a
+            where a.user.id = :userId
+                and a.status = :attendanceStatus
+                and a.match.group.id = :groupId
+                and a.match.status = :matchStatus
+                and a.match.votesAppliedAt is null
+            """)
+    boolean existsPendingVotesForUserInGroup(UUID groupId, UUID userId,
+                                             AttendanceStatus attendanceStatus, MatchStatus matchStatus);
+
     @Modifying(flushAutomatically = true)
     @Query("""
             delete from Attendance a
             where a.user.id = :userId
             and a.match.id in (select m.id from Match m where m.group.id = :groupId
-                        and m.status = :status)
+                        and m.status = :status
+                        and m.scheduledAt > :now)
             """)
-    void deleteByUserInGroupMatches(UUID userId, UUID groupId, MatchStatus status);
+    void deleteByUserInUpcomingGroupMatches(UUID userId, UUID groupId, MatchStatus status, LocalDateTime now);
 }

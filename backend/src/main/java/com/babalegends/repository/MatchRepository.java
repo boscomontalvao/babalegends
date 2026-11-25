@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +26,8 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
     List<Match> findByGroupIdOrderByScheduledAtDesc(UUID groupId);
 
     List<Match> findByGroupIdAndStatus(UUID groupId, MatchStatus status);
+
+    List<Match> findByGroupIdAndStatusAndScheduledAtAfter(UUID groupId, MatchStatus status, LocalDateTime now);
 
     @Query("""
             select m.id from Match m

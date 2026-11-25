@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +57,8 @@ public class AttendanceService {
      */
     @Transactional
     public void createPendingForUpcomingMatches(UUID groupId, User user) {
-        List<Match> scheduledMatches = matchRepository.findByGroupIdAndStatus(groupId, MatchStatus.SCHEDULED);
+        List<Match> scheduledMatches = matchRepository.findByGroupIdAndStatusAndScheduledAtAfter(
+                groupId, MatchStatus.SCHEDULED, LocalDateTime.now());
         for (Match match : scheduledMatches) {
             if (!attendanceRepository.existsByMatchIdAndUserId(match.getId(), user.getId())) {
                 Attendance attendance = new Attendance();
@@ -74,15 +76,16 @@ public class AttendanceService {
      */
     @Transactional
     public void removeFromUpcomingMatches(UUID groupId, UUID userId) {
-        List<UUID> confirmedMatchsIds = attendanceRepository.findMatchIdsByUserInGroup(
-                userId, groupId, AttendanceStatus.CONFIRMED, MatchStatus.SCHEDULED
+        LocalDateTime now = LocalDateTime.now();
+        List<UUID> confirmedMatchsIds = attendanceRepository.findUpcomingMatchIdsByUserInGroup(
+                userId, groupId, AttendanceStatus.CONFIRMED, MatchStatus.SCHEDULED, now
         );
 
         for (UUID matchId : confirmedMatchsIds) {
             matchRepository.findWithLockById(matchId);
         }
 
-        attendanceRepository.deleteByUserInGroupMatches(userId, groupId, MatchStatus.SCHEDULED);
+        attendanceRepository.deleteByUserInUpcomingGroupMatches(userId, groupId, MatchStatus.SCHEDULED, now);
 
         for (UUID matchId : confirmedMatchsIds) {
             deleteTeams(matchId);
@@ -103,6 +106,10 @@ public class AttendanceService {
 
         if (match.getStatus() != MatchStatus.SCHEDULED) {
             throw new ConflictException("This match is not open for responses.");
+        }
+
+        if (match.getScheduledAt().isBefore(LocalDateTime.now())) {
+            throw new ConflictException("Cannot respond to a past match.");
         }
 
         if (newStatus == AttendanceStatus.CONFIRMED
@@ -151,6 +158,12 @@ public class AttendanceService {
 
         return attendanceRepository.countByMatchId(matchIds, AttendanceStatus.CONFIRMED).stream()
                 .collect(Collectors.toMap(MatchConfirmedCountDto::matchId, MatchConfirmedCountDto::total));
+    }
+
+    @Transactional(readOnly = true)
+    public boolean hasPendingVoteApplication(UUID groupId, UUID userId) {
+        return attendanceRepository.existsPendingVotesForUserInGroup(
+                groupId, userId, AttendanceStatus.CONFIRMED, MatchStatus.COMPLETED);
     }
 
     private void deleteTeams(UUID matchId) {
