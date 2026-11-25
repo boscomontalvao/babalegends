@@ -1,0 +1,120 @@
+<div class="flex flex-col">
+  <div class="flex h-16 items-center gap-2 px-4">
+    <span class="flex size-9 items-center justify-center rounded-lg bg-surface-high">
+      <app-icon name="ball" />
+    </span>
+    <div class="flex flex-col">
+      <span class="font-display text-title font-bold leading-7 tracking-label text-text">
+        BABALEGENDS
+      </span>
+      <span class="text-xs leading-[15px] tracking-ui text-text-muted">ADMIN PANEL</span>
+    </div>
+  </div>
+
+  <div class="relative px-3 py-2">
+    @if (groupsStore.groups().length > 0) {
+    <button type="button"
+      class="flex w-full items-center justify-between gap-2 rounded-lg bg-surface-high p-2 text-left hover:brightness-110"
+      [attr.aria-expanded]="isGroupsMenuOpen()" aria-controls="sidebar-groups-menu" (click)="toggleGroupsMenu()">
+      <span class="min-w-0 flex-1 pr-1">
+        @if (currentGroup.group(); as activeGroup) {
+        <span class="flex items-center gap-1">
+          <span class="truncate font-display text-base font-semibold tracking-ui text-text">
+            {{ activeGroup.name }}
+          </span>
+          <span
+            class="shrink-0 rounded-full bg-surface-raised px-1.5 py-0.5 text-xs font-semibold tracking-ui text-primary">
+            Ativo
+          </span>
+        </span>
+        <span class="block truncate text-xs tracking-ui text-text-muted">
+          @if (currentGroup.memberCount(); as count) {
+          {{ count === 1 ? '1 membro' : count + ' membros' }}
+          } @else {
+          Carregando elenco…
+          }
+        </span>
+        } @else {
+        <span class="block truncate font-display text-base font-semibold tracking-ui text-text">
+          Selecionar grupo
+        </span>
+        <span class="block truncate text-xs tracking-ui text-text-muted">
+          {{ groupsStore.groups().length === 1 ? '1 grupo disponível' : groupsStore.groups().length + '
+          grupos disponíveis' }}
+        </span>
+        }
+      </span>
+      <app-icon name="chevrons-up-down" />
+    </button>
+
+    @if (isGroupsMenuOpen()) {
+    <div id="sidebar-groups-menu"
+      class="absolute right-3 left-3 z-20 mt-1 flex flex-col gap-0.5 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
+      @for (group of groupsStore.groups(); track group.id) {
+      <a [routerLink]="['/groups', group.id]"
+        class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm font-medium tracking-body text-text hover:bg-surface-high"
+        [class.bg-surface-high]="group.id === currentGroup.group()?.id"
+        [class.text-primary]="group.id === currentGroup.group()?.id" (click)="handleNavigation()">
+        <span class="truncate">{{ group.name }}</span>
+        @if (group.id === currentGroup.group()?.id) {
+        <span class="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+        }
+      </a>
+      }
+      <div class="my-1 border-t border-border"></div>
+      <a routerLink="/groups/new"
+        [queryParams]="currentGroup.groupId() ? { returnGroupId: currentGroup.groupId() } : null"
+        class="rounded-lg px-2.5 py-2 font-display text-base font-semibold tracking-ui text-primary hover:bg-surface-high"
+        (click)="handleNavigation()">
+        + Novo grupo
+      </a>
+    </div>
+    }
+    } @else if (groupsStore.isLoaded()) {
+    <a routerLink="/groups/new"
+      class="flex w-full items-center justify-center rounded-lg border border-border bg-surface-high px-3 py-2 font-display text-base font-semibold tracking-ui text-primary hover:brightness-110"
+      (click)="handleNavigation()">
+      + Criar grupo
+    </a>
+    }
+  </div>
+
+  @if (currentGroup.group(); as activeGroup) {
+  <nav class="mt-2 flex flex-col gap-1 px-3" aria-label="Navegação do grupo">
+    <a [routerLink]="['/groups', activeGroup.id]" routerLinkActive="bg-surface-high text-primary"
+      [routerLinkActiveOptions]="{ exact: true }" #painelActive="routerLinkActive"
+      class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high"
+      [class.text-text-muted]="!painelActive.isActive" (click)="handleNavigation()">
+      <app-icon name="dashboard" />
+      <span>Painel</span>
+    </a>
+  </nav>
+  }
+</div>
+
+<div class="p-3">
+  <div class="flex items-center gap-2 rounded-lg bg-surface-raised p-2">
+    @if (currentUserStore.user(); as user) {
+    <span class="relative shrink-0">
+      <app-avatar [name]="user.name" [picture]="user.picture" [size]="32" shape="circle" placeholder="icon"
+        tone="primary" />
+      <span class="absolute right-0 bottom-0 size-2.5 rounded-full bg-success" aria-hidden="true"></span>
+    </span>
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-sm font-semibold tracking-body text-text">{{ user.name }}</p>
+      <p class="truncate text-xs tracking-ui text-text-muted">
+        {{ currentGroup.myRoleLabel() ?? user.email }}
+      </p>
+    </div>
+    } @else {
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-sm font-semibold tracking-body text-text-muted">Sessão ativa</p>
+    </div>
+    }
+    <button type="button"
+      class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high"
+      aria-label="Sair da conta" title="Sair" (click)="signOut()">
+      <app-icon name="logout" />
+    </button>
+  </div>
+</div>

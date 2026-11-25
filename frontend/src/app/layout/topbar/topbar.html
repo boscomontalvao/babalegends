@@ -1,0 +1,39 @@
+<div class="flex min-w-0 items-center gap-3">
+  <button
+    type="button"
+    class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-high font-display text-sm font-bold tracking-ui text-text lg:hidden"
+    aria-label="Abrir menu lateral"
+    (click)="menuToggle.emit()"
+  >
+    <span aria-hidden="true">☰</span>
+  </button>
+
+  <nav aria-label="Localização atual" class="flex min-w-0 items-center gap-1.5 text-xs tracking-ui">
+    @if (currentGroup.group(); as group) {
+      <span class="truncate text-text-muted">{{ group.name }}</span>
+      <app-icon name="chevron-right" />
+      <span class="truncate font-semibold text-text">{{ pageTitle() ?? 'Painel Geral' }}</span>
+    } @else {
+      <span class="truncate font-semibold text-text">{{ pageTitle() ?? 'BabaLegends' }}</span>
+    }
+  </nav>
+</div>
+
+@if (currentUserStore.user(); as user) {
+  <div class="flex shrink-0 items-center gap-2 pl-2">
+    <app-avatar
+      [name]="user.name"
+      [picture]="user.picture"
+      [size]="32"
+      shape="circle"
+      placeholder="icon"
+      tone="primary"
+    />
+    <div class="hidden flex-col sm:flex">
+      <span class="text-xs leading-[15px] font-semibold tracking-ui text-text">{{ user.name }}</span>
+      @if (currentGroup.myRoleLabel(); as role) {
+        <span class="text-xs leading-3 tracking-ui text-text-muted">{{ role }}</span>
+      }
+    </div>
+  </div>
+}

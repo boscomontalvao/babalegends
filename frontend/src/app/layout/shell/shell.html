@@ -1,0 +1,44 @@
+<aside class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex" aria-label="Menu lateral">
+  <app-sidebar />
+</aside>
+
+@if (isDrawerOpen()) {
+<div class="fixed inset-0 z-30 flex lg:hidden">
+  <div class="fixed inset-0 bg-black/60" aria-hidden="true" (click)="closeDrawer()"></div>
+  <aside class="relative z-10 flex h-full" aria-label="Menu lateral">
+    <app-sidebar (navigated)="closeDrawer()" />
+  </aside>
+</div>
+}
+
+<div class="flex min-h-dvh flex-col lg:pl-60">
+  <app-topbar (menuToggle)="openDrawer()" />
+
+  <main class="flex-1 px-4 py-6 sm:px-8 sm:py-8">
+    @if (groupsStore.error()) {
+    <div role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-5 text-danger">
+      <p>Não foi possível carregar seus grupos.</p>
+      <button type="button"
+        class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text"
+        (click)="groupsStore.reloadGroups()">
+        Tentar de novo
+      </button>
+    </div>
+    } @else if (currentGroup.notFound()) {
+    <app-not-found [embedded]="true" />
+    } @else if (currentGroup.groupId() && groupsStore.isLoading()) {
+    <div role="status" aria-busy="true" class="flex flex-col gap-6">
+      <span class="sr-only">Carregando o grupo…</span>
+      <div class="h-16 w-64 animate-pulse rounded-xl bg-surface"></div>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        @for (item of [1, 2, 3]; track item) {
+        <div class="h-40 animate-pulse rounded-2xl border border-border bg-surface"></div>
+        }
+      </div>
+    </div>
+    } @else {
+    <router-outlet />
+    }
+  </main>
+</div>
