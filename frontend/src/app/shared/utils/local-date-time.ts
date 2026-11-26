@@ -54,3 +54,21 @@ function getWeekSundayMidnightMs(date: Date): number {
 export function isSameCalendarWeek(firstDate: Date, secondDate: Date): boolean {
   return getWeekSundayMidnightMs(firstDate) === getWeekSundayMidnightMs(secondDate);
 }
+
+function padTwoDigits(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** Local calendar date formatted as `YYYY-MM-DD` (never converted to UTC). */
+export function formatLocalDateIso(date: Date): string {
+  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}`;
+}
+
+/** Splits an API `scheduledAt` string into `YYYY-MM-DD` and `HH:mm` for date/time inputs. */
+export function extractDateAndTimeInputs(value: string): { date: string; time: string } {
+  const parsedDate = parseLocalDateTime(value);
+  return {
+    date: formatLocalDateIso(parsedDate),
+    time: `${padTwoDigits(parsedDate.getHours())}:${padTwoDigits(parsedDate.getMinutes())}`,
+  };
+}

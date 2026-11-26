@@ -7,7 +7,7 @@
       <span class="font-display text-title font-bold leading-7 tracking-label text-text">
         BABALEGENDS
       </span>
-      <span class="text-xs leading-[15px] tracking-ui text-text-muted">ADMIN PANEL</span>
+      <span class="text-xs leading-3.75 tracking-ui text-text-muted">PAINEL ADMINISTRATIVO</span>
     </div>
   </div>
 
@@ -83,7 +83,7 @@
   <nav class="mt-2 flex flex-col gap-1 px-3" aria-label="Navegação do grupo">
     <a [routerLink]="['/groups', activeGroup.id]" routerLinkActive="bg-surface-high text-primary"
       [routerLinkActiveOptions]="{ exact: true }" #painelActive="routerLinkActive"
-      class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high"
+      class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high hover:brightness-110"
       [class.text-text-muted]="!painelActive.isActive" (click)="handleNavigation()">
       <app-icon name="dashboard" />
       <span>Painel</span>

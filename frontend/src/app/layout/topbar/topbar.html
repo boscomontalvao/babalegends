@@ -11,10 +11,19 @@
   <nav aria-label="Localização atual" class="flex min-w-0 items-center gap-1.5 text-xs tracking-ui">
     @if (currentGroup.group(); as group) {
       <span class="truncate text-text-muted">{{ group.name }}</span>
+      @if (sectionTitle(); as section) {
+        <app-icon name="chevron-right" />
+        <a
+          [routerLink]="['/groups', group.id]"
+          class="truncate text-text-muted transition-colors hover:text-text"
+        >
+          {{ section }}
+        </a>
+      }
       <app-icon name="chevron-right" />
-      <span class="truncate font-semibold text-text">{{ pageTitle() ?? 'Painel Geral' }}</span>
+      <span class="truncate font-semibold text-text">{{ leafTitle() ?? 'Painel Geral' }}</span>
     } @else {
-      <span class="truncate font-semibold text-text">{{ pageTitle() ?? 'BabaLegends' }}</span>
+      <span class="truncate font-semibold text-text">{{ leafTitle() ?? 'BabaLegends' }}</span>
     }
   </nav>
 </div>
