@@ -34,8 +34,8 @@ export class CurrentGroup {
     return role ? GROUP_ROLE_LABELS[role] : undefined;
   });
   public readonly isAdmin = computed(() => this.myRole() === 'ADMIN');
-  public readonly canScheduleMatches = computed(
-    () => this.isAdmin() || Boolean(this.group()?.allowMemberScheduling),
+  public readonly canScheduleMatches = computed(() =>
+    this.isAdmin() || Boolean(this.group()?.allowMemberScheduling),
   );
 
   private readonly groupMembersResource = rxResource({
@@ -49,4 +49,8 @@ export class CurrentGroup {
   public readonly memberCount = computed(() =>
     this.groupMembersResource.hasValue() ? this.groupMembersResource.value().length : undefined,
   );
+
+  public reloadGroupMembers(): void {
+    this.groupMembersResource.reload();
+  }
 }

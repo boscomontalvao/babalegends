@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { CreateGroupRequest, Group, Member } from './group.model';
+import { AddMemberRequest, CreateGroupRequest, Group, Member } from './group.model';
 
 @Service()
 export class GroupsApi {
@@ -18,5 +18,9 @@ export class GroupsApi {
 
   public createGroup(request: CreateGroupRequest): Observable<Group> {
     return this.http.post<Group>('/groups', request);
+  }
+
+  public addGroupMember(groupId: string, request: AddMemberRequest): Observable<Member> {
+    return this.http.post<Member>(`/groups/${groupId}/members`, request);
   }
 }

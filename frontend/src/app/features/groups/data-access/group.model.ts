@@ -17,9 +17,14 @@ export interface Member {
   name: string;
   picture: string | null;
   role: GroupRole;
+  overall?: number;
 }
 
 export interface CreateGroupRequest {
   name: string;
   allowMemberScheduling?: boolean;
+}
+
+export interface AddMemberRequest {
+  email: string;
 }

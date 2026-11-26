@@ -1,0 +1,59 @@
+<dialog #dialog
+  class="m-auto w-[min(30rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface-high p-6.25 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+  aria-labelledby="add-member-title">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h2 id="add-member-title" class="font-display text-[26px] font-bold leading-[32.5px] tracking-body text-text">
+        Adicionar membro
+      </h2>
+      <p class="mt-1.5 text-sm leading-5.25 tracking-body text-text-muted">
+        Informe o e-mail da conta do jogador. Ele entra no grupo como Membro.
+      </p>
+    </div>
+    <button type="button"
+      class="-mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface"
+      aria-label="Fechar" (click)="closeDialog()">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <form class="pt-6" novalidate (submit)="submitAddMember($event)">
+    <div class="flex flex-col">
+      <label for="add-member-email" class="pb-2 text-sm font-medium leading-5 tracking-body text-text">
+        E-mail do jogador
+      </label>
+
+      <div class="flex items-center gap-3 rounded-xl border bg-surface px-4.25 py-3.25 transition-colors"
+        [class.border-danger]="displayedErrorMessage() !== ''" [class.border-border]="displayedErrorMessage() === ''"
+        [class.focus-within:border-success]="displayedErrorMessage() === ''">
+        <app-icon [name]="displayedErrorMessage() ? 'mail-danger' : 'mail'" />
+        <input id="add-member-email" type="email" autocomplete="off" placeholder="jogador@email.com"
+          class="min-w-0 flex-1 bg-transparent text-[15px] text-text placeholder:text-text-subtle focus:outline-none"
+          [formField]="memberForm.email" [attr.aria-invalid]="displayedErrorMessage() !== ''"
+          [attr.aria-describedby]="displayedErrorMessage() ? 'add-member-email-error' : null"
+          (input)="clearServerError()" />
+      </div>
+
+      @if (displayedErrorMessage(); as errorText) {
+      <div id="add-member-email-error" role="alert"
+        class="flex items-center gap-1.5 pt-1.5 text-sm leading-5 tracking-body text-danger">
+        <app-icon name="alert-circle-sm" />
+        <p>{{ errorText }}</p>
+      </div>
+      }
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-8">
+      <button type="button"
+        class="rounded-xl px-4 py-2.5 text-sm font-medium leading-5 tracking-body text-text-muted hover:bg-surface hover:text-text"
+        (click)="closeDialog()">
+        Cancelar
+      </button>
+      <button type="submit"
+        class="rounded-xl bg-success px-5 py-2.5 text-sm font-bold leading-5 tracking-body text-on-primary shadow-md hover:brightness-110 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-subtle disabled:shadow-none disabled:hover:brightness-100"
+        [disabled]="memberForm().invalid() || memberForm().submitting() || serverErrorMessage() !== ''">
+        {{ memberForm().submitting() ? 'Adicionando…' : 'Adicionar' }}
+      </button>
+    </div>
+  </form>
+</dialog>
