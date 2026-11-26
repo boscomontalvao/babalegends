@@ -1,4 +1,5 @@
 import { Component, computed, input, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { Icon } from '../../../shared/icon/icon';
 import {
@@ -15,16 +16,14 @@ import { DrawTeamsDialog } from './draw-teams-dialog';
 import { MatchStatusBadge } from './match-status-badge';
 import { SlotsProgress } from './slots-progress';
 
-/** The next scheduled match: slots, attendance and, for admins, the team draw. */
 @Component({
   selector: 'app-next-match-card',
-  imports: [AttendanceList, DrawTeamsDialog, Icon, MatchStatusBadge, SlotsProgress],
+  imports: [AttendanceList, DrawTeamsDialog, Icon, MatchStatusBadge, RouterLink, SlotsProgress],
   templateUrl: './next-match-card.html',
   host: { class: 'flex flex-col gap-6 rounded-2xl border border-border bg-surface p-[25px]' },
 })
 export class NextMatchCard {
   public readonly matchDetail = input.required<MatchDetail>();
-  /** Only admins draw teams. Hiding the button is a courtesy: the backend decides. */
   public readonly canDrawTeams = input(false);
   public readonly currentDate = input<Date>();
 
@@ -41,7 +40,6 @@ export class NextMatchCard {
     return `${whenLabel} · ${location}`;
   });
 
-  /** Why the draw is not available right now, or `undefined` when it is. */
   protected readonly drawBlockedReason = computed(() => {
     const { status, confirmedCount, scheduledAt } = this.match();
     if (status !== 'SCHEDULED') {

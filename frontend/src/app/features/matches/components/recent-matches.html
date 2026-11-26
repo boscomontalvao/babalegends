@@ -6,36 +6,41 @@
 </header>
 
 @if (matchRows().length > 0) {
-  <div class="overflow-x-auto">
-    <table class="w-full min-w-[34rem] border-collapse text-left">
-      <thead>
-        <tr class="border-b border-border">
-          <th scope="col" class="px-4 py-3 font-display font-semibold uppercase tracking-label text-text-muted">
-            Data e hora
-          </th>
-          <th scope="col" class="px-4 py-3 font-display font-semibold uppercase tracking-label text-text-muted">
-            Local
-          </th>
-          <th scope="col" class="px-4 py-3 font-display font-semibold uppercase tracking-label text-text-muted">
-            Status
-          </th>
-          <th scope="col" class="px-4 py-3 font-display font-semibold uppercase tracking-label text-text-muted">
-            Confirmados
-          </th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-border">
-        @for (matchRow of matchRows(); track matchRow.id) {
-          <tr>
-            <td class="px-4 py-6 text-sm font-medium tracking-body text-text">{{ matchRow.scheduledAtLabel }}</td>
-            <td class="px-4 py-6 text-sm tracking-body text-text-muted">{{ matchRow.location }}</td>
-            <td class="px-4 py-4"><app-match-status-badge [status]="matchRow.status" /></td>
-            <td class="px-4 py-6 text-sm tracking-body text-text-muted">{{ matchRow.confirmedLabel }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+<div class="overflow-x-auto">
+  <table class="w-full min-w-136 border-collapse text-left">
+    <thead>
+      <tr class="border-b border-border">
+        <th scope="col" class="px-4 py-3 font-display font-semibold uppercase tracking-label text-text-muted">
+          Data e hora
+        </th>
+        <th scope="col" class="px-4 py-3 font-display font-semibold uppercase tracking-label text-text-muted">
+          Local
+        </th>
+        <th scope="col" class="px-4 py-3 font-display font-semibold uppercase tracking-label text-text-muted">
+          Status
+        </th>
+        <th scope="col" class="px-4 py-3 font-display font-semibold uppercase tracking-label text-text-muted">
+          Confirmados
+        </th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-border">
+      @for (matchRow of matchRows(); track matchRow.id) {
+      <tr>
+        <td class="px-4 py-6 text-sm font-medium tracking-body text-text">
+          <a [routerLink]="['/groups', matchRow.groupId, 'matches', matchRow.id]"
+            class="transition-colors hover:text-primary hover:underline">
+            {{ matchRow.scheduledAtLabel }}
+          </a>
+        </td>
+        <td class="px-4 py-6 text-sm tracking-body text-text-muted">{{ matchRow.location }}</td>
+        <td class="px-4 py-4"><app-match-status-badge [status]="matchRow.status" /></td>
+        <td class="px-4 py-6 text-sm tracking-body text-text-muted">{{ matchRow.confirmedLabel }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
 } @else {
-  <p class="text-sm text-text-muted">Nenhuma partida concluída ou cancelada ainda.</p>
+<p class="text-sm text-text-muted">Nenhuma partida concluída ou cancelada ainda.</p>
 }

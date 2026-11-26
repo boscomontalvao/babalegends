@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /**
- * Shown both for unknown URLs (`**`) and when `:groupId` is not among the user's groups.
+ * Shown both for unknown URLs (`**`), unknown `:groupId`s, and resources that return 404.
  * Never hints whether a resource exists (see AGENTS.md, HTTP 404).
  */
 @Component({

@@ -3,7 +3,7 @@ import { RouterOutlet } from '@angular/router';
 
 import { CurrentGroup } from '../../features/groups/data-access/current-group';
 import { GroupsStore } from '../../features/groups/data-access/groups.store';
-import { NotFound } from '../not-found/not-found';
+import { NotFound } from '../../shared/not-found/not-found';
 import { Sidebar } from '../sidebar/sidebar';
 import { Topbar } from '../topbar/topbar';
 

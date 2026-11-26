@@ -4,7 +4,14 @@
       <app-icon name="ball" />
     </span>
     <div class="flex flex-wrap items-center gap-2">
-      <h2 class="font-display text-title font-bold leading-8 tracking-tight">{{ matchTitle() }}</h2>
+      <h2 class="font-display text-title font-bold leading-8 tracking-tight">
+        <a
+          [routerLink]="['/groups', match().groupId, 'matches', match().id]"
+          class="transition-colors hover:text-primary"
+        >
+          {{ matchTitle() }}
+        </a>
+      </h2>
       <app-match-status-badge [status]="match().status" />
     </div>
   </div>

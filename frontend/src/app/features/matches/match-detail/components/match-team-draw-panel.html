@@ -1,0 +1,64 @@
+<div class="flex flex-col gap-3">
+  <div class="flex items-center justify-between gap-2">
+    <h2 class="font-display text-xl font-semibold tracking-wide text-text">Sorteio de times</h2>
+    <span class="text-xs tracking-ui text-text-muted">Equilíbrio Automático</span>
+  </div>
+
+  <div class="grid gap-1 rounded-lg bg-surface-high p-1"
+    [style.grid-template-columns]="'repeat(' + segmentedOptions().length + ', minmax(0, 1fr))'" role="group"
+    aria-label="Quantidade de times">
+    @for (optionCount of segmentedOptions(); track optionCount) {
+    <button type="button"
+      class="rounded-md px-2 py-1.5 text-center font-display text-base tracking-wide transition-colors disabled:cursor-not-allowed"
+      [class]="
+          selectedTeamCount() === optionCount
+            ? 'bg-surface-elevated font-bold text-primary shadow-2xs'
+            : 'font-semibold text-text-subtle opacity-50'
+        " [disabled]="isTeamOptionDisabled(optionCount)" [attr.aria-pressed]="selectedTeamCount() === optionCount"
+      (click)="selectTeamCount(optionCount)">
+      {{ optionCount }} times
+    </button>
+    }
+  </div>
+
+  <p class="text-xs leading-[16.5px] tracking-ui text-text-muted">
+    {{ teamRulesSummary() }}
+  </p>
+</div>
+
+<div class="flex flex-col gap-3">
+  @if (drawUnavailableReason(); as unavailableReason) {
+  <div class="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/10 p-3.25">
+    <app-icon name="warning" class="mt-0.5" />
+    <div class="flex flex-col gap-0.5">
+      <p class="font-display text-base leading-5 font-semibold tracking-ui text-warning">
+        Sorteio indisponível
+      </p>
+      <p class="text-xs leading-[16.5px] tracking-ui text-text-muted">
+        {{ unavailableReason }}
+      </p>
+    </div>
+  </div>
+  }
+
+  @if (errorMessage()) {
+  <p role="alert" class="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs tracking-ui text-danger">
+    {{ errorMessage() }}
+  </p>
+  }
+
+  <div class="flex flex-col gap-1">
+    <button type="button" [class]="
+        isDrawAvailable()
+          ? 'flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-success font-display text-base font-bold tracking-label text-on-primary uppercase shadow-md hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60'
+          : 'flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-surface-high font-display text-base font-bold tracking-label text-text-subtle uppercase opacity-50 shadow-2xs disabled:cursor-not-allowed'
+      " [disabled]="!isDrawAvailable() || isDrawing()" (click)="requestDraw()">
+      <app-icon [name]="isDrawAvailable() ? 'shuffle-dark' : 'shuffle-muted'" />
+      <span>{{ drawButtonLabel() }}</span>
+    </button>
+
+    <p class="text-center text-xs leading-3.75 tracking-ui text-text-muted">
+      {{ drawDisclaimerText() }}
+    </p>
+  </div>
+</div>

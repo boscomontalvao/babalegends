@@ -1,0 +1,96 @@
+<div class="flex flex-col gap-2 pb-2">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <h2 class="font-display text-xl font-semibold tracking-wide text-text">Presenças</h2>
+      @if (isMatchFull()) {
+        <span
+          class="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-display text-base font-semibold tracking-ui text-success"
+        >
+          <app-icon name="check" />
+          <span>Partida cheia</span>
+        </span>
+      }
+    </div>
+    <p class="font-display text-base font-semibold tracking-tight text-primary">
+      {{ confirmedCount() }} de {{ slots() }} vagas confirmadas
+    </p>
+  </div>
+
+  <div
+    class="h-2 w-full overflow-hidden rounded-full bg-surface-high"
+    role="progressbar"
+    aria-label="Vagas confirmadas"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="filledPercentage()"
+  >
+    <div class="h-full rounded-full bg-success" [style.width.%]="filledPercentage()"></div>
+  </div>
+</div>
+
+@if (attendanceRows().length > 0) {
+  <div class="overflow-x-auto rounded-lg">
+    <table class="w-full min-w-[26rem] border-collapse text-left">
+      <thead>
+        <tr class="bg-surface-high/70">
+          <th
+            scope="col"
+            class="px-3 py-2 font-display text-base font-semibold tracking-label text-text-muted uppercase"
+          >
+            Jogador
+          </th>
+          <th
+            scope="col"
+            class="px-3 py-2 font-display text-base font-semibold tracking-label text-text-muted uppercase"
+          >
+            Status
+          </th>
+          <th
+            scope="col"
+            class="px-3 py-2 text-right font-display text-base font-semibold tracking-label text-text-muted uppercase"
+          >
+            Respondeu em
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border/30">
+        @for (row of attendanceRows(); track row.userId) {
+          <tr>
+            <td class="px-3 py-2">
+              <div class="flex items-center gap-2">
+                <app-avatar
+                  [name]="row.name"
+                  [picture]="row.picture"
+                  [size]="32"
+                  shape="circle"
+                  tone="elevated"
+                />
+                <span class="truncate text-sm font-semibold tracking-body text-text">
+                  {{ row.name }}
+                </span>
+              </div>
+            </td>
+            <td class="px-3 py-2">
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tracking-ui"
+                [class]="row.statusStyle.pillClasses"
+              >
+                <span
+                  class="size-1.5 rounded-full"
+                  [class]="row.statusStyle.dotClasses"
+                  aria-hidden="true"
+                ></span>
+                {{ row.statusStyle.label }}
+              </span>
+            </td>
+            <td class="px-3 py-2 text-right text-xs tracking-ui text-text-muted">
+              {{ row.respondedAtLabel }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="py-4 text-sm tracking-body text-text-muted">Nenhum jogador listado nesta partida.</p>
+}

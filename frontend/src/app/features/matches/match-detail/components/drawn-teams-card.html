@@ -1,0 +1,63 @@
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <div class="flex items-center gap-2">
+    <app-icon name="teams" />
+    <h2 class="font-display text-xl font-semibold tracking-wide text-text">Times sorteados</h2>
+  </div>
+
+  @if (showBalancedBadge()) {
+    <span
+      class="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-display text-base font-semibold tracking-ui text-success"
+    >
+      <app-icon name="check" />
+      <span>Equilibrados</span>
+    </span>
+  }
+</div>
+
+@if (teams().length > 0) {
+  <div [class]="gridColumnsClasses()">
+    @for (team of teams(); track team.id; let teamIndex = $index) {
+      <section class="overflow-hidden rounded-lg bg-surface-high shadow-2xs">
+        <div class="h-1.5 w-full" [class]="getTeamStripeClasses(teamIndex)" aria-hidden="true"></div>
+        <div class="flex flex-col gap-2 p-3">
+          <div class="flex items-center justify-between gap-2 pb-1">
+            <h3 class="font-display text-xl font-semibold tracking-wider text-text">
+              Time {{ team.name }}
+            </h3>
+            <span
+              class="rounded-sm bg-surface-elevated px-2 py-0.5 font-display text-base font-bold tracking-ui text-text"
+            >
+              Média {{ team.averageRating }}
+            </span>
+          </div>
+
+          <ul class="flex flex-col gap-1">
+            @for (player of team.players; track player.userId) {
+              <li
+                class="flex items-center justify-between gap-2 rounded-sm bg-surface-raised/60 p-2"
+              >
+                <div class="flex min-w-0 items-center gap-2">
+                  <app-avatar
+                    [name]="player.name"
+                    [picture]="player.pictureUrl"
+                    [size]="28"
+                    shape="circle"
+                    tone="subtle"
+                  />
+                  <span class="truncate text-sm tracking-body text-text">{{ player.name }}</span>
+                </div>
+                <span [class]="getRatingBadgeClasses(player.rating)">
+                  {{ player.rating }}
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <p class="text-sm tracking-body text-text-muted">
+    Times ainda não sorteados. Quando a administração realizar o sorteio, as equipes aparecem aqui.
+  </p>
+}
