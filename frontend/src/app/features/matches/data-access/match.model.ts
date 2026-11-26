@@ -24,3 +24,18 @@ export interface MatchDetail {
   myStatus: AttendanceStatus | null;
   attendances: Attendance[];
 }
+
+/** Mirrors `CreateMatchRequestDto`. */
+export interface CreateMatchRequest {
+  /** Local date and time without a time zone, e.g. `2026-11-15T19:30:00`. */
+  scheduledAt: string;
+  location: string;
+  slots: number;
+}
+
+/** Mirrors `UpdateMatchRequestDto`. Unchanged fields must be omitted. */
+export interface UpdateMatchRequest {
+  scheduledAt?: string;
+  location?: string;
+  slots?: number;
+}

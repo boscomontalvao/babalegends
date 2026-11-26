@@ -156,6 +156,8 @@ describe('Dashboard', () => {
     expect(text).toContain('Joao Ferreira');
     expect(text).toContain('Concluída');
     expect(text).not.toContain('Sortear times');
+    expect(text).not.toContain('Adicionar membro');
+    expect(text).not.toContain('Agendar partida');
   });
 
   it('shows Sortear times to admins and disables it while confirmed players are fewer than 10', async () => {
@@ -217,6 +219,8 @@ describe('Dashboard', () => {
     expect(drawButton).toBeDefined();
     expect(drawButton?.disabled).toBe(true);
     expect(host.textContent).toContain('Precisa de ao menos 10 confirmados');
+    expect(host.textContent).toContain('Adicionar membro');
+    expect(host.textContent).toContain('Agendar partida');
   });
 
   it('excludes past SCHEDULED matches from nextMatch and lets organizers complete or cancel them', async () => {
@@ -263,16 +267,28 @@ describe('Dashboard', () => {
     expect(host.textContent).toContain('Arena Teste OSIV - Quadra 2');
     expect(host.textContent).not.toContain('Sortear times');
 
-    const completeButton = Array.from(host.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Concluir partida'),
-    );
-    const cancelButton = Array.from(host.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Cancelar partida'),
-    );
+    const completeButton = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('app-overdue-matches li button'),
+    ).find((b) => b.textContent?.includes('Concluir partida'));
+    const cancelButton = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('app-overdue-matches li button'),
+    ).find((b) => b.textContent?.includes('Cancelar partida'));
     expect(completeButton).toBeDefined();
     expect(cancelButton).toBeDefined();
 
     completeButton?.click();
+    await harness.fixture.whenStable();
+
+    const confirmDialog = host.querySelector(
+      'app-confirm-match-status-dialog dialog',
+    ) as HTMLDialogElement;
+    expect(confirmDialog.open).toBe(true);
+    expect(confirmDialog.textContent).toContain('Concluir partida?');
+
+    const modalConfirmButton = Array.from(confirmDialog.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Concluir partida'),
+    );
+    modalConfirmButton?.click();
     await flushResources();
 
     const completeReq = httpMock.expectOne('http://localhost:8080/matches/m-overdue/complete');

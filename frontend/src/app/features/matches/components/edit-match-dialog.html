@@ -1,0 +1,155 @@
+<dialog #dialog
+  class="m-auto w-[min(35rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface-high p-6.25 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+  aria-labelledby="edit-match-title">
+  <form class="flex flex-col gap-5" novalidate (submit)="submitEditMatch($event)">
+    <div class="flex items-center justify-between">
+      <h2 id="edit-match-title" class="font-display text-2xl font-bold leading-8 tracking-wide text-text">
+        Editar partida
+      </h2>
+      <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface"
+        aria-label="Fechar" (click)="closeDialog()">
+        <app-icon name="close-sm" />
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5">
+          <label for="edit-match-date" class="text-xs font-semibold leading-4 tracking-label text-text-muted">
+            Data
+          </label>
+          <div class="flex items-center gap-2.5 rounded-xl border bg-surface px-3.25 py-2.75 transition-colors"
+            [class.border-danger]="dateErrorMessage() !== ''" [class.border-border]="dateErrorMessage() === ''"
+            [class.focus-within:border-success]="dateErrorMessage() === ''">
+            <app-icon [name]="dateErrorMessage() ? 'calendar-danger' : 'calendar-muted'" />
+            <input id="edit-match-date" type="date"
+              class="min-w-0 flex-1 bg-transparent text-sm font-medium text-text focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60"
+              [formField]="editForm.date" [attr.aria-invalid]="dateErrorMessage() !== ''"
+              [attr.aria-describedby]="dateErrorMessage() ? 'edit-date-error' : null" (input)="clearServerError()" />
+          </div>
+          @if (dateErrorMessage(); as dateError) {
+          <div id="edit-date-error" role="alert"
+            class="flex items-center gap-1.5 text-xs leading-4 font-medium tracking-body text-danger">
+            <app-icon name="alert-circle-sm" />
+            <p>{{ dateError }}</p>
+          </div>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="edit-match-time" class="text-xs font-semibold leading-4 tracking-label text-text-muted">
+            Horário
+          </label>
+          <div class="flex items-center gap-2.5 rounded-xl border bg-surface px-3.25 py-2.75 transition-colors"
+            [class.border-danger]="timeErrorMessage() !== ''" [class.border-border]="timeErrorMessage() === ''"
+            [class.focus-within:border-success]="timeErrorMessage() === ''">
+            <app-icon [name]="timeErrorMessage() ? 'clock-danger' : 'clock-muted'" />
+            <input id="edit-match-time" type="time"
+              class="min-w-0 flex-1 bg-transparent text-sm font-medium text-text focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60"
+              [formField]="editForm.time" [attr.aria-invalid]="timeErrorMessage() !== ''"
+              [attr.aria-describedby]="timeErrorMessage() ? 'edit-time-error' : null" (input)="clearServerError()" />
+          </div>
+          @if (timeErrorMessage(); as timeError) {
+          <div id="edit-time-error" role="alert"
+            class="flex items-center gap-1.5 text-xs leading-4 font-medium tracking-body text-danger">
+            <app-icon name="alert-circle-sm" />
+            <p>{{ timeError }}</p>
+          </div>
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <label for="edit-match-location" class="text-xs font-semibold leading-4 tracking-label text-text-muted">
+            Local
+          </label>
+          <span class="text-xs leading-4 tracking-body text-text-subtle">
+            {{ editFormModel().location.length }}/{{ LOCATION_MAX_LENGTH }}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 rounded-xl border bg-surface px-3.25 py-2.75 transition-colors"
+          [class.border-danger]="locationErrorMessage() !== ''" [class.border-border]="locationErrorMessage() === ''"
+          [class.focus-within:border-success]="locationErrorMessage() === ''">
+          <app-icon [name]="locationErrorMessage() ? 'pin-danger' : 'pin-muted'" />
+          <input id="edit-match-location" type="text" autocomplete="off"
+            class="min-w-0 flex-1 bg-transparent text-sm font-medium text-text placeholder:text-text-subtle focus:outline-none"
+            [formField]="editForm.location" [attr.aria-invalid]="locationErrorMessage() !== ''"
+            [attr.aria-describedby]="locationErrorMessage() ? 'edit-location-error' : null"
+            (input)="clearServerError()" />
+        </div>
+
+        @if (locationErrorMessage(); as locationError) {
+        <div id="edit-location-error" role="alert"
+          class="flex items-center gap-1.5 text-xs leading-4 font-medium tracking-body text-danger">
+          <app-icon name="alert-circle-sm" />
+          <p>{{ locationError }}</p>
+        </div>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="edit-match-slots" class="text-xs font-semibold leading-4 tracking-label text-text-muted">
+          Vagas
+        </label>
+        <div class="flex items-center rounded-xl border bg-surface p-1.25 transition-colors"
+          [class.border-danger]="slotsErrorMessage() !== ''" [class.border-border]="slotsErrorMessage() === ''"
+          [class.focus-within:border-success]="slotsErrorMessage() === ''">
+          <button type="button"
+            class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-high hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Diminuir vagas" [disabled]="editFormModel().slots <= minimumAllowedSlots()"
+            (click)="adjustSlots(-1)">
+            <app-icon name="minus-sm" />
+          </button>
+          <input id="edit-match-slots" type="number" inputmode="numeric"
+            class="min-w-0 flex-1 bg-transparent text-center text-base font-bold leading-6 tracking-body text-text focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            [formField]="editForm.slots" [attr.aria-invalid]="slotsErrorMessage() !== ''"
+            [attr.aria-describedby]="slotsErrorMessage() ? 'edit-slots-error' : 'edit-slots-hint'"
+            (input)="clearServerError()" />
+          <button type="button"
+            class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-high hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Aumentar vagas" [disabled]="editFormModel().slots >= MAX_SLOTS" (click)="adjustSlots(1)">
+            <app-icon name="plus-sm" />
+          </button>
+        </div>
+
+        @if (slotsErrorMessage(); as slotsError) {
+        <div id="edit-slots-error" role="alert"
+          class="flex items-center gap-1.5 text-xs leading-4 font-medium tracking-body text-danger">
+          <app-icon name="alert-circle-sm" />
+          <p>{{ slotsError }}</p>
+        </div>
+        } @else if (match().confirmedCount >= MIN_SLOTS) {
+        <p id="edit-slots-hint" class="text-xs leading-4 tracking-body text-text-muted">
+          Mínimo de {{ match().confirmedCount }}, o número de confirmados hoje.
+        </p>
+        } @else {
+        <p id="edit-slots-hint" class="text-xs leading-4 tracking-body text-text-muted">
+          Entre {{ MIN_SLOTS }} e {{ MAX_SLOTS }} vagas
+        </p>
+        }
+      </div>
+    </div>
+
+    @if (serverErrorMessage(); as serverError) {
+    <div role="alert" class="flex items-center gap-1.5 text-sm leading-5 tracking-body text-danger">
+      <app-icon name="alert-circle-sm" />
+      <p>{{ serverError }}</p>
+    </div>
+    }
+
+    <div class="flex items-center justify-end gap-3 border-t border-border pt-2.25">
+      <button type="button"
+        class="rounded-xl px-4 py-2.5 text-sm font-medium leading-5 tracking-body text-text-muted hover:bg-surface hover:text-text"
+        (click)="closeDialog()">
+        Cancelar
+      </button>
+      <button type="submit"
+        class="rounded-xl bg-success px-5 py-2.5 text-sm font-semibold leading-5 tracking-body text-on-primary shadow-md hover:brightness-110 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-subtle disabled:shadow-none disabled:hover:brightness-100"
+        [disabled]="editForm().invalid() || editForm().submitting() || !hasChanges()">
+        {{ editForm().submitting() ? 'Salvando…' : 'Salvar alterações' }}
+      </button>
+    </div>
+  </form>
+</dialog>

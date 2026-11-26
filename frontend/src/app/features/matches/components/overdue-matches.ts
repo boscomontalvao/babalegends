@@ -1,7 +1,6 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Component, computed, input, output, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { toApiError } from '../../../core/http/api-error';
 import { Icon } from '../../../shared/icon/icon';
 import {
   formatDayAndMonth,
@@ -10,9 +9,7 @@ import {
   parseLocalDateTime,
 } from '../../../shared/utils/local-date-time';
 import { Match } from '../data-access/match.model';
-import { MatchesApi } from '../data-access/matches.api';
-
-type OverdueMatchAction = 'complete' | 'cancel';
+import { ConfirmMatchStatusDialog } from './confirm-match-status-dialog';
 
 /**
  * Scheduled matches whose start time has already passed. Organizers can complete them (opening
@@ -20,7 +17,7 @@ type OverdueMatchAction = 'complete' | 'cancel';
  */
 @Component({
   selector: 'app-overdue-matches',
-  imports: [Icon],
+  imports: [ConfirmMatchStatusDialog, Icon, RouterLink],
   templateUrl: './overdue-matches.html',
   host: {
     class: 'flex flex-col gap-4 rounded-2xl border border-warning/30 bg-surface p-[25px]',
@@ -31,19 +28,14 @@ export class OverdueMatches {
   public readonly canScheduleMatches = input(false);
   public readonly matchResolved = output<void>();
 
-  private readonly matchesApi = inject(MatchesApi);
-
-  protected readonly pendingAction = signal<{
-    matchId: string;
-    action: OverdueMatchAction;
-  } | null>(null);
-  protected readonly errorMessage = signal('');
+  private readonly confirmMatchStatusDialog = viewChild(ConfirmMatchStatusDialog);
 
   protected readonly matchItems = computed(() =>
     this.matches().map((match) => {
       const scheduledDate = parseLocalDateTime(match.scheduledAt);
       return {
         id: match.id,
+        groupId: match.groupId,
         scheduledAtLabel: `${formatShortWeekdayName(scheduledDate)}, ${formatDayAndMonth(scheduledDate)} · ${formatTimeOfDay(scheduledDate)}`,
         location: match.location,
         confirmedLabel: `${match.confirmedCount}/${match.slots} confirmados`,
@@ -51,38 +43,15 @@ export class OverdueMatches {
     }),
   );
 
-  protected isCompletingMatch(matchId: string): boolean {
-    const activeAction = this.pendingAction();
-    return activeAction?.matchId === matchId && activeAction.action === 'complete';
+  protected openCompleteMatchDialog(matchId: string): void {
+    this.confirmMatchStatusDialog()?.openDialog(matchId, 'complete');
   }
 
-  protected isCancellingMatch(matchId: string): boolean {
-    const activeAction = this.pendingAction();
-    return activeAction?.matchId === matchId && activeAction.action === 'cancel';
+  protected openCancelMatchDialog(matchId: string): void {
+    this.confirmMatchStatusDialog()?.openDialog(matchId, 'cancel');
   }
 
-  protected async completeMatch(matchId: string): Promise<void> {
-    await this.resolveMatch(matchId, 'complete');
-  }
-
-  protected async cancelMatch(matchId: string): Promise<void> {
-    await this.resolveMatch(matchId, 'cancel');
-  }
-
-  private async resolveMatch(matchId: string, action: OverdueMatchAction): Promise<void> {
-    this.pendingAction.set({ matchId, action });
-    this.errorMessage.set('');
-    try {
-      const request$ =
-        action === 'complete'
-          ? this.matchesApi.completeMatch(matchId)
-          : this.matchesApi.cancelMatch(matchId);
-      await firstValueFrom(request$);
-      this.matchResolved.emit();
-    } catch (error) {
-      this.errorMessage.set(toApiError(error).message);
-    } finally {
-      this.pendingAction.set(null);
-    }
+  protected handleMatchUpdated(): void {
+    this.matchResolved.emit();
   }
 }

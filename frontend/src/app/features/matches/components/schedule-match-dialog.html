@@ -1,0 +1,151 @@
+<dialog #dialog
+  class="m-auto w-[min(35rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface-high p-6.25 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+  aria-labelledby="schedule-match-title">
+  <div class="flex items-center justify-between border-b border-border pb-4.25">
+    <h2 id="schedule-match-title" class="font-display text-2xl font-bold leading-8 tracking-wide text-text">
+      Agendar partida
+    </h2>
+    <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface"
+      aria-label="Fechar" (click)="closeDialog()">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <form class="flex flex-col gap-4 pt-5" novalidate (submit)="submitScheduleMatch($event)">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1.5">
+        <label for="schedule-match-date" class="text-sm font-medium leading-5 tracking-body text-text-muted">
+          Data
+        </label>
+        <div class="flex items-center gap-2.5 rounded-xl border bg-surface px-3.75 py-2.75 transition-colors"
+          [class.border-danger]="dateErrorMessage() !== ''" [class.border-border]="dateErrorMessage() === ''"
+          [class.focus-within:border-success]="dateErrorMessage() === ''">
+          <app-icon [name]="dateErrorMessage() ? 'calendar-danger' : 'calendar-input'" />
+          <input id="schedule-match-date" type="date"
+            class="min-w-0 flex-1 bg-transparent text-sm text-text focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60"
+            [class.text-text-subtle]="scheduleFormModel().date === ''" [formField]="scheduleForm.date"
+            [attr.aria-invalid]="dateErrorMessage() !== ''"
+            [attr.aria-describedby]="dateErrorMessage() ? 'schedule-date-error' : null" (input)="clearServerError()" />
+        </div>
+        @if (dateErrorMessage(); as dateError) {
+        <div id="schedule-date-error" role="alert"
+          class="flex items-center gap-1.5 text-sm leading-5 tracking-body text-danger">
+          <app-icon name="alert-circle-sm" />
+          <p>{{ dateError }}</p>
+        </div>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="schedule-match-time" class="text-sm font-medium leading-5 tracking-body text-text-muted">
+          Horário
+        </label>
+        <div class="flex items-center gap-2.5 rounded-xl border bg-surface px-3.75 py-2.75 transition-colors"
+          [class.border-danger]="timeErrorMessage() !== ''" [class.border-border]="timeErrorMessage() === ''"
+          [class.focus-within:border-success]="timeErrorMessage() === ''">
+          <app-icon [name]="timeErrorMessage() ? 'clock-danger' : 'clock'" />
+          <input id="schedule-match-time" type="time" placeholder="20:00"
+            class="min-w-0 flex-1 bg-transparent text-sm text-text focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60"
+            [class.text-text-subtle]="scheduleFormModel().time === ''" [formField]="scheduleForm.time"
+            [attr.aria-invalid]="timeErrorMessage() !== ''"
+            [attr.aria-describedby]="timeErrorMessage() ? 'schedule-time-error' : null" (input)="clearServerError()" />
+        </div>
+        @if (timeErrorMessage(); as timeError) {
+        <div id="schedule-time-error" role="alert"
+          class="flex items-center gap-1.5 text-sm leading-5 tracking-body text-danger">
+          <app-icon name="alert-circle-sm" />
+          <p>{{ timeError }}</p>
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between">
+        <label for="schedule-match-location" class="text-sm font-medium leading-5 tracking-body text-text-muted">
+          Local
+        </label>
+        <span class="text-xs leading-4 tracking-body text-text-subtle">
+          {{ scheduleFormModel().location.length }}/{{ LOCATION_MAX_LENGTH }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5 rounded-xl border bg-surface px-3.75 py-2.75 transition-colors"
+        [class.border-danger]="locationErrorMessage() !== ''" [class.border-border]="locationErrorMessage() === ''"
+        [class.focus-within:border-success]="locationErrorMessage() === ''">
+        <app-icon [name]="locationErrorMessage() ? 'pin-danger' : 'pin-input'" />
+        <input id="schedule-match-location" type="text" autocomplete="off" placeholder="Ex: Society Gol de Placa"
+          class="min-w-0 flex-1 bg-transparent text-sm text-text placeholder:text-text-subtle focus:outline-none"
+          [formField]="scheduleForm.location" [attr.aria-invalid]="locationErrorMessage() !== ''"
+          [attr.aria-describedby]="locationErrorMessage() ? 'schedule-location-error' : null"
+          (input)="clearServerError()" />
+      </div>
+
+      @if (locationErrorMessage(); as locationError) {
+      <div id="schedule-location-error" role="alert"
+        class="flex items-center gap-1.5 text-sm leading-5 tracking-body text-danger">
+        <app-icon name="alert-circle-sm" />
+        <p>{{ locationError }}</p>
+      </div>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="schedule-match-slots" class="text-sm font-medium leading-5 tracking-body text-text-muted">
+        Vagas
+      </label>
+      <div
+        class="flex items-center justify-between rounded-xl border bg-surface px-3.75 pt-2.25 pb-1.75 transition-colors"
+        [class.border-danger]="slotsErrorMessage() !== ''" [class.border-border]="slotsErrorMessage() === ''"
+        [class.focus-within:border-success]="slotsErrorMessage() === ''">
+        <button type="button"
+          class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Diminuir vagas" [disabled]="scheduleFormModel().slots <= MIN_SLOTS" (click)="adjustSlots(-1)">
+          <app-icon name="minus" />
+        </button>
+        <input id="schedule-match-slots" type="number" inputmode="numeric"
+          class="min-w-0 flex-1 bg-transparent text-center font-display text-lg font-bold leading-7 tracking-body text-text focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          [formField]="scheduleForm.slots" [attr.aria-invalid]="slotsErrorMessage() !== ''"
+          [attr.aria-describedby]="slotsErrorMessage() ? 'schedule-slots-error' : 'schedule-slots-hint'"
+          (input)="clearServerError()" />
+        <button type="button"
+          class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Aumentar vagas" [disabled]="scheduleFormModel().slots >= MAX_SLOTS" (click)="adjustSlots(1)">
+          <app-icon name="plus" />
+        </button>
+      </div>
+      @if (slotsErrorMessage(); as slotsError) {
+      <div id="schedule-slots-error" role="alert"
+        class="flex items-center gap-1.5 pt-0.5 text-xs font-medium leading-4 tracking-body text-danger">
+        <app-icon name="alert-circle-sm" />
+        <p>{{ slotsError }}</p>
+      </div>
+      } @else {
+      <p id="schedule-slots-hint" class="text-xs leading-4 tracking-body text-text-muted">
+        Entre {{ MIN_SLOTS }} e {{ MAX_SLOTS }} vagas
+      </p>
+      }
+    </div>
+
+    @if (serverErrorMessage(); as serverError) {
+    <div role="alert" class="flex items-center gap-1.5 text-sm leading-5 tracking-body text-danger">
+      <app-icon name="alert-circle-sm" />
+      <p>{{ serverError }}</p>
+    </div>
+    }
+
+    <div class="flex items-center justify-end gap-3 pt-4">
+      <button type="button"
+        class="rounded-xl px-4 py-2.5 text-sm font-semibold leading-5 tracking-body text-text-muted hover:bg-surface hover:text-text"
+        (click)="closeDialog()">
+        Cancelar
+      </button>
+      <button type="submit"
+        class="inline-flex items-center gap-2 rounded-xl bg-success px-5 py-2.5 text-sm font-semibold leading-5 tracking-body text-on-primary shadow-md hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:brightness-100"
+        [disabled]="scheduleForm().invalid() || scheduleForm().submitting()">
+        <app-icon name="calendar-dark-sm" />
+        <span>{{ scheduleForm().submitting() ? 'Agendando…' : 'Agendar partida' }}</span>
+      </button>
+    </div>
+  </form>
+</dialog>

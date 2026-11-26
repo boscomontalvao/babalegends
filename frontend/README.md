@@ -73,7 +73,7 @@ public/
 - **O código nasce na feature** e sobe para `shared/` quando aparecer o segundo consumidor.
   Enums e tipos do contrato ficam com o dono (`GroupRole` em `groups`, `MatchStatus` em `matches`).
 - **Grupo atual:** vem só da URL (`:groupId`). O estado é derivado da rota e nunca é setado à mão.
-- **`facade` x `store`:** `store` é estado compartilhado entre telas; `facade` só existe quando junta várias fontes.
+- **Estado das telas x `store`:** o estado local de uma página (`rxResource`, `signal`, `computed` e ações) fica direto no próprio componente; `store` (em `data-access/`) é usado apenas para estado compartilhado entre telas ou componentes.
 - **Textos** ficam nos templates (o app é só pt-BR). Se virar multi-idioma, usar o i18n nativo do Angular.
 - **Nomes:** componentes e páginas sem sufixo (`dashboard.ts`, como o CLI gera); classes que não são
   componentes levam o papel no nome do arquivo (`groups.api.ts`, `session.store.ts`).

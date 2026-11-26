@@ -8,69 +8,56 @@
     </h2>
     <p class="text-sm tracking-body text-text-muted">
       @if (canScheduleMatches()) {
-        O horário já passou. Conclua se a partida aconteceu (liberando a votação) ou cancele caso não tenha ocorrido.
+      O horário já passou. Conclua se a partida aconteceu (liberando a votação) ou cancele caso não tenha ocorrido.
       } @else {
-        O horário já passou e a partida aguarda encerramento pela organização do grupo.
+      O horário já passou e a partida aguarda encerramento pela organização do grupo.
       }
     </p>
   </div>
 </header>
 
-@if (errorMessage()) {
-  <p
-    role="alert"
-    class="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"
-  >
-    {{ errorMessage() }}
-  </p>
-}
-
 <ul class="flex flex-col gap-3">
   @for (matchItem of matchItems(); track matchItem.id) {
-    <li
-      class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface-high p-4"
-    >
-      <div class="flex flex-col gap-1">
-        <p class="font-display text-xl font-bold tracking-ui text-text">
-          {{ matchItem.scheduledAtLabel }}
-        </p>
-        <p class="flex flex-wrap items-center gap-2 text-xs tracking-ui text-text-muted">
-          <span class="inline-flex items-center gap-1">
-            <app-icon name="pin" />
-            {{ matchItem.location }}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{{ matchItem.confirmedLabel }}</span>
-        </p>
-      </div>
-
-      @if (canScheduleMatches()) {
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            class="h-10 rounded-xl border border-danger/30 bg-danger/10 px-4 font-display font-semibold tracking-ui text-danger hover:bg-danger/20 disabled:cursor-not-allowed disabled:opacity-50"
-            [disabled]="pendingAction() !== null"
-            (click)="cancelMatch(matchItem.id)"
-          >
-            {{ isCancellingMatch(matchItem.id) ? 'Cancelando…' : 'Cancelar partida' }}
-          </button>
-          <button
-            type="button"
-            class="h-10 rounded-xl bg-success px-4 font-display font-semibold tracking-ui text-on-primary hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-            [disabled]="pendingAction() !== null"
-            (click)="completeMatch(matchItem.id)"
-          >
-            {{ isCompletingMatch(matchItem.id) ? 'Concluindo…' : 'Concluir partida' }}
-          </button>
-        </div>
-      } @else {
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-[11px] py-[5px] font-display font-semibold tracking-ui text-warning"
-        >
-          <span class="size-1.5 rounded-full bg-warning" aria-hidden="true"></span>
-          Pendente
+  <li class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface-high p-4">
+    <div class="flex flex-col gap-1">
+      <a [routerLink]="['/groups', matchItem.groupId, 'matches', matchItem.id]"
+        class="self-start font-display text-xl font-bold tracking-ui text-text transition-colors hover:text-primary">
+        {{ matchItem.scheduledAtLabel }}
+      </a>
+      <p class="flex flex-wrap items-center gap-2 text-xs tracking-ui text-text-muted">
+        <span class="inline-flex items-center gap-1">
+          <app-icon name="pin" />
+          {{ matchItem.location }}
         </span>
-      }
-    </li>
+        <span aria-hidden="true">·</span>
+        <span>{{ matchItem.confirmedLabel }}</span>
+      </p>
+    </div>
+
+    @if (canScheduleMatches()) {
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button"
+        class="h-10 rounded-xl border border-danger/30 bg-danger/10 px-4 font-display font-semibold tracking-ui text-danger hover:bg-danger/20"
+        (click)="openCancelMatchDialog(matchItem.id)">
+        Cancelar partida
+      </button>
+      <button type="button"
+        class="h-10 rounded-xl bg-success px-4 font-display font-semibold tracking-ui text-on-primary hover:brightness-110"
+        (click)="openCompleteMatchDialog(matchItem.id)">
+        Concluir partida
+      </button>
+    </div>
+    } @else {
+    <span
+      class="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-2.75 py-1.25 font-display font-semibold tracking-ui text-warning">
+      <span class="size-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+      Pendente
+    </span>
+    }
+  </li>
   }
 </ul>
+
+@if (canScheduleMatches()) {
+  <app-confirm-match-status-dialog (matchUpdated)="handleMatchUpdated()" />
+}

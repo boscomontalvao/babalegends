@@ -1,0 +1,42 @@
+<dialog #dialog
+  class="m-auto w-[min(26.25rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface-high p-6.25 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+  aria-labelledby="confirm-match-status-title" (cancel)="handleDialogCancel($event)">
+  <div class="flex flex-col gap-5">
+    <div class="flex items-center justify-between">
+      <h2 id="confirm-match-status-title" class="font-display text-2xl font-bold leading-8 tracking-wide text-text">
+        {{ dialogTitle() }}
+      </h2>
+      <button type="button"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
+        aria-label="Fechar" [disabled]="isSubmitting()" (click)="closeDialog()">
+        <app-icon name="close-sm" />
+      </button>
+    </div>
+
+    <p class="text-sm leading-5 tracking-body text-text-muted">
+      {{ dialogDescription() }}
+    </p>
+
+    @if (serverErrorMessage(); as serverError) {
+    <div role="alert" class="flex items-center gap-1.5 text-sm leading-5 tracking-body text-danger">
+      <app-icon name="alert-circle-sm" />
+      <p>{{ serverError }}</p>
+    </div>
+    }
+
+    <div class="flex items-center justify-end gap-3 border-t border-border pt-2.25">
+      <button type="button"
+        class="rounded-xl px-4 py-2.5 text-sm font-medium leading-5 tracking-body text-text-muted hover:bg-surface hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="isSubmitting()" (click)="closeDialog()">
+        Voltar
+      </button>
+      <button type="button"
+        class="rounded-xl px-5 py-2.5 text-sm font-semibold leading-5 tracking-body hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+        [class.bg-success]="statusAction() === 'complete'" [class.text-on-primary]="statusAction() === 'complete'"
+        [class.bg-danger]="statusAction() === 'cancel'" [class.text-text]="statusAction() === 'cancel'"
+        [disabled]="isSubmitting()" (click)="confirmStatusChange()">
+        {{ confirmButtonLabel() }}
+      </button>
+    </div>
+  </div>
+</dialog>

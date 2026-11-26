@@ -2,7 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Match, MatchDetail, MatchStatus } from './match.model';
+import {
+  CreateMatchRequest,
+  Match,
+  MatchDetail,
+  MatchStatus,
+  UpdateMatchRequest,
+} from './match.model';
 import { DrawTeamsRequest, Team } from './team.model';
 import { VotingStatus } from './voting.model';
 
@@ -13,6 +19,14 @@ export class MatchesApi {
   public listMatchesByGroup(groupId: string, status?: MatchStatus): Observable<Match[]> {
     const params = status ? new HttpParams().set('status', status) : undefined;
     return this.http.get<Match[]>(`/groups/${groupId}/matches`, { params });
+  }
+
+  public createMatch(groupId: string, request: CreateMatchRequest): Observable<Match> {
+    return this.http.post<Match>(`/groups/${groupId}/matches`, request);
+  }
+
+  public updateMatch(matchId: string, request: UpdateMatchRequest): Observable<Match> {
+    return this.http.patch<Match>(`/matches/${matchId}`, request);
   }
 
   public getMatchDetail(matchId: string): Observable<MatchDetail> {
