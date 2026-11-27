@@ -1,0 +1,221 @@
+@if (group(); as activeGroup) {
+<div class="mx-auto flex w-full max-w-300 flex-col gap-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="font-display text-headline leading-10 font-bold tracking-headline text-text">
+      Partidas
+    </h1>
+
+    @if (canScheduleMatches()) {
+    <button type="button"
+      class="inline-flex h-12 items-center gap-1.5 rounded-xl bg-success px-5 font-display text-base font-semibold tracking-ui text-on-primary shadow-2xs hover:brightness-110"
+      (click)="openScheduleMatchDialog()">
+      <app-icon name="calendar-dark" />
+      <span>Agendar partida</span>
+    </button>
+    }
+  </header>
+
+  <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar partidas por status">
+    @for (tab of filterTabs(); track tab.key) {
+    <button type="button"
+      class="inline-flex h-9 items-center gap-1.5 rounded-full px-3 font-display text-base font-semibold tracking-ui transition-colors"
+      [class]="selectedFilter() === tab.key ? 'bg-surface-high text-primary' : 'bg-surface-raised text-text-muted hover:bg-surface-high/70'"
+      [attr.aria-pressed]="selectedFilter() === tab.key" (click)="selectFilter(tab.key)">
+      <span>{{ tab.label }}</span>
+      <span class="rounded-full px-1.5 py-0.5 font-sans text-xs tracking-ui"
+        [class]="selectedFilter() === tab.key ? 'bg-surface-raised font-semibold text-primary' : 'bg-surface-muted font-normal text-text-muted'">
+        {{ tab.count }}
+      </span>
+    </button>
+    }
+  </div>
+
+  @if (loadError()) {
+  <div role="alert"
+    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger/10 p-5 text-danger">
+    <p>Não foi possível carregar as partidas do grupo.</p>
+    <button type="button"
+      class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text"
+      (click)="reloadMatches()">
+      Tentar de novo
+    </button>
+  </div>
+  } @else if (isLoading()) {
+  <div role="status" aria-busy="true" class="flex flex-col gap-3 rounded-xl bg-sidebar p-4 shadow-md">
+    <span class="sr-only">Carregando partidas…</span>
+    @for (item of [1, 2, 3, 4]; track item) {
+    <div class="h-12 animate-pulse rounded-lg bg-surface-raised"></div>
+    }
+  </div>
+  } @else if (filteredMatchRows().length === 0) {
+  <section
+    class="flex min-h-95 flex-col items-center justify-center rounded-xl bg-sidebar px-4 py-20 text-center shadow-md">
+    <span class="mb-3 flex size-16 items-center justify-center rounded-full bg-surface-high">
+      <app-icon name="calendar-empty" />
+    </span>
+    <h2 class="font-display text-title leading-8 font-bold text-text">
+      {{ emptyStateCopy().title }}
+    </h2>
+    <p class="mt-1 max-w-sm text-sm leading-5 tracking-body text-text-muted">
+      {{ emptyStateCopy().subtitle }}
+    </p>
+
+    @if (emptyStateCopy().showScheduleCta) {
+    <button type="button"
+      class="mt-4 inline-flex h-12 items-center gap-1.5 rounded-xl bg-success px-5 font-display text-base font-semibold tracking-ui text-on-primary shadow-2xs hover:brightness-110"
+      (click)="openScheduleMatchDialog()">
+      <app-icon name="calendar-dark" />
+      <span>Agendar partida</span>
+    </button>
+    }
+  </section>
+  } @else {
+  <section class="rounded-xl bg-sidebar shadow-md" aria-label="Lista de partidas">
+    <div class="overflow-x-auto md:overflow-visible">
+      <table class="w-full min-w-170 border-collapse text-left">
+        <thead>
+          <tr class="bg-bg/40">
+            <th scope="col" [attr.aria-sort]="scheduleSortAriaValue()"
+              class="w-[25%] rounded-tl-xl px-4 py-3.5 text-xs font-normal tracking-label text-text-muted uppercase">
+              <div class="inline-flex items-center gap-1.5">
+                <span>Data e hora</span>
+                <button type="button"
+                  class="-my-1 inline-flex size-6 items-center justify-center rounded-md bg-surface-high/60 transition-colors hover:bg-surface-high"
+                  [attr.aria-label]="scheduleSortButtonLabel()" [attr.title]="scheduleSortButtonLabel()"
+                  (click)="toggleScheduleSortDirection()">
+                  <app-icon [name]="scheduleSortDirection() === 'asc' ? 'sort-asc' : 'sort-desc'" />
+                </button>
+              </div>
+            </th>
+            <th scope="col" class="w-[33%] px-4 py-3.5 text-xs font-normal tracking-label text-text-muted uppercase">
+              Local
+            </th>
+            <th scope="col" class="w-[17%] px-4 py-3.5 text-xs font-normal tracking-label text-text-muted uppercase">
+              Vagas
+            </th>
+            <th scope="col" class="w-[17%] px-4 py-3.5 text-xs font-normal tracking-label text-text-muted uppercase">
+              Status
+            </th>
+            <th scope="col"
+              class="w-[8%] rounded-tr-xl px-4 py-3.5 text-right text-xs font-normal tracking-label text-text-muted uppercase">
+              Ações
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border/25">
+          @for (row of filteredMatchRows(); track row.id) {
+          <tr class="transition-colors hover:bg-surface-raised/50">
+            <td class="px-4 py-4">
+              <a [routerLink]="['/groups', row.groupId, 'matches', row.id]"
+                class="inline-flex items-center gap-1.5 text-sm font-medium tracking-body text-text transition-colors hover:text-primary">
+                <app-icon name="calendar-muted" />
+                <span class="whitespace-nowrap">{{ row.scheduledAtLabel }}</span>
+              </a>
+            </td>
+
+            <td class="px-4 py-4">
+              <div class="flex items-center gap-1.5 text-sm tracking-body text-text-muted">
+                <app-icon name="pin-muted" />
+                <span class="truncate">{{ row.location }}</span>
+              </div>
+            </td>
+
+            <td class="px-4 py-4">
+              <div class="flex flex-col gap-1 pr-3">
+                <div class="flex items-center justify-between gap-2 text-xs tracking-ui">
+                  <span class="font-medium text-text">{{ row.slotsLabel }}</span>
+                  <span class="text-text-muted">jogadores</span>
+                </div>
+                <div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-elevated" role="progressbar"
+                  aria-label="Vagas confirmadas" aria-valuemin="0" aria-valuemax="100"
+                  [attr.aria-valuenow]="row.filledPercentage">
+                  <div class="h-full rounded-full" [class]="row.progressBarClass"
+                    [style.width.%]="row.filledPercentage"></div>
+                </div>
+              </div>
+            </td>
+
+            <td class="px-4 py-4">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-display text-base font-semibold tracking-ui"
+                [class]="row.statusPillClasses">
+                <span class="size-2 rounded-full" [class]="row.statusDotClasses" aria-hidden="true"></span>
+                <span>{{ row.statusLabel }}</span>
+              </span>
+            </td>
+
+            <td class="px-4 py-4">
+              <div class="relative flex items-center justify-end gap-1" data-match-actions-menu>
+                <button type="button"
+                  class="inline-flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-surface-high"
+                  [class.bg-surface-high]="openMenuMatchId() === row.id" aria-label="Ações da partida"
+                  [attr.aria-expanded]="openMenuMatchId() === row.id"
+                  (click)="toggleActionsMenu(row.id, $event)">
+                  <app-icon [name]="openMenuMatchId() === row.id ? 'more-vertical' : 'more-vertical-muted'" />
+                </button>
+
+                <a [routerLink]="['/groups', row.groupId, 'matches', row.id]"
+                  class="inline-flex size-6 items-center justify-center rounded-md hover:bg-surface-high"
+                  aria-label="Ver detalhes da partida">
+                  <app-icon name="chevron-right-md" />
+                </a>
+
+                @if (openMenuMatchId() === row.id) {
+                <div
+                  class="absolute top-10 right-7 z-30 flex w-48 flex-col gap-0.5 rounded-xl bg-surface-high p-1.5 shadow-2xl ring-1 ring-border/60">
+                  <a [routerLink]="['/groups', row.groupId, 'matches', row.id]"
+                    class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm tracking-body text-text hover:bg-surface-elevated"
+                    (click)="closeActionsMenu()">
+                    <app-icon name="eye" />
+                    <span>Ver detalhes</span>
+                  </a>
+
+                  @if (row.canManageMatch) {
+                  <button type="button"
+                    class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm tracking-body text-text hover:bg-surface-elevated"
+                    (click)="openEditMatchDialog(row.match)">
+                    <app-icon name="edit" />
+                    <span>Editar</span>
+                  </button>
+
+                  @if (row.canCompleteMatch) {
+                  <button type="button"
+                    class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm tracking-body text-primary hover:bg-surface-elevated"
+                    (click)="openCompleteMatchDialog(row.id)">
+                    <app-icon name="check-circle" />
+                    <span>Concluir partida</span>
+                  </button>
+                  }
+
+                  <div class="my-1 h-px w-full bg-surface-raised" role="separator"></div>
+
+                  <button type="button"
+                    class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm tracking-body text-danger hover:bg-surface-elevated"
+                    (click)="openCancelMatchDialog(row.id)">
+                    <app-icon name="x-circle" />
+                    <span>Cancelar partida</span>
+                  </button>
+                  }
+                </div>
+                }
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rounded-b-xl bg-bg/30 px-4 py-3.5 text-xs tracking-ui text-text-muted">
+      {{ footerSummaryLabel() }}
+    </div>
+  </section>
+  }
+
+  @if (canScheduleMatches()) {
+  <app-schedule-match-dialog [groupId]="activeGroup.id" (matchScheduled)="handleMatchScheduled()" />
+  <app-edit-match-dialog (matchUpdated)="reloadMatches()" />
+  <app-confirm-match-status-dialog (matchUpdated)="reloadMatches()" />
+  }
+</div>
+}

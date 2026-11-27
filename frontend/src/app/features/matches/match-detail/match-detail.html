@@ -3,7 +3,7 @@
 } @else if (group(); as activeGroup) {
 <div class="mx-auto flex w-full max-w-300 flex-col gap-6">
   <div>
-    <a [routerLink]="['/groups', activeGroup.id]"
+    <a [routerLink]="['/groups', activeGroup.id, 'matches']"
       class="inline-flex items-center gap-1 py-1 font-display text-base font-semibold tracking-wide text-text-muted uppercase transition-colors hover:text-text">
       <app-icon name="arrow-left" />
       <span>Voltar para partidas</span>

@@ -34,9 +34,16 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'groups/:groupId/matches',
+        title: 'Partidas · BabaLegends',
+        data: { title: 'Partidas' },
+        loadComponent: () =>
+          import('./features/matches/matches-list/matches-list').then((m) => m.MatchesList),
+      },
+      {
         path: 'groups/:groupId/matches/:matchId',
         title: 'Partida · BabaLegends',
-        data: { section: 'Partidas', title: 'Partida' },
+        data: { section: 'Partidas', sectionPath: 'matches', title: 'Partida' },
         loadComponent: () =>
           import('./features/matches/match-detail/match-detail').then((m) => m.MatchDetail),
       },

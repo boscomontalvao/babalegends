@@ -31,14 +31,17 @@ export class EditMatchDialog {
   protected readonly MIN_SLOTS = 2;
   protected readonly MAX_SLOTS = 50;
 
-  public readonly match = input.required<Match>();
+  public readonly match = input<Match>();
   public readonly matchUpdated = output<Match>();
 
   private readonly matchesApi = inject(MatchesApi);
   private readonly dialogElement = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly targetMatchOverride = signal<Match | null>(null);
+  private readonly resolvedMatch = computed(() => this.targetMatchOverride() ?? this.match());
 
+  protected readonly confirmedCount = computed(() => this.resolvedMatch()?.confirmedCount ?? 0);
   protected readonly minimumAllowedSlots = computed(() =>
-    Math.max(this.MIN_SLOTS, this.match().confirmedCount),
+    Math.max(this.MIN_SLOTS, this.confirmedCount()),
   );
 
   protected readonly editFormModel = signal({
@@ -54,7 +57,11 @@ export class EditMatchDialog {
       if (!dateValue) {
         return { kind: 'dateRequired', message: 'Informe a data da partida.' };
       }
-      const initialDateTime = extractDateAndTimeInputs(this.match().scheduledAt);
+      const currentMatch = this.resolvedMatch();
+      if (!currentMatch) {
+        return undefined;
+      }
+      const initialDateTime = extractDateAndTimeInputs(currentMatch.scheduledAt);
       const timeValue = valueOf(path.time);
       const scheduleChanged =
         dateValue !== initialDateTime.date || timeValue !== initialDateTime.time;
@@ -69,8 +76,12 @@ export class EditMatchDialog {
       if (!timeValue) {
         return { kind: 'timeRequired', message: 'Informe o horário da partida.' };
       }
+      const currentMatch = this.resolvedMatch();
+      if (!currentMatch) {
+        return undefined;
+      }
       const dateValue = valueOf(path.date);
-      const initialDateTime = extractDateAndTimeInputs(this.match().scheduledAt);
+      const initialDateTime = extractDateAndTimeInputs(currentMatch.scheduledAt);
       const scheduleChanged =
         dateValue !== initialDateTime.date || timeValue !== initialDateTime.time;
       const todayIso = formatLocalDateIso(new Date());
@@ -95,7 +106,7 @@ export class EditMatchDialog {
 
     validate(path.slots, ({ value }) => {
       const slotsValue = value();
-      const confirmedCount = this.match().confirmedCount;
+      const confirmedCount = this.confirmedCount();
       const minimumSlots = Math.max(this.MIN_SLOTS, confirmedCount);
 
       if (typeof slotsValue !== 'number' || !Number.isInteger(slotsValue)) {
@@ -159,8 +170,14 @@ export class EditMatchDialog {
     );
   });
 
-  public openDialog(): void {
-    const currentMatch = this.match();
+  public openDialog(targetMatch?: Match): void {
+    if (targetMatch !== undefined) {
+      this.targetMatchOverride.set(targetMatch);
+    }
+    const currentMatch = this.resolvedMatch();
+    if (!currentMatch) {
+      return;
+    }
     const { date, time } = extractDateAndTimeInputs(currentMatch.scheduledAt);
     this.editForm().reset();
     this.editFormModel.set({
@@ -189,11 +206,15 @@ export class EditMatchDialog {
   }
 
   protected adjustSlots(delta: number): void {
+    const currentMatch = this.resolvedMatch();
+    if (!currentMatch) {
+      return;
+    }
     this.editFormModel.update((current) => {
       const minimumSlots = this.minimumAllowedSlots();
       const baseSlots = Number.isFinite(current.slots)
         ? Math.trunc(current.slots)
-        : this.match().slots;
+        : currentMatch.slots;
       return {
         ...current,
         slots: Math.min(this.MAX_SLOTS, Math.max(minimumSlots, baseSlots + delta)),
@@ -211,6 +232,10 @@ export class EditMatchDialog {
   protected async submitEditMatch(event: Event): Promise<void> {
     event.preventDefault();
     await submit(this.editForm, async () => {
+      const currentMatch = this.resolvedMatch();
+      if (!currentMatch) {
+        return;
+      }
       const payload = this.buildUpdatePayload();
       if (
         payload.scheduledAt === undefined &&
@@ -223,7 +248,7 @@ export class EditMatchDialog {
       this.serverErrorMessage.set('');
       try {
         const updatedMatch = await firstValueFrom(
-          this.matchesApi.updateMatch(this.match().id, payload),
+          this.matchesApi.updateMatch(currentMatch.id, payload),
         );
         this.closeDialog();
         this.matchUpdated.emit(updatedMatch);
@@ -239,7 +264,10 @@ export class EditMatchDialog {
   }
 
   private buildUpdatePayload(): UpdateMatchRequest {
-    const initialMatch = this.match();
+    const initialMatch = this.resolvedMatch();
+    if (!initialMatch) {
+      return {};
+    }
     const initialDateTime = extractDateAndTimeInputs(initialMatch.scheduledAt);
     const { date, time, location, slots } = this.editFormModel();
     const trimmedLocation = location.trim();

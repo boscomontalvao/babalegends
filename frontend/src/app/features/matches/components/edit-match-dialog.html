@@ -120,9 +120,9 @@
           <app-icon name="alert-circle-sm" />
           <p>{{ slotsError }}</p>
         </div>
-        } @else if (match().confirmedCount >= MIN_SLOTS) {
+        } @else if (confirmedCount() >= MIN_SLOTS) {
         <p id="edit-slots-hint" class="text-xs leading-4 tracking-body text-text-muted">
-          Mínimo de {{ match().confirmedCount }}, o número de confirmados hoje.
+          Mínimo de {{ confirmedCount() }}, o número de confirmados hoje.
         </p>
         } @else {
         <p id="edit-slots-hint" class="text-xs leading-4 tracking-body text-text-muted">
