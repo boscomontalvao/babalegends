@@ -51,7 +51,7 @@
     <div id="sidebar-groups-menu"
       class="absolute right-3 left-3 z-20 mt-1 flex flex-col gap-0.5 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
       @for (group of groupsStore.groups(); track group.id) {
-      <a [routerLink]="['/groups', group.id]"
+      <a [routerLink]="buildGroupRouteCommands(group.id)"
         class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm font-medium tracking-body text-text hover:bg-surface-high"
         [class.bg-surface-high]="group.id === currentGroup.group()?.id"
         [class.text-primary]="group.id === currentGroup.group()?.id" (click)="handleNavigation()">
@@ -85,8 +85,15 @@
       [routerLinkActiveOptions]="{ exact: true }" #painelActive="routerLinkActive"
       class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high hover:brightness-110"
       [class.text-text-muted]="!painelActive.isActive" (click)="handleNavigation()">
-      <app-icon name="dashboard" />
+      <app-icon [name]="painelActive.isActive ? 'dashboard' : 'dashboard-muted'" />
       <span>Painel</span>
+    </a>
+    <a [routerLink]="['/groups', activeGroup.id, 'matches']" routerLinkActive="bg-surface-high text-primary"
+      #partidasActive="routerLinkActive"
+      class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high hover:brightness-110"
+      [class.text-text-muted]="!partidasActive.isActive" (click)="handleNavigation()">
+      <app-icon [name]="partidasActive.isActive ? 'flag-primary' : 'flag-muted'" />
+      <span>Partidas</span>
     </a>
   </nav>
   }

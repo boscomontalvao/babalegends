@@ -1,6 +1,7 @@
 const LOCAL_DATE_TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/;
 
 const WEEKDAY_FORMATTER = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
+const ABBREVIATED_WEEKDAY_FORMATTER = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
 const SHORT_MONTH_FORMATTER = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
 const DAY_FORMATTER = new Intl.DateTimeFormat('pt-BR', { day: '2-digit' });
 const TIME_FORMATTER = new Intl.DateTimeFormat('pt-BR', {
@@ -34,6 +35,11 @@ export function formatWeekDayName(date: Date): string {
 /** "Quinta" */
 export function formatShortWeekdayName(date: Date): string {
   return capitalizeText(WEEKDAY_FORMATTER.format(date).split('-')[0]);
+}
+
+/** "Qui" */
+export function formatAbbreviatedWeekdayName(date: Date): string {
+  return capitalizeText(ABBREVIATED_WEEKDAY_FORMATTER.format(date).replace('.', ''));
 }
 
 /** "17 Out" */

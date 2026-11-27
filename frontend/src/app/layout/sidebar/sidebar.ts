@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { CurrentUserStore } from '../../core/auth/current-user.store';
 import { SessionStore } from '../../core/auth/session.store';
+import { findRouteParam, routeSignal } from '../../core/router/route-state';
 import { CurrentGroup } from '../../features/groups/data-access/current-group';
 import { GroupsStore } from '../../features/groups/data-access/groups.store';
 import { Avatar } from '../../shared/avatar/avatar';
@@ -21,6 +22,24 @@ import { Icon } from '../../shared/icon/icon';
 export class Sidebar {
   private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly sessionStore = inject(SessionStore);
+  private readonly activeGroupSection = routeSignal((root) => {
+    const activeGroupId = findRouteParam(root, 'groupId');
+    if (!activeGroupId) {
+      return undefined;
+    }
+
+    const urlSegments: string[] = [];
+    for (let route = root.firstChild; route; route = route.firstChild) {
+      for (const segment of route.url) {
+        urlSegments.push(segment.path);
+      }
+    }
+
+    if (urlSegments[0] === 'groups' && urlSegments[1] === activeGroupId) {
+      return urlSegments[2];
+    }
+    return undefined;
+  });
 
   protected readonly currentUserStore = inject(CurrentUserStore);
   protected readonly groupsStore = inject(GroupsStore);
@@ -29,6 +48,11 @@ export class Sidebar {
 
   /** Emitted when a navigation action happens so the mobile drawer can close itself. */
   public readonly navigated = output<void>();
+
+  protected buildGroupRouteCommands(groupId: string): string[] {
+    const section = this.activeGroupSection();
+    return section ? ['/groups', groupId, section] : ['/groups', groupId];
+  }
 
   protected toggleGroupsMenu(): void {
     this.isGroupsMenuOpen.update((isOpen) => !isOpen);

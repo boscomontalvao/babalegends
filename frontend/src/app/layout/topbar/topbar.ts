@@ -24,6 +24,7 @@ export class Topbar {
   protected readonly currentGroup = inject(CurrentGroup);
   protected readonly currentUserStore = inject(CurrentUserStore);
   protected readonly sectionTitle = routeSignal((root) => findRouteData<string>(root, 'section'));
+  protected readonly sectionPath = routeSignal((root) => findRouteData<string>(root, 'sectionPath'));
   protected readonly leafTitle = computed(
     () => this.breadcrumbLabelStore.leafLabel() ?? this.pageTitle(),
   );
