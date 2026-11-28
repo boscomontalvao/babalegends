@@ -2,9 +2,9 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 
-import { SessionStore } from '../auth/session.store';
-import { toApiError } from './api-error';
-import { API_BASE_URL, isAuthUrl } from './api-url';
+import { SessionStore } from 'app/core/auth/session.store';
+import { toApiError } from 'app/core/http/api-error';
+import { API_BASE_URL, isAuthUrl } from 'app/core/http/api-url';
 
 /**
  * Turns every failed request into an `ApiError` and handles the one status that is global:

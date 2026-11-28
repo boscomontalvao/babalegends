@@ -8,9 +8,9 @@ import {
   MatchDetail,
   MatchStatus,
   UpdateMatchRequest,
-} from './match.model';
-import { DrawTeamsRequest, Team } from './team.model';
-import { VotingStatus } from './voting.model';
+} from 'app/features/matches/data-access/match.model';
+import { DrawTeamsRequest, Team } from 'app/features/matches/data-access/team.model';
+import { VotingStatus } from 'app/features/matches/data-access/voting.model';
 
 @Service()
 export class MatchesApi {

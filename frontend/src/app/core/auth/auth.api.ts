@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
-import { ApiError } from '../http/api-error';
-import { LoginRequest, User } from './user.model';
+import { ApiError } from 'app/core/http/api-error';
+import { LoginRequest, User } from 'app/core/auth/user.model';
 
 @Service()
 export class AuthApi {

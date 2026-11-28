@@ -1,10 +1,10 @@
 import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { toApiError } from '../../../core/http/api-error';
-import { Icon } from '../../../shared/icon/icon';
-import { Match } from '../data-access/match.model';
-import { MatchesApi } from '../data-access/matches.api';
+import { toApiError } from 'app/core/http/api-error';
+import { Icon } from 'app/shared/icon/icon';
+import { Match } from 'app/features/matches/data-access/match.model';
+import { MatchesApi } from 'app/features/matches/data-access/matches.api';
 
 export type MatchStatusAction = 'complete' | 'cancel';
 

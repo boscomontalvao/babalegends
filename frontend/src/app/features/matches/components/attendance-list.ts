@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 
-import { Avatar } from '../../../shared/avatar/avatar';
-import { Attendance, AttendanceStatus } from '../data-access/match.model';
+import { Avatar } from 'app/shared/avatar/avatar';
+import { Attendance, AttendanceStatus } from 'app/features/matches/data-access/match.model';
 
 /** Who confirmed, who has not answered yet, and who declined. */
 @Component({

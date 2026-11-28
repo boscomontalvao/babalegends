@@ -1,20 +1,20 @@
 import { Component, computed, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Icon } from '../../../shared/icon/icon';
+import { Icon } from 'app/shared/icon/icon';
 import {
   formatDayAndMonth,
   formatTimeOfDay,
   formatWeekDayName,
   isSameCalendarWeek,
   parseLocalDateTime,
-} from '../../../shared/utils/local-date-time';
-import { MatchDetail } from '../data-access/match.model';
-import { canDrawTeams, MIN_PLAYERS_PER_TEAM, MIN_TEAMS } from '../data-access/team.model';
-import { AttendanceList } from './attendance-list';
-import { DrawTeamsDialog } from './draw-teams-dialog';
-import { MatchStatusBadge } from './match-status-badge';
-import { SlotsProgress } from './slots-progress';
+} from 'app/shared/utils/local-date-time';
+import { MatchDetail } from 'app/features/matches/data-access/match.model';
+import { canDrawTeams, MIN_PLAYERS_PER_TEAM, MIN_TEAMS } from 'app/features/matches/data-access/team.model';
+import { AttendanceList } from 'app/features/matches/components/attendance-list';
+import { DrawTeamsDialog } from 'app/features/matches/components/draw-teams-dialog';
+import { MatchStatusBadge } from 'app/features/matches/components/match-status-badge';
+import { SlotsProgress } from 'app/features/matches/components/slots-progress';
 
 @Component({
   selector: 'app-next-match-card',

@@ -1,4 +1,5 @@
 ﻿// @ts-check
+const path = require('node:path');
 const eslint = require('@eslint/js');
 const { defineConfig } = require('eslint/config');
 const tseslint = require('typescript-eslint');
@@ -42,7 +43,12 @@ module.exports = defineConfig([
     ignores: ['src/app/**/*.spec.ts'],
     plugins: { boundaries },
     settings: {
-      'import/resolver': { node: { extensions: ['.ts', '.js'] } },
+      'import/resolver': {
+        node: {
+          extensions: ['.ts', '.js'],
+          paths: [path.resolve(__dirname, 'src')],
+        },
+      },
       'boundaries/elements': [
         { type: 'environments', pattern: 'src/environments' },
         { type: 'core', pattern: 'src/app/core' },

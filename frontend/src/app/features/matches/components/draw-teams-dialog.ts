@@ -1,14 +1,10 @@
 import { Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { toApiError } from '../../../core/http/api-error';
-import { MatchesApi } from '../data-access/matches.api';
-import { calculateMaxTeamCount, MIN_TEAMS, Team } from '../data-access/team.model';
+import { toApiError } from 'app/core/http/api-error';
+import { MatchesApi } from 'app/features/matches/data-access/matches.api';
+import { calculateMaxTeamCount, MIN_TEAMS, Team } from 'app/features/matches/data-access/team.model';
 
-/**
- * Asks how many teams to form, draws them (`POST /matches/{id}/teams/draw`) and shows the result.
- * Drawing again replaces the previous teams. Open it with `openDialog()`.
- */
 @Component({
   selector: 'app-draw-teams-dialog',
   templateUrl: './draw-teams-dialog.html',

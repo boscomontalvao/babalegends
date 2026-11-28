@@ -1,15 +1,15 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Icon } from '../../../shared/icon/icon';
+import { Icon } from 'app/shared/icon/icon';
 import {
   formatDayAndMonth,
   formatShortWeekdayName,
   formatTimeOfDay,
   parseLocalDateTime,
-} from '../../../shared/utils/local-date-time';
-import { Match } from '../data-access/match.model';
-import { MatchStatusBadge } from './match-status-badge';
+} from 'app/shared/utils/local-date-time';
+import { Match } from 'app/features/matches/data-access/match.model';
+import { MatchStatusBadge } from 'app/features/matches/components/match-status-badge';
 
 /** "Últimas partidas": finished or cancelled matches, already sorted by the caller. */
 @Component({

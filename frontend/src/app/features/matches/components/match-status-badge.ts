@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-import { MatchStatus } from '../data-access/match.model';
+import { MatchStatus } from 'app/features/matches/data-access/match.model';
 
 interface MatchStatusBadgeStyle {
   label: string;

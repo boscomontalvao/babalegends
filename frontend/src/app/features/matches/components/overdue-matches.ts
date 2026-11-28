@@ -1,15 +1,15 @@
 import { Component, computed, input, output, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Icon } from '../../../shared/icon/icon';
+import { Icon } from 'app/shared/icon/icon';
 import {
   formatDayAndMonth,
   formatShortWeekdayName,
   formatTimeOfDay,
   parseLocalDateTime,
-} from '../../../shared/utils/local-date-time';
-import { Match } from '../data-access/match.model';
-import { ConfirmMatchStatusDialog } from './confirm-match-status-dialog';
+} from 'app/shared/utils/local-date-time';
+import { Match } from 'app/features/matches/data-access/match.model';
+import { ConfirmMatchStatusDialog } from 'app/features/matches/components/confirm-match-status-dialog';
 
 /**
  * Scheduled matches whose start time has already passed. Organizers can complete them (opening

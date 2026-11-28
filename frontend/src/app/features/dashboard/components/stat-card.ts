@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-import { Icon, IconName } from '../../../shared/icon/icon';
+import { Icon, IconName } from 'app/shared/icon/icon';
 
 /**
  * A KPI card: label and icon on top, the value in the body (projected) and an optional footer line

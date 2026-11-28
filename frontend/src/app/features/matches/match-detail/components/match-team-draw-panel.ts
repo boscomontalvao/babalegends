@@ -1,13 +1,13 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 
-import { Icon } from '../../../../shared/icon/icon';
-import { parseLocalDateTime } from '../../../../shared/utils/local-date-time';
+import { Icon } from 'app/shared/icon/icon';
+import { parseLocalDateTime } from 'app/shared/utils/local-date-time';
 import {
   calculateMaxTeamCount,
   canDrawTeams,
   MIN_PLAYERS_PER_TEAM,
   MIN_TEAMS,
-} from '../../data-access/team.model';
+} from 'app/features/matches/data-access/team.model';
 
 @Component({
   selector: 'app-match-team-draw-panel',

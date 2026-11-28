@@ -1,7 +1,7 @@
 import { Component, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { GroupsStore } from '../features/groups/data-access/groups.store';
+import { GroupsStore } from 'app/features/groups/data-access/groups.store';
 
 /**
  * Landing route (`/`) inside the authenticated shell: sends the user to their first group, or to

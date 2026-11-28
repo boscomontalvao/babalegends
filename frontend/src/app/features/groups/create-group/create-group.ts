@@ -3,9 +3,9 @@ import { FormField, form, maxLength, required, submit } from '@angular/forms/sig
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { toApiError } from '../../../core/http/api-error';
-import { GroupsApi } from '../data-access/groups.api';
-import { GroupsStore } from '../data-access/groups.store';
+import { toApiError } from 'app/core/http/api-error';
+import { GroupsApi } from 'app/features/groups/data-access/groups.api';
+import { GroupsStore } from 'app/features/groups/data-access/groups.store';
 
 @Component({
   selector: 'app-create-group',

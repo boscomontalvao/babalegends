@@ -11,15 +11,15 @@ import {
 import { form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 
-import { toApiError } from '../../../core/http/api-error';
-import { Icon } from '../../../shared/icon/icon';
+import { toApiError } from 'app/core/http/api-error';
+import { Icon } from 'app/shared/icon/icon';
 import {
   extractDateAndTimeInputs,
   formatLocalDateIso,
   parseLocalDateTime,
-} from '../../../shared/utils/local-date-time';
-import { Match, UpdateMatchRequest } from '../data-access/match.model';
-import { MatchesApi } from '../data-access/matches.api';
+} from 'app/shared/utils/local-date-time';
+import { Match, UpdateMatchRequest } from 'app/features/matches/data-access/match.model';
+import { MatchesApi } from 'app/features/matches/data-access/matches.api';
 
 @Component({
   selector: 'app-edit-match-dialog',

@@ -2,19 +2,19 @@ import { Component, computed, DestroyRef, inject, signal, viewChild } from '@ang
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
-import { Icon } from '../../../shared/icon/icon';
+import { Icon } from 'app/shared/icon/icon';
 import {
   formatAbbreviatedWeekdayName,
   formatDayAndMonth,
   formatTimeOfDay,
   parseLocalDateTime,
-} from '../../../shared/utils/local-date-time';
-import { CurrentGroup } from '../../groups/data-access/current-group';
-import { ConfirmMatchStatusDialog } from '../components/confirm-match-status-dialog';
-import { EditMatchDialog } from '../components/edit-match-dialog';
-import { ScheduleMatchDialog } from '../components/schedule-match-dialog';
-import { Match, MatchStatus } from '../data-access/match.model';
-import { MatchesApi } from '../data-access/matches.api';
+} from 'app/shared/utils/local-date-time';
+import { CurrentGroup } from 'app/features/groups/data-access/current-group';
+import { ConfirmMatchStatusDialog } from 'app/features/matches/components/confirm-match-status-dialog';
+import { EditMatchDialog } from 'app/features/matches/components/edit-match-dialog';
+import { ScheduleMatchDialog } from 'app/features/matches/components/schedule-match-dialog';
+import { Match, MatchStatus } from 'app/features/matches/data-access/match.model';
+import { MatchesApi } from 'app/features/matches/data-access/matches.api';
 
 type MatchListFilter = 'ALL' | MatchStatus;
 type ScheduleSortDirection = 'asc' | 'desc';

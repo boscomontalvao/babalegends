@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { CurrentGroup } from '../../features/groups/data-access/current-group';
-import { GroupsStore } from '../../features/groups/data-access/groups.store';
-import { NotFound } from '../../shared/not-found/not-found';
-import { Sidebar } from '../sidebar/sidebar';
-import { Topbar } from '../topbar/topbar';
+import { CurrentGroup } from 'app/features/groups/data-access/current-group';
+import { GroupsStore } from 'app/features/groups/data-access/groups.store';
+import { NotFound } from 'app/shared/not-found/not-found';
+import { Sidebar } from 'app/layout/sidebar/sidebar';
+import { Topbar } from 'app/layout/topbar/topbar';
 
 /** Layout of the authenticated area: sidebar, topbar and the active screen. */
 @Component({

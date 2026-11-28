@@ -1,6 +1,6 @@
 import { InjectionToken } from '@angular/core';
 
-import { environment } from '../../../environments/environment';
+import { environment } from 'environments/environment';
 
 function trimTrailingSlash(url: string): string {
   return url.endsWith('/') ? url.slice(0, -1) : url;

@@ -12,27 +12,27 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { toApiError } from '../../../core/http/api-error';
-import { BreadcrumbLabelStore } from '../../../core/router/breadcrumb-label.store';
-import { findRouteParam, routeSignal } from '../../../core/router/route-state';
-import { Icon } from '../../../shared/icon/icon';
-import { NotFound } from '../../../shared/not-found/not-found';
+import { toApiError } from 'app/core/http/api-error';
+import { BreadcrumbLabelStore } from 'app/core/router/breadcrumb-label.store';
+import { findRouteParam, routeSignal } from 'app/core/router/route-state';
+import { Icon } from 'app/shared/icon/icon';
+import { NotFound } from 'app/shared/not-found/not-found';
 import {
   formatDayAndMonth,
   formatShortWeekdayName,
   formatTimeOfDay,
   formatWeekDayName,
   parseLocalDateTime,
-} from '../../../shared/utils/local-date-time';
-import { CurrentGroup } from '../../groups/data-access/current-group';
-import { ConfirmMatchStatusDialog } from '../components/confirm-match-status-dialog';
-import { EditMatchDialog } from '../components/edit-match-dialog';
-import { MatchesApi } from '../data-access/matches.api';
-import { Team } from '../data-access/team.model';
-import { DrawnTeamsCard } from './components/drawn-teams-card';
-import { MatchAttendanceTable } from './components/match-attendance-table';
-import { MatchTeamDrawPanel } from './components/match-team-draw-panel';
-import { formatVotingOpenBanner } from './match-detail-text';
+} from 'app/shared/utils/local-date-time';
+import { CurrentGroup } from 'app/features/groups/data-access/current-group';
+import { ConfirmMatchStatusDialog } from 'app/features/matches/components/confirm-match-status-dialog';
+import { EditMatchDialog } from 'app/features/matches/components/edit-match-dialog';
+import { MatchesApi } from 'app/features/matches/data-access/matches.api';
+import { Team } from 'app/features/matches/data-access/team.model';
+import { DrawnTeamsCard } from 'app/features/matches/match-detail/components/drawn-teams-card';
+import { MatchAttendanceTable } from 'app/features/matches/match-detail/components/match-attendance-table';
+import { MatchTeamDrawPanel } from 'app/features/matches/match-detail/components/match-team-draw-panel';
+import { formatVotingOpenBanner } from 'app/features/matches/match-detail/match-detail-text';
 
 @Component({
   selector: 'app-match-detail',

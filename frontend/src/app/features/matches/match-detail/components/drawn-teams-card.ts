@@ -1,9 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 
-import { Avatar } from '../../../../shared/avatar/avatar';
-import { Icon } from '../../../../shared/icon/icon';
-import { MatchStatus } from '../../data-access/match.model';
-import { Team } from '../../data-access/team.model';
+import { Avatar } from 'app/shared/avatar/avatar';
+import { Icon } from 'app/shared/icon/icon';
+import { MatchStatus } from 'app/features/matches/data-access/match.model';
+import { Team } from 'app/features/matches/data-access/team.model';
 
 @Component({
   selector: 'app-drawn-teams-card',

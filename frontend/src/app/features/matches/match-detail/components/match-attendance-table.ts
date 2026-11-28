@@ -1,9 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 
-import { Avatar } from '../../../../shared/avatar/avatar';
-import { Icon } from '../../../../shared/icon/icon';
-import { Attendance, AttendanceStatus } from '../../data-access/match.model';
-import { formatRespondedAtInstant } from '../match-detail-text';
+import { Avatar } from 'app/shared/avatar/avatar';
+import { Icon } from 'app/shared/icon/icon';
+import { Attendance, AttendanceStatus } from 'app/features/matches/data-access/match.model';
+import { formatRespondedAtInstant } from 'app/features/matches/match-detail/match-detail-text';
 
 interface AttendanceStatusBadgeStyle {
   label: string;

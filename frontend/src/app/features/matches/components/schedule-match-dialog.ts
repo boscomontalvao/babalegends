@@ -17,14 +17,14 @@ import {
 } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 
-import { toApiError } from '../../../core/http/api-error';
-import { Icon } from '../../../shared/icon/icon';
+import { toApiError } from 'app/core/http/api-error';
+import { Icon } from 'app/shared/icon/icon';
 import {
   formatLocalDateIso,
   parseLocalDateTime,
-} from '../../../shared/utils/local-date-time';
-import { Match } from '../data-access/match.model';
-import { MatchesApi } from '../data-access/matches.api';
+} from 'app/shared/utils/local-date-time';
+import { Match } from 'app/features/matches/data-access/match.model';
+import { MatchesApi } from 'app/features/matches/data-access/matches.api';
 
 @Component({
   selector: 'app-schedule-match-dialog',

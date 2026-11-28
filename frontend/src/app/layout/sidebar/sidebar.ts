@@ -1,13 +1,13 @@
 import { Component, ElementRef, inject, output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-import { CurrentUserStore } from '../../core/auth/current-user.store';
-import { SessionStore } from '../../core/auth/session.store';
-import { findRouteParam, routeSignal } from '../../core/router/route-state';
-import { CurrentGroup } from '../../features/groups/data-access/current-group';
-import { GroupsStore } from '../../features/groups/data-access/groups.store';
-import { Avatar } from '../../shared/avatar/avatar';
-import { Icon } from '../../shared/icon/icon';
+import { CurrentUserStore } from 'app/core/auth/current-user.store';
+import { SessionStore } from 'app/core/auth/session.store';
+import { findRouteParam, routeSignal } from 'app/core/router/route-state';
+import { CurrentGroup } from 'app/features/groups/data-access/current-group';
+import { GroupsStore } from 'app/features/groups/data-access/groups.store';
+import { Avatar } from 'app/shared/avatar/avatar';
+import { Icon } from 'app/shared/icon/icon';
 
 @Component({
   selector: 'app-sidebar',

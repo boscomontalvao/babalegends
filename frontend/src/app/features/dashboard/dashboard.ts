@@ -2,25 +2,25 @@ import { Component, computed, DestroyRef, inject, signal, viewChild } from '@ang
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
-import { CurrentUserStore } from '../../core/auth/current-user.store';
-import { Icon } from '../../shared/icon/icon';
+import { CurrentUserStore } from 'app/core/auth/current-user.store';
+import { Icon } from 'app/shared/icon/icon';
 import {
   formatDayAndMonth,
   formatShortWeekdayName,
   formatTimeOfDay,
   isSameCalendarWeek,
   parseLocalDateTime,
-} from '../../shared/utils/local-date-time';
-import { AddMemberDialog } from '../groups/components/add-member-dialog';
-import { CurrentGroup } from '../groups/data-access/current-group';
-import { NextMatchCard } from '../matches/components/next-match-card';
-import { OverdueMatches } from '../matches/components/overdue-matches';
-import { RecentMatches } from '../matches/components/recent-matches';
-import { ScheduleMatchDialog } from '../matches/components/schedule-match-dialog';
-import { Match } from '../matches/data-access/match.model';
-import { MatchesApi } from '../matches/data-access/matches.api';
-import { StatCard } from './components/stat-card';
-import { formatTimeUntilMatch, getGreetingByHour } from './dashboard-text';
+} from 'app/shared/utils/local-date-time';
+import { AddMemberDialog } from 'app/features/groups/components/add-member-dialog';
+import { CurrentGroup } from 'app/features/groups/data-access/current-group';
+import { NextMatchCard } from 'app/features/matches/components/next-match-card';
+import { OverdueMatches } from 'app/features/matches/components/overdue-matches';
+import { RecentMatches } from 'app/features/matches/components/recent-matches';
+import { ScheduleMatchDialog } from 'app/features/matches/components/schedule-match-dialog';
+import { Match } from 'app/features/matches/data-access/match.model';
+import { MatchesApi } from 'app/features/matches/data-access/matches.api';
+import { StatCard } from 'app/features/dashboard/components/stat-card';
+import { formatTimeUntilMatch, getGreetingByHour } from 'app/features/dashboard/dashboard-text';
 
 /** The group dashboard: next match, attendance and the latest matches. */
 @Component({

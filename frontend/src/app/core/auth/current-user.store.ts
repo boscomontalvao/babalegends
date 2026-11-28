@@ -1,8 +1,8 @@
 import { computed, inject, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
-import { AuthApi } from './auth.api';
-import { SessionStore } from './session.store';
+import { AuthApi } from 'app/core/auth/auth.api';
+import { SessionStore } from 'app/core/auth/session.store';
 
 @Service()
 export class CurrentUserStore {

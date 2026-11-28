@@ -3,10 +3,10 @@ import { FormField, email, form, required, submit } from '@angular/forms/signals
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { AuthApi } from '../../../core/auth/auth.api';
-import { SessionStore } from '../../../core/auth/session.store';
-import { toApiError } from '../../../core/http/api-error';
-import { Icon } from '../../../shared/icon/icon';
+import { AuthApi } from 'app/core/auth/auth.api';
+import { SessionStore } from 'app/core/auth/session.store';
+import { toApiError } from 'app/core/http/api-error';
+import { Icon } from 'app/shared/icon/icon';
 
 @Component({
   selector: 'app-login',

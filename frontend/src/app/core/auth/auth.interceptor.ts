@@ -1,8 +1,8 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 
-import { API_BASE_URL, isApiUrl, isAuthUrl } from '../http/api-url';
-import { SessionStore } from './session.store';
+import { API_BASE_URL, isApiUrl, isAuthUrl } from 'app/core/http/api-url';
+import { SessionStore } from 'app/core/auth/session.store';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const apiBaseUrl = inject(API_BASE_URL);

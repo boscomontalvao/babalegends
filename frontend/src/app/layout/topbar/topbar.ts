@@ -1,12 +1,12 @@
 import { Component, computed, inject, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CurrentUserStore } from '../../core/auth/current-user.store';
-import { BreadcrumbLabelStore } from '../../core/router/breadcrumb-label.store';
-import { findRouteData, routeSignal } from '../../core/router/route-state';
-import { CurrentGroup } from '../../features/groups/data-access/current-group';
-import { Avatar } from '../../shared/avatar/avatar';
-import { Icon } from '../../shared/icon/icon';
+import { CurrentUserStore } from 'app/core/auth/current-user.store';
+import { BreadcrumbLabelStore } from 'app/core/router/breadcrumb-label.store';
+import { findRouteData, routeSignal } from 'app/core/router/route-state';
+import { CurrentGroup } from 'app/features/groups/data-access/current-group';
+import { Avatar } from 'app/shared/avatar/avatar';
+import { Icon } from 'app/shared/icon/icon';
 
 @Component({
   selector: 'app-topbar',
