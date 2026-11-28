@@ -1,0 +1,197 @@
+@if (group(); as activeGroup) {
+  <div class="mx-auto flex w-full max-w-300 flex-col gap-8">
+    <header class="flex flex-col gap-1">
+      <h1 class="font-display text-headline leading-10 font-bold tracking-tight">Configurações</h1>
+      <p class="text-sm leading-5 tracking-body text-text-muted">
+        Ajustes do grupo <span class="font-semibold text-text">{{ activeGroup.name }}</span>
+      </p>
+    </header>
+
+    <form class="flex flex-col gap-6" novalidate (submit)="saveSettings($event)">
+      <section
+        aria-labelledby="group-data-title"
+        class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-xl"
+      >
+        <div class="flex items-center justify-between gap-4 border-b border-border/50 pb-4">
+          <div class="flex items-center gap-3">
+            <span
+              class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-high"
+            >
+              <app-icon name="badge" />
+            </span>
+            <h2
+              id="group-data-title"
+              class="font-display text-xl leading-7 font-semibold tracking-wide text-text uppercase"
+            >
+              Dados do grupo
+            </h2>
+          </div>
+          <span class="text-xs leading-4 font-medium tracking-label text-text-subtle uppercase">
+            Identificação
+          </span>
+        </div>
+
+        <div class="flex w-full max-w-2xl flex-col gap-2">
+          <label
+            for="group-settings-name"
+            class="text-sm leading-5 font-medium tracking-body text-text-muted"
+          >
+            Nome do grupo
+          </label>
+
+          <input
+            id="group-settings-name"
+            type="text"
+            autocomplete="off"
+            placeholder="Ex: Pelada de Quinta"
+            class="h-12 w-full rounded-xl border bg-bg px-4 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            [class]="
+              nameErrorMessage()
+                ? 'border-danger focus:border-danger'
+                : 'border-transparent focus:border-primary'
+            "
+            [formField]="settingsForm.name"
+            [attr.aria-invalid]="nameErrorMessage() ? true : null"
+            aria-describedby="group-settings-name-meta"
+          />
+
+          <div
+            id="group-settings-name-meta"
+            class="flex items-start justify-between gap-4 pt-1 text-xs leading-4"
+          >
+            <p class="text-danger">{{ nameErrorMessage() }}</p>
+            <span
+              class="shrink-0 font-mono tracking-tight tabular-nums"
+              [class]="
+                groupNameLength() > GROUP_NAME_MAX_LENGTH ? 'text-danger' : 'text-text-muted'
+              "
+            >
+              {{ groupNameLength() }}/{{ GROUP_NAME_MAX_LENGTH }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="group-permissions-title"
+        class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-xl"
+      >
+        <div class="flex items-center justify-between gap-4 border-b border-border/50 pb-4">
+          <div class="flex items-center gap-3">
+            <span
+              class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-high"
+            >
+              <app-icon name="lock-person" />
+            </span>
+            <h2
+              id="group-permissions-title"
+              class="font-display text-xl leading-7 font-semibold tracking-wide text-text uppercase"
+            >
+              Permissões
+            </h2>
+          </div>
+          <span class="text-xs leading-4 font-medium tracking-label text-text-subtle uppercase">
+            Controle de acesso
+          </span>
+        </div>
+
+        <label
+          for="group-settings-allow-scheduling"
+          class="flex w-full items-center justify-between gap-4 rounded-xl bg-bg/60 p-4"
+          [class]="isAdmin() ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'"
+        >
+          <span class="flex max-w-2xl flex-col gap-1 pr-2">
+            <span class="text-sm leading-5 font-medium tracking-body text-text">
+              Membros podem agendar partidas
+            </span>
+            <span class="text-sm leading-[22.75px] tracking-body text-text-muted">
+              Quando desligado, só admins agendam, editam, cancelam e concluem partidas. O sorteio
+              dos times é sempre só dos admins.
+            </span>
+          </span>
+
+          <span class="relative inline-flex shrink-0 items-center">
+            <input
+              id="group-settings-allow-scheduling"
+              type="checkbox"
+              role="switch"
+              class="peer sr-only"
+              [formField]="settingsForm.allowMemberScheduling"
+            />
+            <span
+              aria-hidden="true"
+              class="inline-flex h-7 w-12 items-center rounded-full p-1 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
+              [class]="
+                settingsForm.allowMemberScheduling().value() ? 'bg-primary' : 'bg-surface-high'
+              "
+            >
+              <span
+                class="size-5 rounded-full shadow-md transition-transform"
+                [class]="
+                  settingsForm.allowMemberScheduling().value()
+                    ? 'translate-x-5 bg-on-primary'
+                    : 'translate-x-0 bg-text-subtle'
+                "
+              ></span>
+            </span>
+          </span>
+        </label>
+      </section>
+
+      @if (isAdmin()) {
+        <div class="pt-4">
+          <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border/30 pt-4">
+            <button
+              type="button"
+              class="h-12 rounded-xl px-6 font-display text-base font-semibold tracking-label uppercase transition-colors disabled:cursor-not-allowed disabled:text-text-subtle disabled:opacity-50"
+              [class]="
+                canDiscard()
+                  ? 'text-text-muted hover:bg-surface-high hover:text-text'
+                  : 'text-text-subtle'
+              "
+              [disabled]="!canDiscard()"
+              (click)="discardChanges()"
+            >
+              Descartar
+            </button>
+
+            <button
+              type="submit"
+              class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-success px-8 font-display text-base font-bold tracking-label text-on-primary uppercase transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+              [class.shadow-md]="canSave()"
+              [disabled]="!canSave()"
+            >
+              <app-icon name="check-dark" />
+              <span>{{ settingsForm().submitting() ? 'Salvando…' : 'Salvar alterações' }}</span>
+            </button>
+          </div>
+        </div>
+      } @else {
+        <p class="border-t border-border/30 pt-4 text-right text-sm tracking-body text-text-muted">
+          Apenas administradores podem alterar as configurações do grupo.
+        </p>
+      }
+    </form>
+  </div>
+}
+
+@if (toast(); as activeToast) {
+  <div
+    [attr.role]="activeToast.tone === 'error' ? 'alert' : 'status'"
+    class="fixed right-6 bottom-6 z-40 flex max-w-md items-center gap-3 rounded-xl border border-l-4 bg-surface py-3.25 pr-4.25 pl-5 shadow-2xl"
+    [class]="activeToast.tone === 'error' ? 'border-danger' : 'border-success'"
+  >
+    <app-icon [name]="activeToast.tone === 'error' ? 'alert-circle-danger' : 'check-circle'" />
+    <p class="flex-1 text-sm leading-4.75 whitespace-pre-line text-text">
+      {{ activeToast.message }}
+    </p>
+    <button
+      type="button"
+      class="ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high"
+      aria-label="Fechar notificação"
+      (click)="dismissToast()"
+    >
+      <app-icon name="close-xs" />
+    </button>
+  </div>
+}

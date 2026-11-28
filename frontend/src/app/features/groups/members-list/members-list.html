@@ -1,0 +1,143 @@
+@if (group(); as activeGroup) {
+<div class="mx-auto flex w-full max-w-300 flex-col gap-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="font-display text-headline leading-10 font-bold tracking-headline text-text">
+      Membros
+    </h1>
+
+    @if (isAdmin()) {
+    <button type="button"
+      class="inline-flex items-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm leading-5 font-bold text-on-primary shadow-2xs hover:brightness-110"
+      (click)="openAddMemberDialog()">
+      <app-icon name="plus-dark" />
+      <span>Adicionar membro</span>
+    </button>
+    }
+  </header>
+
+  @if (loadError()) {
+  <div role="alert"
+    class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-5 text-danger">
+    <p>Não foi possível carregar os membros do grupo.</p>
+    <button type="button"
+      class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text"
+      (click)="reloadMembers()">
+      Tentar de novo
+    </button>
+  </div>
+  } @else if (isLoading()) {
+  <div role="status" aria-busy="true"
+    class="flex flex-col gap-3 rounded-2xl border border-surface-high bg-sidebar p-4 shadow-lg">
+    <span class="sr-only">Carregando membros…</span>
+    @for (item of [1, 2, 3, 4, 5]; track item) {
+    <div class="h-12 animate-pulse rounded-lg bg-surface-raised"></div>
+    }
+  </div>
+  } @else {
+  <section class="rounded-2xl border border-surface-high bg-sidebar shadow-lg" aria-label="Lista de membros">
+    <div class="overflow-x-auto md:overflow-visible">
+      <table class="w-full min-w-140 border-collapse text-left">
+        <thead>
+          <tr class="border-b border-surface-high/80">
+            <th scope="col"
+              class="w-[55%] px-6 py-3.5 text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
+              JOGADOR
+            </th>
+            <th scope="col"
+              class="w-[27%] px-6 py-3.5 text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
+              PAPEL
+            </th>
+            <th scope="col"
+              class="w-[18%] px-6 py-3.5 text-right text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
+              AÇÕES
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-high">
+          @for (row of memberRows(); track row.userId) {
+          <tr class="transition-colors hover:bg-surface-raised/50"
+            [class.bg-surface-raised/50]="openMenuUserId() === row.userId">
+            <td class="px-6 py-3.5">
+              <div class="flex items-center gap-3">
+                <app-avatar [name]="row.name" [picture]="row.picture" [size]="36" shape="circle" tone="success" />
+                <span class="text-sm leading-5 font-medium text-text">{{ row.name }}</span>
+              </div>
+            </td>
+
+            <td class="px-6 py-3.5">
+              <span
+                [class]="row.isAdminRole ? 'inline-flex items-center rounded-md border border-gold/40 bg-gold/10 px-2.75 py-0.75 text-xs leading-4 font-semibold text-gold' : 'inline-flex items-center rounded-md border border-border bg-surface-raised px-2.75 py-0.75 text-xs leading-4 font-medium text-text-muted'">
+                {{ row.roleLabel }}
+              </span>
+            </td>
+
+            <td class="px-6 py-3.5">
+              @if (row.hasActions) {
+              <div class="relative flex items-center justify-end" data-member-actions-menu>
+                <button type="button"
+                  class="inline-flex size-7 items-center justify-center rounded-md transition-colors hover:bg-surface-high"
+                  [class.bg-surface-high]="openMenuUserId() === row.userId"
+                  [attr.aria-label]="'Ações para ' + row.name"
+                  [attr.aria-expanded]="openMenuUserId() === row.userId"
+                  (click)="toggleActionsMenu(row.userId, $event)">
+                  <app-icon [name]="openMenuUserId() === row.userId ? 'dots-vertical-active' : 'dots-vertical-muted'" />
+                </button>
+
+                @if (openMenuUserId() === row.userId) {
+                <div
+                  class="absolute top-8.5 right-0 z-30 flex w-48 flex-col rounded-xl border border-border bg-surface py-1.75 shadow-2xl">
+                  @if (row.canChangeRole) {
+                  <button type="button"
+                    class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs leading-4 font-medium text-text hover:bg-surface-high"
+                    (click)="openChangeRoleDialog(row.member, row.nextRole, row.isCurrentUser)">
+                    <app-icon name="shield-check" />
+                    <span>{{ row.roleActionLabel }}</span>
+                  </button>
+                  }
+                  @if (row.canRemoveOrLeave) {
+                  <button type="button"
+                    class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs leading-4 font-medium text-danger hover:bg-surface-high"
+                    (click)="openRemoveOrLeaveDialog(row.member, row.removeDialogMode)">
+                    <app-icon name="user-remove" />
+                    <span>{{ row.removeActionLabel }}</span>
+                  </button>
+                  }
+                </div>
+                }
+              </div>
+              }
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="border-t border-surface-high px-6 py-4 text-sm leading-5 text-text-muted">
+      {{ footerSummaryLabel() }}
+    </div>
+  </section>
+  }
+
+  @if (isAdmin()) {
+  <app-add-member-dialog [groupId]="activeGroup.id" (memberAdded)="handleMemberAdded($event)" />
+  }
+  <app-confirm-change-role-dialog (roleChanged)="handleMemberRoleChanged($event)"
+    (roleChangeFailed)="handleMemberActionError($event)" />
+  <app-confirm-remove-member-dialog (memberRemoved)="handleMemberRemoved($event)"
+    (removeFailed)="handleMemberActionError($event)" />
+</div>
+}
+
+@if (errorToastMessage(); as toastMessage) {
+<div role="alert"
+  class="fixed right-6 bottom-6 z-40 flex max-w-md items-center gap-3 rounded-xl border border-danger border-l-4 bg-surface py-3.25 pr-4.25 pl-5 shadow-2xl">
+  <app-icon name="alert-circle-danger" />
+  <p class="flex-1 text-sm leading-4.75 whitespace-pre-line text-text">{{ toastMessage }}</p>
+  <button type="button"
+    class="ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high"
+    aria-label="Fechar notificação" (click)="dismissErrorToast()">
+    <app-icon name="close-xs" />
+  </button>
+</div>
+}

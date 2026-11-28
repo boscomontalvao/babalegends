@@ -85,16 +85,40 @@
       [routerLinkActiveOptions]="{ exact: true }" #painelActive="routerLinkActive"
       class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high hover:brightness-110"
       [class.text-text-muted]="!painelActive.isActive" (click)="handleNavigation()">
-      <app-icon [name]="painelActive.isActive ? 'dashboard' : 'dashboard-muted'" />
+      <span class="inline-flex size-5 shrink-0 items-center justify-center">
+        <app-icon [name]="painelActive.isActive ? 'dashboard' : 'dashboard-muted'" />
+      </span>
       <span>Painel</span>
     </a>
     <a [routerLink]="['/groups', activeGroup.id, 'matches']" routerLinkActive="bg-surface-high text-primary"
       #partidasActive="routerLinkActive"
       class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high hover:brightness-110"
       [class.text-text-muted]="!partidasActive.isActive" (click)="handleNavigation()">
-      <app-icon [name]="partidasActive.isActive ? 'flag-primary' : 'flag-muted'" />
+      <span class="inline-flex size-5 shrink-0 items-center justify-center">
+        <app-icon [name]="partidasActive.isActive ? 'flag-primary' : 'flag-muted'" />
+      </span>
       <span>Partidas</span>
     </a>
+    <a [routerLink]="['/groups', activeGroup.id, 'members']" routerLinkActive="bg-surface-high text-primary"
+      #membrosActive="routerLinkActive"
+      class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high hover:brightness-110"
+      [class.text-text-muted]="!membrosActive.isActive" (click)="handleNavigation()">
+      <span class="inline-flex size-5 shrink-0 items-center justify-center">
+        <app-icon [name]="membrosActive.isActive ? 'members-primary' : 'members-muted'" />
+      </span>
+      <span>Membros</span>
+    </a>
+    @if (currentGroup.isAdmin()) {
+      <a [routerLink]="['/groups', activeGroup.id, 'settings']" routerLinkActive="bg-surface-high text-primary"
+      #configuracoesActive="routerLinkActive"
+      class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high hover:brightness-110"
+      [class.text-text-muted]="!configuracoesActive.isActive" (click)="handleNavigation()">
+      <span class="inline-flex size-5 shrink-0 items-center justify-center">
+        <app-icon [name]="configuracoesActive.isActive ? 'settings-primary' : 'settings-muted'" />
+      </span>
+      <span>Configurações</span>
+    </a>
+    }
   </nav>
   }
 </div>
