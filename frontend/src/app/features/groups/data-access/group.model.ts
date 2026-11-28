@@ -25,6 +25,15 @@ export interface CreateGroupRequest {
   allowMemberScheduling?: boolean;
 }
 
+export interface UpdateGroupRequest {
+  name?: string;
+  allowMemberScheduling?: boolean;
+}
+
 export interface AddMemberRequest {
   email: string;
+}
+
+export interface ChangeMemberRoleRequest {
+  role: GroupRole;
 }

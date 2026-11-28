@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { AddMemberRequest, CreateGroupRequest, Group, Member } from './group.model';
+import {
+  AddMemberRequest,
+  ChangeMemberRoleRequest,
+  CreateGroupRequest,
+  Group,
+  Member,
+  UpdateGroupRequest,
+} from 'app/features/groups/data-access/group.model';
 
 @Service()
 export class GroupsApi {
@@ -20,7 +27,23 @@ export class GroupsApi {
     return this.http.post<Group>('/groups', request);
   }
 
+  public updateGroup(groupId: string, request: UpdateGroupRequest): Observable<Group> {
+    return this.http.patch<Group>(`/groups/${groupId}`, request);
+  }
+
   public addGroupMember(groupId: string, request: AddMemberRequest): Observable<Member> {
     return this.http.post<Member>(`/groups/${groupId}/members`, request);
+  }
+
+  public changeGroupMemberRole(
+    groupId: string,
+    userId: string,
+    request: ChangeMemberRoleRequest,
+  ): Observable<Member> {
+    return this.http.patch<Member>(`/groups/${groupId}/members/${userId}`, request);
+  }
+
+  public removeGroupMember(groupId: string, userId: string): Observable<void> {
+    return this.http.delete<void>(`/groups/${groupId}/members/${userId}`);
   }
 }

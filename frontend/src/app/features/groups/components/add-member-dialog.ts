@@ -8,13 +8,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { email, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { form, FormField, submit, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 
-import { toApiError } from '../../../core/http/api-error';
-import { Icon } from '../../../shared/icon/icon';
-import { Member } from '../data-access/group.model';
-import { GroupsApi } from '../data-access/groups.api';
+import { toApiError } from 'app/core/http/api-error';
+import { Icon } from 'app/shared/icon/icon';
+import { Member } from 'app/features/groups/data-access/group.model';
+import { GroupsApi } from 'app/features/groups/data-access/groups.api';
 
 @Component({
   selector: 'app-add-member-dialog',
@@ -23,6 +23,7 @@ import { GroupsApi } from '../data-access/groups.api';
 })
 export class AddMemberDialog {
   private readonly EMAIL_MAX_LENGTH = 150;
+  private readonly EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/;
 
   public readonly groupId = input.required<string>();
   public readonly memberAdded = output<Member>();
@@ -32,11 +33,22 @@ export class AddMemberDialog {
 
   protected readonly memberFormModel = signal({ email: '' });
   protected readonly memberForm = form(this.memberFormModel, (path) => {
-    required(path.email, { message: 'Informe o e-mail do jogador.' });
-    maxLength(path.email, this.EMAIL_MAX_LENGTH, {
-      message: `O e-mail deve ter no máximo ${this.EMAIL_MAX_LENGTH} caracteres.`,
+    validate(path.email, ({ value }) => {
+      const trimmedEmail = value().trim();
+      if (trimmedEmail.length === 0) {
+        return { kind: 'required', message: 'Informe o e-mail do jogador.' };
+      }
+      if (trimmedEmail.length > this.EMAIL_MAX_LENGTH) {
+        return {
+          kind: 'maxLength',
+          message: `O e-mail deve ter no máximo ${this.EMAIL_MAX_LENGTH} caracteres.`,
+        };
+      }
+      if (!this.EMAIL_PATTERN.test(trimmedEmail)) {
+        return { kind: 'email', message: 'Informe um e-mail válido.' };
+      }
+      return undefined;
     });
-    email(path.email, { message: 'Informe um e-mail válido.' });
   });
   protected readonly serverErrorMessage = signal('');
 
@@ -46,15 +58,16 @@ export class AddMemberDialog {
       return serverMessage;
     }
     const emailField = this.memberForm.email();
-    if (emailField.touched() && emailField.invalid()) {
+    const hasInteracted = emailField.touched() || emailField.dirty();
+    if (hasInteracted && emailField.invalid()) {
       return emailField.errors().at(0)?.message ?? '';
     }
     return '';
   });
 
   public openDialog(): void {
-    this.memberForm().reset();
     this.memberFormModel.set({ email: '' });
+    this.memberForm().reset();
     this.serverErrorMessage.set('');
     const dialog = this.dialogElement().nativeElement;
     if (typeof dialog.showModal === 'function') {

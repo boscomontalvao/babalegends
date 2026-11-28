@@ -1,10 +1,10 @@
 import { computed, inject, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
-import { routeSignal, findRouteParam } from '../../../core/router/route-state';
-import { GROUP_ROLE_LABELS } from './group.model';
-import { GroupsApi } from './groups.api';
-import { GroupsStore } from './groups.store';
+import { routeSignal, findRouteParam } from 'app/core/router/route-state';
+import { GROUP_ROLE_LABELS, Member } from 'app/features/groups/data-access/group.model';
+import { GroupsApi } from 'app/features/groups/data-access/groups.api';
+import { GroupsStore } from 'app/features/groups/data-access/groups.store';
 
 /**
  * The group the user is looking at. It is derived from the `:groupId` of the URL and never set by hand:
@@ -45,6 +45,10 @@ export class CurrentGroup {
   public readonly members = computed(() =>
     this.groupMembersResource.hasValue() ? this.groupMembersResource.value() : [],
   );
+  public readonly isMembersLoading = computed(
+    () => !this.groupMembersResource.hasValue() && this.groupMembersResource.isLoading(),
+  );
+  public readonly membersError = computed(() => this.groupMembersResource.error());
 
   public readonly memberCount = computed(() =>
     this.groupMembersResource.hasValue() ? this.groupMembersResource.value().length : undefined,
@@ -52,5 +56,23 @@ export class CurrentGroup {
 
   public reloadGroupMembers(): void {
     this.groupMembersResource.reload();
+  }
+
+  public upsertGroupMember(updatedMember: Member): void {
+    this.groupMembersResource.value.update((members) => {
+      const currentMembers = members ?? [];
+      const exists = currentMembers.some((member) => member.userId === updatedMember.userId);
+      return exists
+        ? currentMembers.map((member) =>
+            member.userId === updatedMember.userId ? updatedMember : member,
+          )
+        : [...currentMembers, updatedMember];
+    });
+  }
+
+  public removeGroupMemberLocally(userId: string): void {
+    this.groupMembersResource.value.update((members) =>
+      (members ?? []).filter((member) => member.userId !== userId),
+    );
   }
 }
