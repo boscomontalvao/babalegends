@@ -1,10 +1,17 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 
-import { getNameInitials } from '../utils/initials';
-import { Icon } from '../icon/icon';
+import { getNameInitials } from 'app/shared/utils/initials';
+import { Icon } from 'app/shared/icon/icon';
 
-export type AvatarTone = 'neutral' | 'elevated' | 'subtle' | 'warning' | 'danger' | 'primary';
+export type AvatarTone =
+  | 'neutral'
+  | 'elevated'
+  | 'subtle'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'primary';
 
 /**
  * Picture of a person. A `null` picture shows a placeholder: the initials, or a person icon.
@@ -34,6 +41,7 @@ export class Avatar {
     neutral: 'bg-surface-raised text-text',
     elevated: 'bg-surface-elevated text-text',
     subtle: 'bg-surface-muted text-text-muted',
+    success: 'bg-surface border border-success/40 text-success',
     warning: 'bg-surface-high border border-warning/40 text-warning',
     danger: 'bg-surface-high border border-danger/20 text-danger',
     primary: 'bg-primary text-on-primary',
@@ -48,7 +56,7 @@ export class Avatar {
 
   protected readonly avatarInitials = computed(() => getNameInitials(this.name()));
   protected readonly initialsClasses = computed(() =>
-    this.size() < 32
+    this.size() < 32 || this.tone() === 'success'
       ? 'text-xs font-bold tracking-ui'
       : 'font-display text-base font-semibold tracking-ui',
   );

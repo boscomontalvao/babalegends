@@ -1,8 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 
 export type IconName =
+  | 'alert-circle-danger'
   | 'alert-circle-sm'
   | 'arrow-left'
+  | 'badge'
   | 'ball'
   | 'calendar'
   | 'calendar-danger'
@@ -14,6 +16,7 @@ export type IconName =
   | 'check'
   | 'check-circle'
   | 'check-circle-sm'
+  | 'check-dark'
   | 'chevron-right'
   | 'chevron-right-md'
   | 'chevrons-up-down'
@@ -21,9 +24,13 @@ export type IconName =
   | 'clock-danger'
   | 'clock-muted'
   | 'close'
+  | 'close-md'
   | 'close-sm'
+  | 'close-xs'
   | 'dashboard'
   | 'dashboard-muted'
+  | 'dots-vertical-active'
+  | 'dots-vertical-muted'
   | 'edit'
   | 'eye'
   | 'flag-muted'
@@ -31,9 +38,12 @@ export type IconName =
   | 'group'
   | 'history'
   | 'info'
+  | 'lock-person'
   | 'logout'
   | 'mail'
   | 'mail-danger'
+  | 'members-muted'
+  | 'members-primary'
   | 'minus'
   | 'minus-sm'
   | 'more-vertical'
@@ -44,7 +54,11 @@ export type IconName =
   | 'pin-muted'
   | 'pin-primary'
   | 'plus'
+  | 'plus-dark'
   | 'plus-sm'
+  | 'settings-muted'
+  | 'settings-primary'
+  | 'shield-check'
   | 'shuffle'
   | 'shuffle-dark'
   | 'shuffle-muted'
@@ -53,6 +67,7 @@ export type IconName =
   | 'teams'
   | 'user'
   | 'user-plus'
+  | 'user-remove'
   | 'warning'
   | 'x-circle';
 
@@ -68,10 +83,11 @@ export type IconName =
   host: { class: 'inline-flex shrink-0', 'aria-hidden': 'true' },
 })
 export class Icon {
-  /** Intrinsic size of each SVG in `public/icons` (exported from Figma, colors included). */
   private readonly ICON_SIZES: Record<IconName, readonly [width: number, height: number]> = {
+    'alert-circle-danger': [16.6667, 16.6667],
     'alert-circle-sm': [13.3333, 13.3333],
     'arrow-left': [13.3333, 13.3333],
+    badge: [15, 15],
     ball: [18.3333, 18.3333],
     calendar: [16.5, 18.3333],
     'calendar-danger': [15, 16.6667],
@@ -83,6 +99,7 @@ export class Icon {
     check: [9.50833, 7.01458],
     'check-circle': [15, 15],
     'check-circle-sm': [13.3333, 13.3333],
+    'check-dark': [12.225, 9.01875],
     'chevron-right': [4.31667, 7],
     'chevron-right-md': [6.16667, 10],
     'chevrons-up-down': [7.5, 14.9167],
@@ -90,9 +107,13 @@ export class Icon {
     'clock-danger': [16.6667, 16.6667],
     'clock-muted': [15, 15],
     close: [14, 14],
+    'close-md': [20, 20],
     'close-sm': [11.6667, 11.6667],
+    'close-xs': [10.5, 10.5],
     dashboard: [15, 15],
     'dashboard-muted': [15, 15],
+    'dots-vertical-active': [20, 20],
+    'dots-vertical-muted': [20, 20],
     edit: [13.5, 13.5],
     eye: [16.5, 11.25],
     'flag-muted': [11.6667, 13.3333],
@@ -100,9 +121,12 @@ export class Icon {
     group: [20.1667, 14.6667],
     history: [15, 15],
     info: [16.6667, 16.6667],
+    'lock-person': [14.25, 16.5],
     logout: [13.5, 18.5],
     mail: [18.3333, 14.6667],
     'mail-danger': [18.3333, 14.6667],
+    'members-muted': [18.3333, 13.3333],
+    'members-primary': [18.3333, 13.3333],
     minus: [11.6667, 1.66667],
     'minus-sm': [10.5, 1.5],
     'more-vertical': [3.33333, 13.3333],
@@ -113,7 +137,11 @@ export class Icon {
     'pin-muted': [12, 15],
     'pin-primary': [12, 15],
     plus: [11.6667, 11.6667],
+    'plus-dark': [16, 16],
     'plus-sm': [10.5, 10.5],
+    'settings-muted': [16.75, 16.6667],
+    'settings-primary': [16.75, 16.6667],
+    'shield-check': [16, 16],
     shuffle: [14.6667, 14.6667],
     'shuffle-dark': [13.3333, 13.3333],
     'shuffle-muted': [13.3333, 13.3333],
@@ -122,6 +150,7 @@ export class Icon {
     teams: [22, 11],
     user: [12, 12],
     'user-plus': [18.3333, 13.3333],
+    'user-remove': [16, 16],
     warning: [18.3333, 17.8333],
     'x-circle': [15, 15],
   };
