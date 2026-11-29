@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
 import { ApiError } from 'app/core/http/api-error';
-import { LoginRequest, User } from 'app/core/auth/user.model';
+import { LoginRequest, RegisterRequest, User } from 'app/core/auth/user.model';
 
 @Service()
 export class AuthApi {
@@ -23,6 +23,10 @@ export class AuthApi {
           return authHeader.slice(this.BEARER_PREFIX.length);
         }),
       );
+  }
+
+  public register(payload: RegisterRequest): Observable<User> {
+    return this.http.post<User>('/auth/register', payload);
   }
 
   public getCurrentUser(): Observable<User> {

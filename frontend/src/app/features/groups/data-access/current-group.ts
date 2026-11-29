@@ -1,6 +1,7 @@
 import { computed, inject, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
+import { CurrentUserStore } from 'app/core/auth/current-user.store';
 import { routeSignal, findRouteParam } from 'app/core/router/route-state';
 import { GROUP_ROLE_LABELS, Member } from 'app/features/groups/data-access/group.model';
 import { GroupsApi } from 'app/features/groups/data-access/groups.api';
@@ -13,6 +14,7 @@ import { GroupsStore } from 'app/features/groups/data-access/groups.store';
  */
 @Service()
 export class CurrentGroup {
+  private readonly currentUserStore = inject(CurrentUserStore);
   private readonly groupsStore = inject(GroupsStore);
   private readonly groupsApi = inject(GroupsApi);
 
@@ -42,9 +44,18 @@ export class CurrentGroup {
     params: () => this.group()?.id,
     stream: ({ params }) => this.groupsApi.listGroupMembers(params),
   });
-  public readonly members = computed(() =>
-    this.groupMembersResource.hasValue() ? this.groupMembersResource.value() : [],
-  );
+  public readonly members = computed(() => {
+    const members = this.groupMembersResource.hasValue() ? this.groupMembersResource.value() : [];
+    const currentUser = this.currentUserStore.user();
+    if (!currentUser) {
+      return members;
+    }
+    return members.map((member) =>
+      member.userId === currentUser.id
+        ? { ...member, name: currentUser.name, picture: currentUser.picture }
+        : member,
+    );
+  });
   public readonly isMembersLoading = computed(
     () => !this.groupMembersResource.hasValue() && this.groupMembersResource.isLoading(),
   );

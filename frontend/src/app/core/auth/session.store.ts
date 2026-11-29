@@ -26,7 +26,10 @@ export class SessionStore {
 
     const currentUrl = this.router.url;
     const returnUrl =
-      options.rememberLocation && currentUrl !== '/' && !currentUrl.startsWith('/login')
+      options.rememberLocation &&
+      currentUrl !== '/' &&
+      !currentUrl.startsWith('/login') &&
+      !currentUrl.startsWith('/register')
         ? currentUrl
         : undefined;
     void this.router.navigate(['/login'], { queryParams: returnUrl ? { returnUrl } : {} });
