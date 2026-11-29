@@ -195,7 +195,8 @@ public class TeamService {
                                 DEFAULT_RATING,
                                 DEFAULT_RATING,
                                 DEFAULT_RATING,
-                                DEFAULT_RATING
+                                DEFAULT_RATING,
+                                false
                         );
                     }
                     return cardMapper.convertAttributesToCardResponse(user, groupAttributes, cardPictureKey);

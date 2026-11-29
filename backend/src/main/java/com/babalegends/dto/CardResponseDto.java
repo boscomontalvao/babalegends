@@ -34,5 +34,8 @@ public record CardResponseDto(
         int defending,
 
         @Schema(description = "Atributo Físico (Physicality)", example = "65")
-        int physicality) {
+        int physicality,
+
+        @Schema(description = "Indica se a carta do grupo já foi calibrada (null na carta global do perfil)", example = "true", nullable = true)
+        Boolean calibrated) {
 }

@@ -51,7 +51,8 @@ public class CardMapper {
                 userAttributes.getPassing(),
                 userAttributes.getDribbling(),
                 userAttributes.getDefending(),
-                userAttributes.getPhysicality()
+                userAttributes.getPhysicality(),
+                null
         );
     }
 
@@ -68,7 +69,8 @@ public class CardMapper {
                 groupAttributes.getPassing(),
                 groupAttributes.getDribbling(),
                 groupAttributes.getDefending(),
-                groupAttributes.getPhysicality()
+                groupAttributes.getPhysicality(),
+                groupAttributes.isCalibrated()
         );
     }
 }
