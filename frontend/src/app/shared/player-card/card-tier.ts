@@ -1,4 +1,4 @@
-import { CardTier } from 'app/features/groups/data-access/card.model';
+import { CardTier } from 'app/shared/player-card/card.model';
 
 export function resolveCardTier(overall: number): CardTier {
   if (overall <= 59) {

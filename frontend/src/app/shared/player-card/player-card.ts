@@ -4,8 +4,8 @@ import {
   CARD_TIER_LABELS,
   CardTier,
   PlayerCard as PlayerCardData,
-} from 'app/features/groups/data-access/card.model';
-import { resolveCardTier } from 'app/features/groups/utils/card-tier';
+} from 'app/shared/player-card/card.model';
+import { resolveCardTier } from 'app/shared/player-card/card-tier';
 
 interface CardTierVisualConfig {
   tierClass: string;

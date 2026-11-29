@@ -50,7 +50,7 @@
     </div>
 
     <div class="relative min-h-36 w-full flex-1">
-      <div class="absolute inset-x-0 -top-2 flex items-center justify-center">
+      <div class="absolute inset-x-0 -top-1 flex items-center justify-center">
         <div class="relative flex size-36 shrink-0 items-center justify-center">
           <div
             class="card-portrait-aura pointer-events-none absolute inset-0 rounded-full blur-xl"
@@ -59,10 +59,10 @@
           @if (card().pictureUrl; as pictureUrl) {
             <img
               [src]="pictureUrl"
-              width="128"
-              height="128"
+              width="192"
+              height="192"
               alt=""
-              class="card-portrait-shadow relative size-32 rounded-full object-cover"
+              class="card-portrait-shadow relative size-48 rounded-4xl object-cover"
             />
           } @else {
             <div

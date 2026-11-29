@@ -1,9 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 
 import { toApiError } from 'app/core/http/api-error';
-import { PlayerCard } from 'app/features/groups/components/player-card';
-import { CardTier } from 'app/features/groups/data-access/card.model';
 import { CurrentGroup } from 'app/features/groups/data-access/current-group';
 import { GroupsApi } from 'app/features/groups/data-access/groups.api';
 import {
@@ -12,13 +11,15 @@ import {
   OVERALL_BADGE_CLASSES,
   OVERALL_VALUE_CLASSES,
 } from 'app/features/groups/my-card/my-card-view';
-import { resolveCardTier } from 'app/features/groups/utils/card-tier';
 import { Icon } from 'app/shared/icon/icon';
 import { NotFound } from 'app/shared/not-found/not-found';
+import { CardTier } from 'app/shared/player-card/card.model';
+import { resolveCardTier } from 'app/shared/player-card/card-tier';
+import { PlayerCard } from 'app/shared/player-card/player-card';
 
 @Component({
   selector: 'app-my-card',
-  imports: [Icon, NotFound, PlayerCard],
+  imports: [Icon, NotFound, PlayerCard, RouterLink],
   templateUrl: './my-card.html',
   styleUrl: './my-card.css',
 })
@@ -78,9 +79,5 @@ export class MyCard {
 
   protected reloadMyCard(): void {
     this.myCardResource.reload();
-  }
-
-  protected preventPlaceholderNavigation(event: Event): void {
-    event.preventDefault();
   }
 }

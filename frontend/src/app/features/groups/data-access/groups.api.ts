@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { PlayerCard } from 'app/features/groups/data-access/card.model';
+import { PlayerCard } from 'app/shared/player-card/card.model';
 import {
   AddMemberRequest,
   ChangeMemberRoleRequest,

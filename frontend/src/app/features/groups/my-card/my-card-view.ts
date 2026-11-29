@@ -1,4 +1,4 @@
-import { CardTier, PlayerCard } from 'app/features/groups/data-access/card.model';
+import { CardTier, PlayerCard } from 'app/shared/player-card/card.model';
 
 export interface CardAttributeRow {
   label: string;

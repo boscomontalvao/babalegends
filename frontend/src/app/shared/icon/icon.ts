@@ -6,6 +6,7 @@ export type IconName =
   | 'arrow-left'
   | 'badge'
   | 'ball'
+  | 'ball-md'
   | 'calendar'
   | 'calendar-danger'
   | 'calendar-dark'
@@ -19,6 +20,7 @@ export type IconName =
   | 'check-circle'
   | 'check-circle-sm'
   | 'check-dark'
+  | 'chevron-down'
   | 'chevron-right'
   | 'chevron-right-md'
   | 'chevrons-up-down'
@@ -35,6 +37,7 @@ export type IconName =
   | 'dots-vertical-muted'
   | 'edit'
   | 'eye'
+  | 'eye-md'
   | 'flag-muted'
   | 'flag-primary'
   | 'group'
@@ -42,7 +45,9 @@ export type IconName =
   | 'info'
   | 'info-muted'
   | 'lock-person'
+  | 'lock-subtle'
   | 'logout'
+  | 'logout-danger'
   | 'mail'
   | 'mail-danger'
   | 'members-muted'
@@ -69,6 +74,7 @@ export type IconName =
   | 'sort-desc'
   | 'teams'
   | 'user'
+  | 'user-muted'
   | 'user-plus'
   | 'user-remove'
   | 'warning'
@@ -93,6 +99,7 @@ export class Icon {
     'arrow-left': [13.3333, 13.3333],
     badge: [15, 15],
     ball: [18.3333, 18.3333],
+    'ball-md': [20, 20],
     calendar: [16.5, 18.3333],
     'calendar-danger': [15, 16.6667],
     'calendar-dark': [15, 16.6667],
@@ -106,6 +113,7 @@ export class Icon {
     'check-circle': [15, 15],
     'check-circle-sm': [13.3333, 13.3333],
     'check-dark': [12.225, 9.01875],
+    'chevron-down': [9, 5.55],
     'chevron-right': [4.31667, 7],
     'chevron-right-md': [6.16667, 10],
     'chevrons-up-down': [7.5, 14.9167],
@@ -122,6 +130,7 @@ export class Icon {
     'dots-vertical-muted': [20, 20],
     edit: [13.5, 13.5],
     eye: [16.5, 11.25],
+    'eye-md': [18.3333, 12.5],
     'flag-muted': [11.6667, 13.3333],
     'flag-primary': [11.6667, 13.3333],
     group: [20.1667, 14.6667],
@@ -129,7 +138,9 @@ export class Icon {
     info: [16.6667, 16.6667],
     'info-muted': [16.6667, 16.6667],
     'lock-person': [14.25, 16.5],
+    'lock-subtle': [12, 15.75],
     logout: [13.5, 18.5],
+    'logout-danger': [13.5, 13.5],
     mail: [18.3333, 14.6667],
     'mail-danger': [18.3333, 14.6667],
     'members-muted': [18.3333, 13.3333],
@@ -156,6 +167,7 @@ export class Icon {
     'sort-desc': [7.5, 14.9167],
     teams: [22, 11],
     user: [12, 12],
+    'user-muted': [12, 12],
     'user-plus': [18.3333, 13.3333],
     'user-remove': [16, 16],
     warning: [18.3333, 17.8333],
