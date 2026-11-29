@@ -1,0 +1,97 @@
+<main class="min-h-dvh w-full bg-bg lg:grid lg:grid-cols-2">
+  <h1 class="sr-only">{{ pageHeading() }}</h1>
+
+  <section
+    class="relative hidden min-h-dvh flex-col items-start justify-between gap-10 overflow-hidden bg-bg p-16 lg:flex"
+    aria-hidden="true"
+  >
+    <img
+      src="auth/pitch-lines.svg"
+      width="640"
+      height="1024"
+      alt=""
+      class="pointer-events-none absolute top-0 left-0 max-w-none select-none"
+    />
+
+    <div class="relative z-10 flex w-full flex-col items-start gap-8">
+      <div class="flex items-center gap-3">
+        <span
+          class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface-high shadow-md"
+        >
+          <app-icon name="ball-md" />
+        </span>
+        <span class="font-display text-title leading-7 font-bold tracking-wide text-text">
+          BABALEGENDS
+        </span>
+      </div>
+
+      <div class="flex max-w-md flex-col items-start gap-2">
+        <p class="font-display text-headline leading-10 font-bold tracking-headline text-text">
+          Seu baba, suas cartas.
+        </p>
+        <p class="text-base leading-6 text-text-muted">
+          Marque o jogo, sorteie os times e acompanhe a evolução da sua carta.
+        </p>
+      </div>
+    </div>
+
+    <div class="relative z-10 flex w-full items-center pt-6 pb-2 pl-6">
+      <div
+        class="pointer-events-none absolute top-8 left-12 h-110 w-80 rounded-full bg-gold-card-light/15 blur-3xl"
+      ></div>
+      <div class="relative">
+        <app-player-card [card]="showcaseCard" tier="GOLD" />
+      </div>
+    </div>
+  </section>
+
+  <div class="flex min-h-dvh flex-col items-center justify-center px-4 py-10 sm:px-8 lg:p-12">
+    <div class="mb-8 flex items-center justify-center gap-3 lg:hidden">
+      <span
+        class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface-high shadow-md"
+      >
+        <app-icon name="ball-md" />
+      </span>
+      <span class="font-display text-title leading-7 font-bold tracking-wide text-text">
+        BABALEGENDS
+      </span>
+    </div>
+
+    <section
+      class="w-full max-w-110 rounded-2xl border border-border/60 bg-sidebar p-6 shadow-2xl sm:p-8"
+      aria-label="Acesso à conta"
+    >
+      <nav
+        aria-label="Autenticação"
+        class="mb-8 grid h-11 w-full grid-cols-2 gap-1 rounded-xl border border-border/60 bg-bg p-1"
+      >
+        <a
+          routerLink="/login"
+          [queryParams]="authQueryParams()"
+          class="flex items-center justify-center rounded-lg text-sm leading-5 font-medium tracking-body transition-colors"
+          [class]="
+            activeTab() === 'login' ? 'bg-surface-high text-text' : 'text-text-muted hover:text-text'
+          "
+          [attr.aria-current]="activeTab() === 'login' ? 'page' : null"
+        >
+          Entrar
+        </a>
+        <a
+          routerLink="/register"
+          [queryParams]="authQueryParams()"
+          class="flex items-center justify-center rounded-lg text-sm leading-5 font-medium tracking-body transition-colors"
+          [class]="
+            activeTab() === 'register'
+              ? 'bg-surface-high text-text'
+              : 'text-text-muted hover:text-text'
+          "
+          [attr.aria-current]="activeTab() === 'register' ? 'page' : null"
+        >
+          Criar conta
+        </a>
+      </nav>
+
+      <ng-content />
+    </section>
+  </div>
+</main>

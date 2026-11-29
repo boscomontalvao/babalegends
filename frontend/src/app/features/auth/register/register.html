@@ -1,0 +1,199 @@
+<app-auth-shell
+  activeTab="register"
+  pageHeading="Criar conta no BabaLegends"
+  [returnUrl]="returnUrl()"
+>
+  <form class="flex flex-col gap-5" novalidate (submit)="submitRegister($event)">
+    <div class="flex flex-col gap-2">
+      <label for="register-name" class="text-sm leading-5 font-medium tracking-body text-text">
+        Nome
+      </label>
+      <input
+        id="register-name"
+        type="text"
+        autocomplete="name"
+        placeholder="Seu nome completo"
+        class="h-12 w-full rounded-xl border bg-bg px-4 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+        [class]="
+          nameErrorMessage() !== ''
+            ? 'border-danger focus:border-danger'
+            : 'border-border focus:border-primary'
+        "
+        [formField]="registerForm.name"
+        [attr.aria-invalid]="nameErrorMessage() !== ''"
+        [attr.aria-describedby]="nameErrorMessage() ? 'register-name-error' : null"
+        (input)="clearNameErrors()"
+      />
+      @if (nameErrorMessage(); as errorText) {
+        <div
+          id="register-name-error"
+          role="alert"
+          class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="register-email" class="text-sm leading-5 font-medium tracking-body text-text">
+        E-mail
+      </label>
+      <input
+        id="register-email"
+        type="email"
+        autocomplete="email"
+        placeholder="voce@email.com"
+        class="h-12 w-full rounded-xl border bg-bg px-4 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+        [class]="
+          emailErrorMessage() !== ''
+            ? 'border-danger focus:border-danger'
+            : 'border-border focus:border-primary'
+        "
+        [formField]="registerForm.email"
+        [attr.aria-invalid]="emailErrorMessage() !== ''"
+        [attr.aria-describedby]="emailErrorMessage() ? 'register-email-error' : null"
+        (input)="clearEmailErrors()"
+      />
+      @if (emailErrorMessage(); as errorText) {
+        <div
+          id="register-email-error"
+          role="alert"
+          class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="register-password" class="text-sm leading-5 font-medium tracking-body text-text">
+        Senha
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="register-password"
+          [type]="isPasswordVisible() ? 'text' : 'password'"
+          autocomplete="new-password"
+          placeholder="Crie uma senha"
+          class="h-12 w-full rounded-xl border bg-bg pr-12 pl-4 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+          [class]="
+            passwordErrorMessage() !== ''
+              ? 'border-danger focus:border-danger'
+              : 'border-border focus:border-primary'
+          "
+          [formField]="registerForm.password"
+          [attr.aria-invalid]="passwordErrorMessage() !== ''"
+          aria-describedby="register-password-meta"
+          (input)="clearPasswordErrors()"
+        />
+        <button
+          type="button"
+          class="absolute right-3 inline-flex size-8 items-center justify-center rounded-lg hover:bg-surface-high"
+          [attr.aria-label]="isPasswordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
+          [attr.aria-pressed]="isPasswordVisible()"
+          (click)="togglePasswordVisibility()"
+        >
+          <app-icon name="eye-md" />
+        </button>
+      </div>
+      @if (passwordErrorMessage(); as errorText) {
+        <div
+          id="register-password-meta"
+          role="alert"
+          class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      } @else {
+        <p id="register-password-meta" class="text-[11px] leading-2.75 tracking-body text-text-muted">
+          Use pelo menos 8 caracteres.
+        </p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label
+        for="register-confirm-password"
+        class="text-sm leading-5 font-medium tracking-body text-text"
+      >
+        Confirmar senha
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="register-confirm-password"
+          [type]="isConfirmPasswordVisible() ? 'text' : 'password'"
+          autocomplete="new-password"
+          placeholder="Repita a senha"
+          class="h-12 w-full rounded-xl border bg-bg pr-12 pl-4 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+          [class]="
+            confirmPasswordErrorMessage() !== ''
+              ? 'border-danger focus:border-danger'
+              : 'border-border focus:border-primary'
+          "
+          [formField]="registerForm.confirmPassword"
+          [attr.aria-invalid]="confirmPasswordErrorMessage() !== ''"
+          [attr.aria-describedby]="
+            confirmPasswordErrorMessage() ? 'register-confirm-password-error' : null
+          "
+        />
+        <button
+          type="button"
+          class="absolute right-3 inline-flex size-8 items-center justify-center rounded-lg hover:bg-surface-high"
+          [attr.aria-label]="
+            isConfirmPasswordVisible()
+              ? 'Ocultar confirmação de senha'
+              : 'Mostrar confirmação de senha'
+          "
+          [attr.aria-pressed]="isConfirmPasswordVisible()"
+          (click)="toggleConfirmPasswordVisibility()"
+        >
+          <app-icon name="eye-md" />
+        </button>
+      </div>
+      @if (confirmPasswordErrorMessage(); as errorText) {
+        <div
+          id="register-confirm-password-error"
+          role="alert"
+          class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      }
+    </div>
+
+    @if (generalErrorMessage(); as errorText) {
+      <p
+        role="alert"
+        class="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm leading-5 text-danger"
+      >
+        {{ errorText }}
+      </p>
+    }
+
+    <div class="flex flex-col items-center gap-4 pt-2">
+      <button
+        type="submit"
+        class="h-12 w-full rounded-xl bg-success px-4 text-sm leading-5 font-semibold tracking-body text-on-primary hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
+        [disabled]="!canSubmitRegister()"
+      >
+        {{ registerForm().submitting() ? 'Criando conta…' : 'Criar conta' }}
+      </button>
+
+      <p class="text-center text-xs leading-4 tracking-ui text-text-muted">
+        Já tem conta?
+        <a
+          routerLink="/login"
+          [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : null"
+          class="font-medium text-text hover:underline"
+        >
+          Entrar
+        </a>
+      </p>
+    </div>
+  </form>
+</app-auth-shell>

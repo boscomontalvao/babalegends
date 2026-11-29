@@ -1,75 +1,112 @@
-<main class="flex min-h-dvh items-center justify-center bg-bg px-4 py-10">
-  <div class="w-full max-w-sm">
-    <div class="mb-8 flex items-center justify-center gap-2">
-      <span class="flex size-9 items-center justify-center rounded-lg bg-surface-high">
-        <app-icon name="ball" />
-      </span>
-      <span class="font-display text-title font-bold leading-7 tracking-wider text-text">
-        BABALEGENDS
-      </span>
+<app-auth-shell
+  activeTab="login"
+  pageHeading="Entrar no BabaLegends"
+  [returnUrl]="returnUrl()"
+>
+  <form class="flex flex-col gap-5" novalidate (submit)="submitLogin($event)">
+    <div class="flex flex-col gap-2">
+      <label for="login-email" class="text-sm leading-5 font-medium tracking-body text-text">
+        E-mail
+      </label>
+      <input
+        id="login-email"
+        type="email"
+        autocomplete="username"
+        placeholder="voce@email.com"
+        class="h-12 w-full rounded-xl border bg-bg px-4 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+        [class]="
+          emailErrorMessage() !== ''
+            ? 'border-danger focus:border-danger'
+            : 'border-border focus:border-primary'
+        "
+        [formField]="loginForm.email"
+        [attr.aria-invalid]="emailErrorMessage() !== ''"
+        [attr.aria-describedby]="emailErrorMessage() ? 'login-email-error' : null"
+        (input)="clearServerError()"
+      />
+      @if (emailErrorMessage(); as errorText) {
+        <div
+          id="login-email-error"
+          role="alert"
+          class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      }
     </div>
 
-    <section class="rounded-2xl border border-border bg-surface p-6" aria-labelledby="login-title">
-      <h1 id="login-title" class="font-display text-title font-bold leading-8 tracking-tight">
-        Entrar
-      </h1>
-      <p class="mt-1 text-sm tracking-body text-text-muted">
-        Acesse o painel do organizador do seu baba.
-      </p>
-
-      <form class="mt-6 flex flex-col gap-4" novalidate (submit)="submitLogin($event)">
-        <div class="flex flex-col gap-1">
-          <label for="login-email" class="font-display font-semibold tracking-ui">E-mail</label>
-          <input
-            id="login-email"
-            type="email"
-            autocomplete="username"
-            class="h-11 rounded-lg border border-border bg-surface-high px-3 text-sm text-text placeholder:text-text-subtle"
-            [formField]="loginForm.email"
-            [attr.aria-invalid]="loginForm.email().touched() && loginForm.email().invalid()"
-            aria-describedby="login-email-error"
-          />
-          <div id="login-email-error" class="min-h-4 text-xs text-danger">
-            @if (loginForm.email().touched()) {
-              @for (error of loginForm.email().errors(); track error.kind) {
-                <p>{{ error.message }}</p>
-              }
-            }
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <label for="login-password" class="font-display font-semibold tracking-ui">Senha</label>
-          <input
-            id="login-password"
-            type="password"
-            autocomplete="current-password"
-            class="h-11 rounded-lg border border-border bg-surface-high px-3 text-sm text-text placeholder:text-text-subtle"
-            [formField]="loginForm.password"
-            [attr.aria-invalid]="loginForm.password().touched() && loginForm.password().invalid()"
-            aria-describedby="login-password-error"
-          />
-          <div id="login-password-error" class="min-h-4 text-xs text-danger">
-            @if (loginForm.password().touched()) {
-              @for (error of loginForm.password().errors(); track error.kind) {
-                <p>{{ error.message }}</p>
-              }
-            }
-          </div>
-        </div>
-
-        <p role="alert" class="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" [class.hidden]="!errorMessage()">
-          {{ errorMessage() }}
-        </p>
-
+    <div class="flex flex-col gap-2">
+      <label for="login-password" class="text-sm leading-5 font-medium tracking-body text-text">
+        Senha
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="login-password"
+          [type]="isPasswordVisible() ? 'text' : 'password'"
+          autocomplete="current-password"
+          placeholder="Digite sua senha"
+          class="h-12 w-full rounded-xl border bg-bg pr-12 pl-4 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+          [class]="
+            passwordErrorMessage() !== ''
+              ? 'border-danger focus:border-danger'
+              : 'border-border focus:border-primary'
+          "
+          [formField]="loginForm.password"
+          [attr.aria-invalid]="passwordErrorMessage() !== ''"
+          [attr.aria-describedby]="passwordErrorMessage() ? 'login-password-error' : null"
+          (input)="clearServerError()"
+        />
         <button
-          type="submit"
-          class="h-12 rounded-xl bg-success px-4 font-display text-xl font-bold tracking-ui text-on-primary shadow-md hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-          [disabled]="loginForm().submitting()"
+          type="button"
+          class="absolute right-3 inline-flex size-8 items-center justify-center rounded-lg hover:bg-surface-high"
+          [attr.aria-label]="isPasswordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
+          [attr.aria-pressed]="isPasswordVisible()"
+          (click)="togglePasswordVisibility()"
         >
-          {{ loginForm().submitting() ? 'Entrando…' : 'Entrar' }}
+          <app-icon name="eye-md" />
         </button>
-      </form>
-    </section>
-  </div>
-</main>
+      </div>
+      @if (passwordErrorMessage(); as errorText) {
+        <div
+          id="login-password-error"
+          role="alert"
+          class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      }
+    </div>
+
+    @if (errorMessage(); as errorText) {
+      <p
+        role="alert"
+        class="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm leading-5 text-danger"
+      >
+        {{ errorText }}
+      </p>
+    }
+
+    <div class="flex flex-col items-center gap-4 pt-2">
+      <button
+        type="submit"
+        class="h-12 w-full rounded-xl bg-success px-4 text-sm leading-5 font-semibold tracking-body text-on-primary hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
+        [disabled]="!canSubmitLogin()"
+      >
+        {{ loginForm().submitting() ? 'Entrando…' : 'Entrar' }}
+      </button>
+
+      <p class="text-center text-xs leading-4 tracking-ui text-text-muted">
+        Não tem conta?
+        <a
+          routerLink="/register"
+          [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : null"
+          class="font-medium text-text hover:underline"
+        >
+          Criar conta
+        </a>
+      </p>
+    </div>
+  </form>
+</app-auth-shell>
