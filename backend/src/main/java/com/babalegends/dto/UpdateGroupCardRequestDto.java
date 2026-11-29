@@ -12,16 +12,16 @@ import java.util.Map;
 
 @Schema(description = "Dados para edição da carta de um membro no grupo pelo administrador (fornecer 'overall' OU mapa de 'attributes', nunca ambos)")
 public record UpdateGroupCardRequestDto(
-        @Schema(description = "Novo overall desejado de 0 a 100 (redistribui os seis atributos preservando o formato da carta)", example = "75", minimum = "0", maximum = "100")
-        @Min(value = 0, message = "Value must be between 0 and 100")
-        @Max(value = 100, message = "Value must be between 0 and 100")
+        @Schema(description = "Novo overall desejado de 0 a 99 (redistribui os seis atributos preservando o formato da carta)", example = "75", minimum = "0", maximum = "99")
+        @Min(value = 0, message = "Value must be between 0 and 99")
+        @Max(value = 99, message = "Value must be between 0 and 99")
         Integer overall,
 
-        @Schema(description = "Atributos individuais a atualizar (PACE, SHOOTING, PASSING, DRIBBLING, DEFENDING, PHYSICALITY), de 0 a 100 cada",
+        @Schema(description = "Atributos individuais a atualizar (PACE, SHOOTING, PASSING, DRIBBLING, DEFENDING, PHYSICALITY), de 0 a 99 cada",
                 example = "{\"PACE\": 80, \"SHOOTING\": 75}")
         Map<VoteCategory, @NotNull(message = "Attribute value is required.")
-        @Min(value = 0, message = "Value must be between 0 and 100")
-        @Max(value = 100, message = "Value must be between 0 and 100") Integer> attributes
+        @Min(value = 0, message = "Value must be between 0 and 99")
+        @Max(value = 99, message = "Value must be between 0 and 99") Integer> attributes
 ) {
 
     @JsonIgnore

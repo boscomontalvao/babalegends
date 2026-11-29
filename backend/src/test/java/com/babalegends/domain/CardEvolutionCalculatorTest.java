@@ -145,16 +145,16 @@ class CardEvolutionCalculatorTest {
     }
 
     @Test
-    void valuesStayBetweenZeroAndOneHundred() {
+    void valuesStayBetweenZeroAndNinetyNine() {
         Map<UUID, Map<VoteCategory, Integer>> cards = Map.of(
-                a, card(60), b, cardWithPace(99, 60), c, card(60));
+                a, card(60), b, cardWithPace(95, 60), c, card(60));
         List<Score> votes = all(
                 rate(a, PACE, 0, 0, 0), rate(b, PACE, 10, 10, 10), rate(c, PACE, 0, 0, 0));
 
         var result = calculator.evolve(cards, votes);
 
-        assertThat(result.get(b).get(PACE)).isEqualTo(100);
-        assertThat(result.get(a).get(PACE)).isBetween(0, 100);
+        assertThat(result.get(b).get(PACE)).isEqualTo(99);
+        assertThat(result.get(a).get(PACE)).isBetween(0, 99);
     }
 
     @Test

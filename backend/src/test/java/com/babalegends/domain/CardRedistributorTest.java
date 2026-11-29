@@ -54,18 +54,18 @@ class CardRedistributorTest {
 
     @Test
     void asymmetricCardCompensatesUpperClampViaWaterFilling() {
-        // Initial average = 390 / 6 = 65. Naive +20 shift + clamp gives sum 490 (overall 82).
+        // Initial average = 390 / 6 = 65. Naive +20 shift + clamp at 99 gives sum 487 (overall 81).
         // Water-filling redistributes the clamped overflow to the unclamped attributes so sum = 510 (overall 85).
         var current = card(90, 85, 50, 85, 30, 50);
 
         var updated = redistributor.redistributeByOverall(current, 85);
 
-        assertThat(updated.get(PACE)).isEqualTo(100);
-        assertThat(updated.get(SHOOTING)).isEqualTo(100);
-        assertThat(updated.get(DRIBBLING)).isEqualTo(100);
-        assertThat(updated.get(PASSING)).isBetween(0, 100);
-        assertThat(updated.get(DEFENDING)).isBetween(0, 100);
-        assertThat(updated.get(PHYSICALITY)).isBetween(0, 100);
+        assertThat(updated.get(PACE)).isEqualTo(99);
+        assertThat(updated.get(SHOOTING)).isEqualTo(99);
+        assertThat(updated.get(DRIBBLING)).isEqualTo(99);
+        assertThat(updated.get(PASSING)).isBetween(0, 99);
+        assertThat(updated.get(DEFENDING)).isBetween(0, 99);
+        assertThat(updated.get(PHYSICALITY)).isBetween(0, 99);
         assertThat(updated.get(OVERALL)).isEqualTo(85);
         assertThat(computedOverall(updated)).isEqualTo(85);
     }
@@ -79,7 +79,7 @@ class CardRedistributorTest {
         assertThat(updated.get(PACE)).isEqualTo(0);
         assertThat(updated.get(SHOOTING)).isEqualTo(0);
         for (VoteCategory attribute : CardEvolutionCalculator.ATTRIBUTES) {
-            assertThat(updated.get(attribute)).isBetween(0, 100);
+            assertThat(updated.get(attribute)).isBetween(0, 99);
         }
         assertThat(updated.get(OVERALL)).isEqualTo(15);
         assertThat(computedOverall(updated)).isEqualTo(15);
@@ -119,5 +119,32 @@ class CardRedistributorTest {
 
         assertThatThrownBy(() -> redistributor.applyPartialAttributes(current, Map.of(OVERALL, 80)))
                 .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    void boundariesAcceptZeroAndNinetyNineAndRejectOutOfRange() {
+        var current = card(50, 50, 50, 50, 50, 50);
+
+        var minOverall = redistributor.redistributeByOverall(current, 0);
+        var maxOverall = redistributor.redistributeByOverall(current, 99);
+        assertThat(minOverall.get(OVERALL)).isZero();
+        assertThat(maxOverall.get(OVERALL)).isEqualTo(99);
+
+        var partial = redistributor.applyPartialAttributes(current, Map.of(PACE, 0, SHOOTING, 99));
+        assertThat(partial.get(PACE)).isZero();
+        assertThat(partial.get(SHOOTING)).isEqualTo(99);
+
+        assertThatThrownBy(() -> redistributor.redistributeByOverall(current, -1))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Value must be between 0 and 99");
+        assertThatThrownBy(() -> redistributor.redistributeByOverall(current, 100))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Value must be between 0 and 99");
+        assertThatThrownBy(() -> redistributor.applyPartialAttributes(current, Map.of(PACE, -1)))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Value must be between 0 and 99");
+        assertThatThrownBy(() -> redistributor.applyPartialAttributes(current, Map.of(PACE, 100)))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Value must be between 0 and 99");
     }
 }

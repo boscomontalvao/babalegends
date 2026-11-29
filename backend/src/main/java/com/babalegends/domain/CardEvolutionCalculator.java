@@ -27,6 +27,9 @@ import java.util.UUID;
 @Component
 public class CardEvolutionCalculator {
 
+    public static final int MIN_ATTRIBUTE = 0;
+    public static final int MAX_ATTRIBUTE = 99;
+
     public static final List<VoteCategory> ATTRIBUTES = Arrays.stream(VoteCategory.values())
             .filter(VoteCategory::isAttribute)
             .toList();
@@ -44,7 +47,7 @@ public class CardEvolutionCalculator {
     }
 
     /**
-     * @param currentCards current attributes (0 to 100, the six attributes only) of each participant
+     * @param currentCards current attributes (0 to 99, the six attributes only) of each participant
      * @param scores       scores received in the match
      * @return new cards (the six attributes + OVERALL) of each participant
      */
@@ -169,7 +172,7 @@ public class CardEvolutionCalculator {
     }
 
     private static int clamp(long value) {
-        return (int) Math.max(0, Math.min(100, value));
+        return (int) Math.max(MIN_ATTRIBUTE, Math.min(MAX_ATTRIBUTE, value));
     }
 
     /**
@@ -212,7 +215,7 @@ public class CardEvolutionCalculator {
     /**
      * What the scores of one category say about one player.
      * raterCount: how many people rated the player (used as weight when blending).
-     * pointsFromMatchAverage: points above (+) or below (-) the match average, on the 0-100 scale.
+     * pointsFromMatchAverage: points above (+) or below (-) the match average, on the 0-99 scale.
      */
     private record Evidence(int raterCount, double pointsFromMatchAverage) {
     }

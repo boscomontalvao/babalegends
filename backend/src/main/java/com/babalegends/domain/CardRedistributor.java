@@ -61,12 +61,12 @@ public class CardRedistributor {
                     continue;
                 }
                 double candidate = initial[i] + delta;
-                if (candidate > 100.0) {
-                    continuous[i] = 100.0;
+                if (candidate > CardEvolutionCalculator.MAX_ATTRIBUTE) {
+                    continuous[i] = CardEvolutionCalculator.MAX_ATTRIBUTE;
                     fixed[i] = true;
                     clampedAny = true;
-                } else if (candidate < 0.0) {
-                    continuous[i] = 0.0;
+                } else if (candidate < CardEvolutionCalculator.MIN_ATTRIBUTE) {
+                    continuous[i] = CardEvolutionCalculator.MIN_ATTRIBUTE;
                     fixed[i] = true;
                     clampedAny = true;
                 } else {
@@ -89,7 +89,7 @@ public class CardRedistributor {
         int deficit = (ATTRIBUTE_COUNT * targetOverall) - floorSum;
         if (deficit > 0) {
             List<Integer> order = IntStream.range(0, ATTRIBUTE_COUNT)
-                    .filter(i -> rounded[i] < 100)
+                    .filter(i -> rounded[i] < CardEvolutionCalculator.MAX_ATTRIBUTE)
                     .boxed()
                     .sorted(Comparator
                             .comparingDouble((Integer i) -> continuous[i] - rounded[i]).reversed()
@@ -138,12 +138,12 @@ public class CardRedistributor {
     }
 
     private static void validateRange(int value) {
-        if (value < 0 || value > 100) {
-            throw new BadRequestException("Value must be between 0 and 100");
+        if (value < CardEvolutionCalculator.MIN_ATTRIBUTE || value > CardEvolutionCalculator.MAX_ATTRIBUTE) {
+            throw new BadRequestException("Value must be between 0 and 99");
         }
     }
 
     private static int clamp(int value) {
-        return Math.max(0, Math.min(100, value));
+        return Math.max(CardEvolutionCalculator.MIN_ATTRIBUTE, Math.min(CardEvolutionCalculator.MAX_ATTRIBUTE, value));
     }
 }
