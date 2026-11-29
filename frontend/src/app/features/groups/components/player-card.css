@@ -1,0 +1,161 @@
+.card-shell,
+.card-crest-border {
+  background-image: var(--bdr);
+}
+
+.card-shell {
+  box-shadow: var(--shd);
+}
+
+.card-inner {
+  background-image: linear-gradient(
+    var(--ang, 145deg),
+    var(--bg1),
+    var(--bg2) var(--stp, 45%),
+    var(--color-bg)
+  );
+}
+
+.card-shimmer {
+  background-image: var(
+    --sho,
+    radial-gradient(
+      ellipse 152% 106% at 50% 0%,
+      color-mix(in srgb, var(--acc) var(--sa, 20%), transparent),
+      transparent 65%
+    )
+  );
+}
+
+.card-aura-top {
+  background: var(--topo, color-mix(in srgb, var(--acc) var(--ta, 15%), transparent));
+}
+
+.card-portrait-aura {
+  background: var(--prto, color-mix(in srgb, var(--acc) var(--pa, 20%), transparent));
+}
+
+.card-divider {
+  background-image: var(
+    --divo,
+    linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--acc) 60%, transparent),
+      transparent
+    )
+  );
+}
+
+.card-rating-shadow {
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--color-black) 6%, transparent))
+    drop-shadow(0 4px 3px color-mix(in srgb, var(--color-black) 7%, transparent));
+}
+
+.card-portrait-shadow {
+  filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--color-black) 80%, transparent));
+}
+
+.card-tier-bronze {
+  --acc: var(--color-bronze);
+  --bg1: var(--color-bronze-surface-top);
+  --bg2: var(--color-bronze-surface-mid);
+  --bdr: linear-gradient(135deg, var(--color-bronze-light), var(--acc) 50%, var(--color-bronze-dark));
+  --shd: 0 0 12.5px color-mix(in srgb, var(--acc) 25%, transparent);
+}
+
+.card-tier-silver {
+  --acc: var(--color-silver);
+  --bg1: var(--color-silver-surface-top);
+  --bg2: var(--color-surface);
+  --ta: 10%;
+  --pa: 15%;
+  --bdr: linear-gradient(135deg, var(--color-silver-light), var(--acc) 50%, var(--color-silver-dark));
+  --shd: 0 12px 36px -6px color-mix(in srgb, var(--acc) 25%, transparent);
+}
+
+.card-tier-gold {
+  --acc: var(--color-gold-card-light);
+  --ang: 180deg;
+  --bg1: var(--color-gold-surface-top);
+  --bg2: var(--color-gold-surface-mid);
+  --stp: 50%;
+  --sa: 28%;
+  --bdr: linear-gradient(135deg, var(--acc), var(--color-gold-card) 50%, var(--color-gold-card-dark));
+  --shd:
+    0 0 28px 0 color-mix(in srgb, var(--acc) 28%, transparent),
+    0 12px 36px -6px color-mix(in srgb, var(--acc) 30%, transparent);
+}
+
+.card-tier-legendary {
+  --c1: var(--color-legendary-cyan);
+  --c2: var(--color-legendary-purple);
+  --c3: var(--color-gold-card-light);
+  --c4: var(--color-legendary-blue);
+  --ang: 160deg;
+  --bg1: var(--color-legendary-surface-top);
+  --bg2: var(--color-legendary-surface-mid);
+  --stp: 50%;
+  --bdr: linear-gradient(135deg, var(--c1), var(--c2) 50%, var(--c3));
+  --shd:
+    0 0 30px 0 color-mix(in srgb, var(--c2) 35%, transparent),
+    0 0 15px 0 color-mix(in srgb, var(--c1) 35%, transparent);
+  --sho: radial-gradient(
+    ellipse 152% 106% at 50% 0%,
+    color-mix(in srgb, var(--c1) 25%, transparent),
+    color-mix(in srgb, var(--c4) 22.5%, transparent) 20%,
+    color-mix(in srgb, var(--c2) 20%, transparent) 40%,
+    transparent 70%
+  );
+  --topo: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--c2) 30%, transparent),
+    color-mix(in srgb, var(--c4) 25%, transparent) 50%,
+    color-mix(in srgb, var(--c1) 20%, transparent)
+  );
+  --prto: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--c2) 35%, transparent),
+    color-mix(in srgb, var(--c4) 30%, transparent) 25%,
+    color-mix(in srgb, var(--c1) 25%, transparent) 50%,
+    transparent 70%
+  );
+  --divo: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--c1) 60%, transparent) 25%,
+    color-mix(in srgb, var(--c2) 60%, transparent) 50%,
+    color-mix(in srgb, var(--c3) 60%, transparent) 75%,
+    transparent
+  );
+}
+
+.card-tier-legendary .card-shimmer {
+  opacity: 0.4;
+}
+
+.card-tier-legendary .card-portrait-shadow {
+  filter: drop-shadow(0 4px 16px color-mix(in srgb, var(--color-black) 80%, transparent));
+}
+
+.card-legendary-pill-shadow {
+  box-shadow: 0 0 10px 0 color-mix(in srgb, var(--color-legendary-cyan) 20%, transparent);
+}
+
+.card-legendary-gradient-text {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-legendary-cyan),
+    var(--color-legendary-purple-light) 50%,
+    var(--color-gold-card-light)
+  );
+}
+
+.card-legendary-name-text {
+  background-image: linear-gradient(
+    126deg,
+    var(--color-text),
+    var(--color-silver-light) 50%,
+    var(--color-gold-card-light)
+  );
+}

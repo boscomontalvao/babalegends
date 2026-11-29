@@ -1,0 +1,18 @@
+.legendary-overall-frame {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-legendary-cyan) 0%,
+    var(--color-legendary-purple) 50%,
+    var(--color-gold-card-light) 100%
+  );
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-legendary-purple) 25%, transparent));
+}
+
+.legendary-overall-text {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-legendary-cyan) 0%,
+    var(--color-legendary-purple-light) 50%,
+    var(--color-gold-card-light) 100%
+  );
+}

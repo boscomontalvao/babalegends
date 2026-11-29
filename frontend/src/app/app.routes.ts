@@ -63,6 +63,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('app/features/groups/members-list/members-list').then((m) => m.MembersList),
       },
+      {
+        path: 'groups/:groupId/my-card',
+        title: 'Minha carta · BabaLegends',
+        data: { title: 'Minha carta' },
+        loadComponent: () =>
+          import('app/features/groups/my-card/my-card').then((m) => m.MyCard),
+      },
     ],
   },
   {

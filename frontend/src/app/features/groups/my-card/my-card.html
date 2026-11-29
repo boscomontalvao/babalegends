@@ -1,0 +1,159 @@
+@if (group(); as activeGroup) {
+  <div class="mx-auto flex w-full max-w-300 flex-col gap-6">
+    <header class="flex flex-col gap-1">
+      <h1 class="font-display text-headline leading-10 font-bold tracking-headline text-text">
+        Minha carta
+      </h1>
+      <p class="text-sm leading-5 tracking-body text-text-muted">
+        Sua carta no grupo {{ activeGroup.name }}. O sorteio de times usa a nota geral desta carta.
+      </p>
+    </header>
+
+    @if (isNotFoundError()) {
+      <app-not-found [embedded]="true" />
+    } @else if (loadErrorMessage(); as errorMessage) {
+      <div
+        role="alert"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-5 text-danger"
+      >
+        <p>{{ errorMessage }}</p>
+        <button
+          type="button"
+          class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text"
+          (click)="reloadMyCard()"
+        >
+          Tentar de novo
+        </button>
+      </div>
+    } @else if (isLoading()) {
+      <div role="status" aria-busy="true" class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <span class="sr-only">Carregando sua carta…</span>
+        <div class="flex items-center justify-center py-2 lg:col-span-5">
+          <div class="h-115 w-80 max-w-full animate-pulse rounded-[20px] bg-surface-raised"></div>
+        </div>
+        <div class="lg:col-span-7">
+          <div class="h-115 animate-pulse rounded-2xl bg-surface-raised"></div>
+        </div>
+      </div>
+    } @else if (card(); as activeCard) {
+      @if (activeCard.calibrated === false) {
+        <div
+          role="status"
+          class="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-surface/70 p-4.25"
+        >
+          <span class="mt-0.5 shrink-0">
+            <app-icon name="warning-lg" />
+          </span>
+          <p class="text-sm leading-[22.75px] tracking-body text-warning-soft">
+            Sua carta neste grupo ainda não foi calibrada. Ela começa com 50 em tudo e só entra na
+            média do perfil depois que um admin ajustar ou depois da primeira votação. O sorteio de
+            times já usa a nota 50.
+          </p>
+        </div>
+      }
+
+      <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <section class="flex items-center justify-center py-2 lg:col-span-5" aria-label="Carta do jogador">
+          <app-player-card [card]="activeCard" [tier]="cardTier()" />
+        </section>
+
+        <section class="flex flex-col gap-3 lg:col-span-7" aria-labelledby="attributes-heading">
+          <div class="flex flex-col gap-5 rounded-2xl bg-surface-raised p-6 shadow-2xs">
+            <div class="flex items-center justify-between gap-4">
+              <h2
+                id="attributes-heading"
+                class="font-display text-xl leading-7 font-semibold tracking-wider text-text uppercase"
+              >
+                ATRIBUTOS
+              </h2>
+              <span class="text-xs leading-4 tracking-ui text-text-muted">Escala de 0 a 99</span>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              @for (attribute of attributeRows(); track attribute.shortLabel) {
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm leading-5 font-semibold tracking-body text-text">
+                        {{ attribute.label }}
+                      </span>
+                      <span
+                        class="rounded-sm bg-surface-high px-2 py-0.5 font-display text-xs leading-4 font-semibold tracking-body text-text-muted"
+                      >
+                        {{ attribute.shortLabel }}
+                      </span>
+                    </div>
+                    <span
+                      class="font-display text-base leading-6 font-semibold tracking-ui text-text tabular-nums"
+                    >
+                      {{ attribute.value }}
+                    </span>
+                  </div>
+
+                  <div
+                    class="h-2 w-full overflow-hidden rounded-full bg-surface-high"
+                    role="progressbar"
+                    [attr.aria-label]="attribute.label"
+                    aria-valuemin="0"
+                    aria-valuemax="99"
+                    [attr.aria-valuenow]="attribute.value"
+                  >
+                    <div
+                      class="h-full rounded-full bg-success"
+                      [style.width.%]="attribute.barWidthPercent"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="py-1" aria-hidden="true">
+              <div class="h-px w-full bg-surface-elevated"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 pt-1">
+              <div class="flex flex-col">
+                <span class="font-display text-xl leading-6.25 font-semibold tracking-body text-text">
+                  Geral
+                </span>
+                <span class="text-xs leading-4 tracking-ui text-text-muted">
+                  Média simples dos seis atributos.
+                </span>
+              </div>
+
+              @if (cardTier() === 'LEGENDARY') {
+                <div class="legendary-overall-frame flex h-14 w-16 shrink-0 items-center justify-center rounded-xl p-px">
+                  <div class="flex size-full items-center justify-center rounded-[11px] bg-surface">
+                    <span
+                      class="legendary-overall-text bg-clip-text font-display text-headline leading-9 font-bold tracking-headline text-transparent tabular-nums"
+                    >
+                      {{ activeCard.overall }}
+                    </span>
+                  </div>
+                </div>
+              } @else {
+                <div [class]="overallBadgeClasses()">
+                  <span [class]="overallValueClasses()">{{ activeCard.overall }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 px-2">
+            <app-icon name="info-muted" />
+            <span class="text-xs leading-4 tracking-ui text-text-muted">
+              A foto da carta é a mesma em todos os grupos.
+            </span>
+            <a
+              href="#"
+              class="pl-1 text-xs leading-4 font-medium tracking-ui text-success hover:underline"
+              (click)="preventPlaceholderNavigation($event)"
+            >
+              Trocar foto no perfil
+            </a>
+          </div>
+        </section>
+      </div>
+    }
+  </div>
+}

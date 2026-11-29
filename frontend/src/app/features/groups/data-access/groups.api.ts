@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { PlayerCard } from 'app/features/groups/data-access/card.model';
 import {
   AddMemberRequest,
   ChangeMemberRoleRequest,
@@ -45,5 +46,9 @@ export class GroupsApi {
 
   public removeGroupMember(groupId: string, userId: string): Observable<void> {
     return this.http.delete<void>(`/groups/${groupId}/members/${userId}`);
+  }
+
+  public getMyGroupCard(groupId: string): Observable<PlayerCard> {
+    return this.http.get<PlayerCard>(`/groups/${groupId}/cards/me`);
   }
 }

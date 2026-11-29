@@ -108,6 +108,15 @@
       </span>
       <span>Membros</span>
     </a>
+    <a [routerLink]="['/groups', activeGroup.id, 'my-card']" routerLinkActive="bg-surface-high text-primary"
+      #minhaCartaActive="routerLinkActive"
+      class="flex items-center gap-3 rounded-lg px-3 py-2 font-display text-base font-semibold tracking-ui hover:bg-surface-high hover:brightness-110"
+      [class.text-text-muted]="!minhaCartaActive.isActive" (click)="handleNavigation()">
+      <span class="inline-flex size-5 shrink-0 items-center justify-center">
+        <app-icon [name]="minhaCartaActive.isActive ? 'card-primary' : 'card-muted'" />
+      </span>
+      <span>Minha Carta</span>
+    </a>
     @if (currentGroup.isAdmin()) {
       <a [routerLink]="['/groups', activeGroup.id, 'settings']" routerLinkActive="bg-surface-high text-primary"
       #configuracoesActive="routerLinkActive"
