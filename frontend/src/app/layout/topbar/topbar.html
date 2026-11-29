@@ -13,7 +13,7 @@
     <span class="truncate text-text-muted">{{ group.name }}</span>
     @if (sectionTitle(); as section) {
     <app-icon name="chevron-right" />
-    <a 
+    <a
       [routerLink]="sectionPath() ? ['/groups', group.id, sectionPath()!] : ['/groups', group.id]"
       class="truncate text-text-muted transition-colors hover:text-text">
       {{ section }}
@@ -28,7 +28,15 @@
 </div>
 
 @if (currentUserStore.user(); as user) {
-<div class="flex shrink-0 items-center gap-2 pl-2">
+<div class="relative shrink-0 pl-2">
+  <button
+    type="button"
+    class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface-high"
+    [attr.aria-expanded]="isProfileMenuOpen()"
+    aria-controls="topbar-profile-menu"
+    aria-label="Menu do perfil"
+    (click)="toggleProfileMenu()"
+  >
     <app-avatar
       [name]="user.name"
       [picture]="user.picture"
@@ -37,11 +45,49 @@
       placeholder="icon"
       tone="primary"
     />
-  <div class="hidden flex-col sm:flex">
-    <span class="text-xs leading-3.75 font-semibold tracking-ui text-text">{{ user.name }}</span>
-    @if (currentGroup.myRoleLabel(); as role) {
-    <span class="text-xs leading-3 tracking-ui text-text-muted">{{ role }}</span>
-    }
+    <div class="hidden flex-col sm:flex">
+      <span class="text-xs leading-3.75 font-semibold tracking-ui text-text">{{ user.name }}</span>
+      @if (currentGroup.myRoleLabel(); as role) {
+      <span class="text-xs leading-3 tracking-ui text-text-muted">{{ role }}</span>
+      }
+    </div>
+    <app-icon name="chevron-down" />
+  </button>
+
+  @if (isProfileMenuOpen()) {
+  <div
+    id="topbar-profile-menu"
+    class="absolute top-full right-0 z-30 mt-2 flex w-56 flex-col rounded-xl border border-border bg-surface py-1.75 shadow-lg backdrop-blur-xl"
+  >
+    <div class="border-b border-border px-3 pt-2 pb-2.25">
+      <p class="truncate font-display text-base leading-5 font-semibold tracking-ui text-text">
+        {{ user.name }}
+      </p>
+      <p class="truncate text-xs leading-4 tracking-ui text-text-muted">
+        {{ user.email }}
+      </p>
+    </div>
+
+    <a
+      routerLink="/profile"
+      class="mt-1 flex items-center gap-2.5 px-3 py-2 text-xs leading-4 tracking-ui text-text-muted transition-colors hover:bg-surface-high hover:text-text"
+      (click)="closeProfileMenu()"
+    >
+      <app-icon name="user-muted" />
+      <span>Meu perfil</span>
+    </a>
+
+    <div class="my-1 border-t border-border"></div>
+
+    <button
+      type="button"
+      class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs leading-4 tracking-ui text-danger transition-colors hover:bg-surface-high"
+      (click)="signOut()"
+    >
+      <app-icon name="logout-danger" />
+      <span>Sair</span>
+    </button>
   </div>
+  }
 </div>
 }

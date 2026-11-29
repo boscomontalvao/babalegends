@@ -1,0 +1,379 @@
+<div class="mx-auto flex w-full max-w-300 flex-col gap-6 pb-8">
+  <header class="flex flex-col gap-1">
+    <h1 class="font-display text-headline leading-10 font-bold tracking-tight text-text">
+      Perfil
+    </h1>
+    <p class="text-sm leading-5 tracking-body text-text-muted">
+      Seus dados e a carta do seu perfil.
+    </p>
+  </header>
+
+  @if (isLoading()) {
+    <div role="status" aria-busy="true" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <span class="sr-only">Carregando seu perfil…</span>
+      <div class="flex flex-col gap-4 lg:col-span-5">
+        <div class="mx-auto h-115 w-80 max-w-full animate-pulse rounded-[20px] bg-surface-raised"></div>
+        <div class="h-44 animate-pulse rounded-2xl border border-border bg-sidebar"></div>
+      </div>
+      <div class="flex flex-col gap-6 lg:col-span-7">
+        <div class="h-88 animate-pulse rounded-2xl border border-border bg-sidebar"></div>
+        <div class="h-24 animate-pulse rounded-2xl border border-border bg-sidebar"></div>
+        <div class="h-32 animate-pulse rounded-2xl border border-border bg-sidebar"></div>
+      </div>
+    </div>
+  } @else if (hasLoadError()) {
+    <div
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-5 text-danger"
+    >
+      <p>Não foi possível carregar os dados do seu perfil.</p>
+      <button
+        type="button"
+        class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text"
+        (click)="reloadProfile()"
+      >
+        Tentar de novo
+      </button>
+    </div>
+  } @else if (user(); as activeUser) {
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <section
+        class="flex flex-col items-center gap-4 lg:col-span-5"
+        aria-label="Carta do perfil"
+      >
+        @if (card(); as activeCard) {
+          <div class="flex w-full justify-center">
+            <app-player-card [card]="activeCard" />
+          </div>
+
+          <p class="px-2 text-center text-xs leading-[19.5px] tracking-ui text-text-muted">
+            Média das suas cartas nos grupos em que você participa.<br />
+            Cartas ainda não calibradas não entram na média.
+          </p>
+
+          <div
+            class="flex w-full flex-col gap-3 rounded-2xl border border-border bg-sidebar p-4.25"
+          >
+            <h2 class="font-display text-base leading-6 font-semibold tracking-ui text-text">
+              Foto da carta
+            </h2>
+
+            <div class="flex items-center gap-3">
+              <div
+                class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-silver/40 bg-surface-high shadow-inner"
+                aria-hidden="true"
+              >
+                @if (activeCard.pictureUrl; as cardPictureUrl) {
+                  <img
+                    [src]="cardPictureUrl"
+                    width="56"
+                    height="56"
+                    alt=""
+                    class="size-full object-cover"
+                  />
+                } @else {
+                  <span class="font-display text-base leading-6 font-bold tracking-ui text-silver">
+                    {{ userInitials() }}
+                  </span>
+                }
+              </div>
+
+              <p class="text-xs leading-[16.5px] tracking-ui text-text-muted">
+                Esta foto aparece na sua carta em todos os grupos. Sem foto da carta, vale a foto do
+                perfil.
+              </p>
+            </div>
+
+            <input
+              #cardPictureInput
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              class="sr-only"
+              aria-label="Selecionar foto da carta"
+              (change)="handleCardPictureSelected($event)"
+            />
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-high px-4.25 py-2.25 text-sm leading-5 font-medium tracking-body text-text hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                [disabled]="isUploadingCardPicture() || isRemovingCardPicture()"
+                (click)="cardPictureInput.click()"
+              >
+                @if (isUploadingCardPicture()) {
+                  <span
+                    class="size-3.5 animate-spin rounded-full border-2 border-text border-t-transparent"
+                    aria-hidden="true"
+                  ></span>
+                  <span>Enviando…</span>
+                } @else {
+                  <span>Trocar foto da carta</span>
+                }
+              </button>
+
+              <button
+                type="button"
+                class="inline-flex items-center justify-center gap-2 text-sm leading-5 font-medium tracking-body text-text-muted hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
+                [disabled]="
+                  !hasCustomCardPicture() || isUploadingCardPicture() || isRemovingCardPicture()
+                "
+                (click)="resetCardPictureToProfile()"
+              >
+                @if (isRemovingCardPicture()) {
+                  <span>Removendo…</span>
+                } @else {
+                  <span>Usar foto do perfil</span>
+                }
+              </button>
+            </div>
+
+            @if (cardPictureErrorMessage(); as errorText) {
+              <div
+                role="alert"
+                class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+              >
+                <app-icon name="alert-circle-sm" />
+                <p>{{ errorText }}</p>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="flex flex-col gap-6 lg:col-span-7">
+        <section
+          aria-labelledby="account-data-title"
+          class="flex flex-col gap-4 rounded-2xl border border-border bg-sidebar p-4.25 shadow-2xs"
+        >
+          <h2
+            id="account-data-title"
+            class="font-display text-xl leading-7 font-semibold tracking-body text-text"
+          >
+            Dados da conta
+          </h2>
+
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-4">
+              <div
+                class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-success bg-surface-high shadow-inner"
+                aria-hidden="true"
+              >
+                @if (activeUser.picture; as profilePictureUrl) {
+                  <img
+                    [src]="profilePictureUrl"
+                    width="64"
+                    height="64"
+                    alt=""
+                    class="size-full object-cover"
+                  />
+                } @else {
+                  <span class="font-display text-title leading-8 font-bold text-success">
+                    {{ userInitials() }}
+                  </span>
+                }
+              </div>
+
+              <input
+                #profilePictureInput
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                class="sr-only"
+                aria-label="Selecionar foto do perfil"
+                (change)="handleProfilePictureSelected($event)"
+              />
+
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 text-sm leading-5 font-medium tracking-body text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                [disabled]="isUpdatingProfilePicture()"
+                (click)="profilePictureInput.click()"
+              >
+                @if (isUpdatingProfilePicture()) {
+                  <span
+                    class="size-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent"
+                    aria-hidden="true"
+                  ></span>
+                  <span>Enviando…</span>
+                } @else {
+                  <span>Trocar foto do perfil</span>
+                }
+              </button>
+            </div>
+
+            @if (profilePictureErrorMessage(); as errorText) {
+              <div
+                role="alert"
+                class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+              >
+                <app-icon name="alert-circle-sm" />
+                <p>{{ errorText }}</p>
+              </div>
+            }
+          </div>
+
+          <form class="flex flex-col gap-4" novalidate (submit)="saveAccountName($event)">
+            <div class="flex flex-col gap-1.5">
+              <label
+                for="profile-name"
+                class="text-xs leading-4 tracking-ui text-text-muted"
+              >
+                Nome
+              </label>
+              <input
+                id="profile-name"
+                type="text"
+                autocomplete="name"
+                placeholder="Seu nome"
+                class="w-full rounded-xl border bg-bg p-3.25 text-sm leading-5 tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+                [class]="
+                  nameErrorMessage() !== ''
+                    ? 'border-danger focus:border-danger'
+                    : 'border-border focus:border-primary'
+                "
+                [formField]="accountForm.name"
+                [attr.aria-invalid]="nameErrorMessage() !== ''"
+                [attr.aria-describedby]="nameErrorMessage() ? 'profile-name-error' : null"
+              />
+              @if (nameErrorMessage(); as errorText) {
+                <div
+                  id="profile-name-error"
+                  role="alert"
+                  class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+                >
+                  <app-icon name="alert-circle-sm" />
+                  <p>{{ errorText }}</p>
+                </div>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <span class="text-xs leading-4 tracking-ui text-text-muted">E-mail</span>
+              <div
+                class="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg px-3.25 py-2.75"
+              >
+                <div class="flex min-w-0 items-center gap-2">
+                  <app-icon name="lock-subtle" />
+                  <span class="truncate text-sm leading-5 tracking-body text-text-subtle">
+                    {{ activeUser.email }}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="shrink-0 text-sm leading-5 font-medium tracking-body text-primary hover:underline"
+                  (click)="openChangeEmailDialog()"
+                >
+                  Alterar e-mail
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <div
+                class="flex flex-wrap items-center justify-end gap-3 border-t border-border/50 pt-3.25"
+              >
+                <button
+                  type="button"
+                  class="rounded-xl px-4 py-2 text-sm leading-5 tracking-body text-text-muted transition-colors hover:bg-surface-high hover:text-text disabled:cursor-not-allowed disabled:text-text-subtle disabled:opacity-40 disabled:hover:bg-transparent"
+                  [disabled]="!canDiscardName()"
+                  (click)="discardAccountName()"
+                >
+                  Descartar
+                </button>
+
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-success px-5 py-2.5 text-sm leading-5 font-semibold tracking-body text-on-primary shadow-2xs transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+                  [disabled]="!canSaveName()"
+                >
+                  @if (accountForm().submitting()) {
+                    <span
+                      class="size-4 animate-spin rounded-full border-2 border-on-primary border-t-transparent"
+                      aria-hidden="true"
+                    ></span>
+                    <span>Salvando…</span>
+                  } @else {
+                    <span>Salvar alterações</span>
+                  }
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section
+          aria-labelledby="security-card-title"
+          class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-sidebar p-4.25 shadow-2xs"
+        >
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5 pr-3">
+            <h3
+              id="security-card-title"
+              class="font-sans text-base leading-6 font-semibold text-text"
+            >
+              Senha
+            </h3>
+            <p class="text-sm leading-5 tracking-body text-text-muted">
+              Troque sua senha de acesso.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 rounded-xl border border-border bg-surface-high px-4.25 py-2.25 text-sm leading-5 font-medium tracking-body text-text hover:brightness-110"
+            (click)="openChangePasswordDialog()"
+          >
+            Alterar senha
+          </button>
+        </section>
+
+        <section
+          aria-labelledby="danger-zone-title"
+          class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger/30 bg-danger/5 p-4.25 shadow-2xs"
+        >
+          <div class="flex min-w-0 max-w-xl flex-1 flex-col gap-0.75 pr-3">
+            <h3
+              id="danger-zone-title"
+              class="font-display text-base leading-6 font-semibold tracking-ui text-danger"
+            >
+              Excluir conta
+            </h3>
+            <p class="text-sm leading-[22.75px] tracking-body text-text-muted">
+              Seus dados pessoais serão anonimizados e você perde o acesso. O histórico de partidas,
+              votos e cartas dos outros jogadores continua.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 rounded-xl border border-danger px-4.25 py-2.25 text-sm leading-5 font-medium tracking-body text-danger hover:bg-danger/10"
+            (click)="openDeleteAccountDialog()"
+          >
+            Excluir conta
+          </button>
+        </section>
+      </div>
+    </div>
+  }
+</div>
+
+<app-change-email-dialog (emailUpdated)="handleEmailUpdated($event)" />
+<app-change-password-dialog (passwordUpdated)="handlePasswordUpdated()" />
+<app-delete-account-dialog (accountDeleted)="handleAccountDeleted()" />
+
+@if (toast(); as activeToast) {
+  <div
+    [attr.role]="activeToast.tone === 'error' ? 'alert' : 'status'"
+    class="fixed right-6 bottom-6 z-40 flex max-w-md items-center gap-3 rounded-xl border border-l-4 bg-surface py-3.25 pr-4.25 pl-5 shadow-2xl"
+    [class]="activeToast.tone === 'error' ? 'border-danger' : 'border-success'"
+  >
+    <app-icon [name]="activeToast.tone === 'error' ? 'alert-circle-danger' : 'check-circle'" />
+    <p class="flex-1 text-sm leading-4.75 whitespace-pre-line text-text">
+      {{ activeToast.message }}
+    </p>
+    <button
+      type="button"
+      class="ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high"
+      aria-label="Fechar notificação"
+      (click)="dismissToast()"
+    >
+      <app-icon name="close-xs" />
+    </button>
+  </div>
+}

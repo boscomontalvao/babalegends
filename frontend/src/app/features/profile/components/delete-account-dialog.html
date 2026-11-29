@@ -1,0 +1,125 @@
+<dialog
+  #dialog
+  class="m-auto w-[min(30rem,calc(100%-2rem))] rounded-2xl border border-border bg-sidebar p-7 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+  aria-labelledby="delete-account-title"
+  (cancel)="handleDialogCancel($event)"
+>
+  <div class="flex items-center justify-between gap-4">
+    <h2
+      id="delete-account-title"
+      class="font-display text-title leading-8 font-bold tracking-tight text-text"
+    >
+      Excluir conta
+    </h2>
+    <button
+      type="button"
+      class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high disabled:cursor-not-allowed disabled:opacity-50"
+      aria-label="Fechar"
+      [disabled]="deleteForm().submitting()"
+      (click)="closeDialog()"
+    >
+      <app-icon name="close-md" />
+    </button>
+  </div>
+
+  <form class="mt-4.5 flex flex-col gap-4" novalidate (submit)="submitDeleteAccount($event)">
+    <p class="text-sm leading-[22.75px] tracking-body text-text-muted">
+      Esta ação não pode ser desfeita. Digite sua senha para confirmar.
+    </p>
+
+    <div class="flex flex-col gap-1.5">
+      <label
+        for="delete-account-password"
+        class="text-xs leading-4 font-medium tracking-ui text-text-muted"
+      >
+        Senha atual
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="delete-account-password"
+          [type]="isPasswordVisible() ? 'text' : 'password'"
+          autocomplete="current-password"
+          placeholder="Digite sua senha atual"
+          class="h-11.5 w-full rounded-xl border bg-bg py-3 pr-11 pl-3.75 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+          [class]="
+            serverPasswordError() !== ''
+              ? 'border-danger focus:border-danger'
+              : 'border-border focus:border-primary'
+          "
+          [formField]="deleteForm.password"
+          [attr.aria-invalid]="serverPasswordError() !== ''"
+          [attr.aria-describedby]="
+            serverPasswordError() ? 'delete-account-password-error' : null
+          "
+          (input)="clearPasswordError()"
+        />
+        <button
+          type="button"
+          class="absolute right-2.5 inline-flex size-8 items-center justify-center rounded-lg hover:bg-surface-high"
+          [attr.aria-label]="isPasswordVisible() ? 'Ocultar senha atual' : 'Mostrar senha atual'"
+          [attr.aria-pressed]="isPasswordVisible()"
+          (click)="togglePasswordVisibility()"
+        >
+          <app-icon name="eye-md" />
+        </button>
+      </div>
+      @if (serverPasswordError(); as errorText) {
+        <div
+          id="delete-account-password-error"
+          role="alert"
+          class="flex items-center gap-1.5 pt-0.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      }
+    </div>
+
+    @if (soleAdminGroupNames(); as groupNames) {
+      <div
+        role="alert"
+        class="flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/10 p-3.75"
+      >
+        <app-icon name="alert-circle-danger" class="mt-0.5" />
+        <p class="text-sm leading-[19.25px] tracking-body text-text">
+          Você é o único admin de: <span class="font-semibold text-white">{{ groupNames }}</span>. Promova outro admin antes de excluir sua conta.
+        </p>
+      </div>
+    }
+
+    @if (generalErrorMessage(); as errorText) {
+      <p
+        role="alert"
+        class="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm leading-5 text-danger"
+      >
+        {{ errorText }}
+      </p>
+    }
+
+    <div class="flex items-center justify-end gap-3 pt-4">
+      <button
+        type="button"
+        class="rounded-xl px-4 py-2.5 text-sm leading-5 font-medium tracking-body text-text-muted hover:bg-surface-high hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="deleteForm().submitting()"
+        (click)="closeDialog()"
+      >
+        Voltar
+      </button>
+      <button
+        type="submit"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-5 py-2.5 text-sm leading-5 font-semibold tracking-body text-white shadow-xs hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+        [disabled]="!canDeleteAccount()"
+      >
+        @if (deleteForm().submitting()) {
+          <span
+            class="size-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+            aria-hidden="true"
+          ></span>
+          <span>Excluindo…</span>
+        } @else {
+          <span>Excluir conta</span>
+        }
+      </button>
+    </div>
+  </form>
+</dialog>

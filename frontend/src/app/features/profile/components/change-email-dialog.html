@@ -1,0 +1,148 @@
+<dialog
+  #dialog
+  class="m-auto w-[min(30rem,calc(100%-2rem))] rounded-2xl border border-border bg-sidebar p-6.25 text-text shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-xs"
+  aria-labelledby="change-email-title"
+  (cancel)="handleDialogCancel($event)"
+>
+  <div class="flex items-center justify-between gap-4 pb-4">
+    <h2
+      id="change-email-title"
+      class="font-display text-title leading-8 font-bold tracking-tight text-text"
+    >
+      Alterar e-mail
+    </h2>
+    <button
+      type="button"
+      class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high disabled:cursor-not-allowed disabled:opacity-50"
+      aria-label="Fechar"
+      [disabled]="emailForm().submitting()"
+      (click)="closeDialog()"
+    >
+      <app-icon name="close-md" />
+    </button>
+  </div>
+
+  <p class="pb-5 text-xs leading-4 tracking-ui text-text-muted">
+    Informe o novo e-mail e confirme com sua senha.
+  </p>
+
+  <form class="flex flex-col" novalidate (submit)="submitChangeEmail($event)">
+    <div class="flex flex-col pb-4">
+      <label
+        for="change-email-input"
+        class="pb-2 text-sm leading-5 font-medium tracking-body text-text"
+      >
+        Novo e-mail
+      </label>
+      <input
+        id="change-email-input"
+        type="email"
+        autocomplete="email"
+        placeholder="novo@email.com"
+        class="h-12 w-full rounded-xl border bg-bg px-4.25 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+        [class]="
+          newEmailErrorMessage() !== ''
+            ? 'border-danger focus:border-danger'
+            : 'border-border focus:border-primary'
+        "
+        [formField]="emailForm.newEmail"
+        [attr.aria-invalid]="newEmailErrorMessage() !== ''"
+        [attr.aria-describedby]="newEmailErrorMessage() ? 'change-email-input-error' : null"
+        (input)="clearNewEmailErrors()"
+      />
+      @if (newEmailErrorMessage(); as errorText) {
+        <div
+          id="change-email-input-error"
+          role="alert"
+          class="flex items-center gap-1.5 pt-1.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="flex flex-col pb-2">
+      <label
+        for="change-email-password"
+        class="pb-2 text-sm leading-5 font-medium tracking-body text-text"
+      >
+        Senha atual
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="change-email-password"
+          [type]="isPasswordVisible() ? 'text' : 'password'"
+          autocomplete="current-password"
+          placeholder="Digite sua senha atual"
+          class="h-12 w-full rounded-xl border bg-bg py-3.5 pr-12 pl-4.25 text-sm tracking-body text-text placeholder:text-text-subtle focus:outline-none"
+          [class]="
+            currentPasswordErrorMessage() !== ''
+              ? 'border-danger focus:border-danger'
+              : 'border-border focus:border-primary'
+          "
+          [formField]="emailForm.currentPassword"
+          [attr.aria-invalid]="currentPasswordErrorMessage() !== ''"
+          [attr.aria-describedby]="
+            currentPasswordErrorMessage() ? 'change-email-password-error' : null
+          "
+          (input)="clearCurrentPasswordErrors()"
+        />
+        <button
+          type="button"
+          class="absolute right-3 inline-flex size-8 items-center justify-center rounded-lg hover:bg-surface-high"
+          [attr.aria-label]="isPasswordVisible() ? 'Ocultar senha atual' : 'Mostrar senha atual'"
+          [attr.aria-pressed]="isPasswordVisible()"
+          (click)="togglePasswordVisibility()"
+        >
+          <app-icon name="eye-md" />
+        </button>
+      </div>
+      @if (currentPasswordErrorMessage(); as errorText) {
+        <div
+          id="change-email-password-error"
+          role="alert"
+          class="flex items-center gap-1.5 pt-1.5 text-xs leading-4 tracking-ui text-danger"
+        >
+          <app-icon name="alert-circle-sm" />
+          <p>{{ errorText }}</p>
+        </div>
+      }
+    </div>
+
+    @if (generalErrorMessage(); as errorText) {
+      <p
+        role="alert"
+        class="mt-3 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm leading-5 text-danger"
+      >
+        {{ errorText }}
+      </p>
+    }
+
+    <div class="flex items-center justify-end gap-3 pt-8">
+      <button
+        type="button"
+        class="rounded-xl px-4 py-2.5 text-sm leading-5 font-medium tracking-body text-text-muted hover:bg-surface-high hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="emailForm().submitting()"
+        (click)="closeDialog()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-success px-5 py-2.5 text-sm leading-5 font-bold tracking-body text-on-primary shadow-xs hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+        [disabled]="!canSaveEmail()"
+      >
+        @if (emailForm().submitting()) {
+          <span
+            class="size-4 animate-spin rounded-full border-2 border-on-primary border-t-transparent"
+            aria-hidden="true"
+          ></span>
+          <span>Salvando…</span>
+        } @else {
+          <span>Salvar e-mail</span>
+        }
+      </button>
+    </div>
+  </form>
+</dialog>

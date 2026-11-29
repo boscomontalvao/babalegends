@@ -11,6 +11,12 @@ export const routes: Routes = [
     loadComponent: () => import('app/features/auth/login/login').then((m) => m.Login),
   },
   {
+    path: 'register',
+    canActivate: [guestGuard],
+    title: 'Criar conta · BabaLegends',
+    loadComponent: () => import('app/features/auth/register/register').then((m) => m.Register),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('app/layout/shell/shell').then((m) => m.Shell),
@@ -19,6 +25,12 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('app/layout/home-redirect').then((m) => m.HomeRedirect),
+      },
+      {
+        path: 'profile',
+        title: 'Perfil · BabaLegends',
+        data: { title: 'Perfil' },
+        loadComponent: () => import('app/features/profile/profile').then((m) => m.Profile),
       },
       {
         path: 'groups/new',

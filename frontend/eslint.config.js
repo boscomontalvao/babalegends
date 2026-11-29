@@ -55,6 +55,7 @@ module.exports = defineConfig([
         { type: 'layout', pattern: 'src/app/layout' },
         { type: 'shared', pattern: 'src/app/shared' },
         { type: 'auth', pattern: 'src/app/features/auth' },
+        { type: 'profile', pattern: 'src/app/features/profile' },
         { type: 'groups', pattern: 'src/app/features/groups' },
         { type: 'matches', pattern: 'src/app/features/matches' },
         { type: 'dashboard', pattern: 'src/app/features/dashboard' },
