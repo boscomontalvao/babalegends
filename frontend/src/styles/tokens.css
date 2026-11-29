@@ -44,6 +44,36 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
+  /* Calibration alert */
+  --color-warning-surface: #2d2415;
+  --color-warning-soft: #fde68a;
+
+  /* Player card tiers (Bronze, Prata, Ouro, Lendária) */
+  --color-card-crest: #101913;
+  --color-bronze-light: #d9822b;
+  --color-bronze: #b87333;
+  --color-bronze-dark: #8c4e18;
+  --color-bronze-surface-top: #3a2415;
+  --color-bronze-surface-mid: #181512;
+
+  --color-silver-light: #e2e8f0;
+  --color-silver: #c9d1d9;
+  --color-silver-dark: #6e7681;
+  --color-silver-surface-top: #3a424a;
+
+  --color-gold-card-light: #f5c542;
+  --color-gold-card: #dfab2c;
+  --color-gold-card-dark: #8c640a;
+  --color-gold-surface-top: #4a3b12;
+  --color-gold-surface-mid: #1e1a0f;
+
+  --color-legendary-cyan: #22d3ee;
+  --color-legendary-blue: #6594f3;
+  --color-legendary-purple: #a855f7;
+  --color-legendary-purple-light: #c084fc;
+  --color-legendary-surface-top: #1b2540;
+  --color-legendary-surface-mid: #1e1635;
+
   /* Typography */
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;

@@ -13,6 +13,8 @@ export type IconName =
   | 'calendar-input'
   | 'calendar-muted'
   | 'calendar-empty'
+  | 'card-muted'
+  | 'card-primary'
   | 'check'
   | 'check-circle'
   | 'check-circle-sm'
@@ -38,6 +40,7 @@ export type IconName =
   | 'group'
   | 'history'
   | 'info'
+  | 'info-muted'
   | 'lock-person'
   | 'logout'
   | 'mail'
@@ -69,6 +72,7 @@ export type IconName =
   | 'user-plus'
   | 'user-remove'
   | 'warning'
+  | 'warning-lg'
   | 'x-circle';
 
 /** Decorative icon. Whatever it means must also be said in text, or in the label of its button. */
@@ -96,6 +100,8 @@ export class Icon {
     'calendar-input': [15, 16.6667],
     'calendar-muted': [13.5, 15],
     'calendar-empty': [24, 26.6667],
+    'card-muted': [24, 24],
+    'card-primary': [16.6987, 15.8889],
     check: [9.50833, 7.01458],
     'check-circle': [15, 15],
     'check-circle-sm': [13.3333, 13.3333],
@@ -121,6 +127,7 @@ export class Icon {
     group: [20.1667, 14.6667],
     history: [15, 15],
     info: [16.6667, 16.6667],
+    'info-muted': [16.6667, 16.6667],
     'lock-person': [14.25, 16.5],
     logout: [13.5, 18.5],
     mail: [18.3333, 14.6667],
@@ -152,6 +159,7 @@ export class Icon {
     'user-plus': [18.3333, 13.3333],
     'user-remove': [16, 16],
     warning: [18.3333, 17.8333],
+    'warning-lg': [22, 21],
     'x-circle': [15, 15],
   };
 
