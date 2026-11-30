@@ -1,0 +1,66 @@
+.showcase-scene {
+  perspective: 1200px;
+}
+
+.showcase-tilt {
+  transform: rotate(6deg);
+  transform-style: preserve-3d;
+}
+
+.showcase-spinner {
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: showcase-card-spin 5.6s cubic-bezier(0.16, 0.52, 0.26, 1) both;
+}
+
+.showcase-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.showcase-face-front {
+  transform: translateZ(0.5px);
+}
+
+.showcase-face-back {
+  transform: rotateY(180deg) translateZ(0.5px);
+}
+
+.showcase-card-back {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-gold-card-light),
+    var(--color-gold-card) 50%,
+    var(--color-gold-card-dark)
+  );
+
+  box-shadow: 
+    0 0 28px 0 color-mix(in srgb, var(--color-gold-card-light) 28%, transparent),
+    0 12px 36px -6px color-mix(in srgb, var(--color-gold-card-light) 30%, transparent);
+}
+
+.showcase-card-back-inner {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-gold-surface-top),
+    var(--color-gold-surface-mid) 50%,
+    var(--color-bg)
+  );
+}
+
+.showcase-card-back-glow {
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--color-gold-card-light) 22%, transparent),
+    transparent 65%
+  );
+}
+
+@keyframes showcase-card-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(2160deg);
+  }
+}

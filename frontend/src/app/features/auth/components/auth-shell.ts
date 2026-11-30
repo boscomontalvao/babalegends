@@ -9,6 +9,7 @@ import { PlayerCard } from 'app/shared/player-card/player-card';
   selector: 'app-auth-shell',
   imports: [RouterLink, Icon, PlayerCard],
   templateUrl: './auth-shell.html',
+  styleUrl: './auth-shell.css'
 })
 export class AuthShell {
   public readonly activeTab = input.required<'login' | 'register'>();
