@@ -48,6 +48,8 @@ export class Sidebar {
 
   /** Emitted when a navigation action happens so the mobile drawer can close itself. */
   public readonly navigated = output<void>();
+  /** Emitted when the user requests to open the create-group modal. */
+  public readonly createGroupRequested = output<void>();
 
   protected buildGroupRouteCommands(groupId: string): string[] {
     const section = this.activeGroupSection();
@@ -65,6 +67,11 @@ export class Sidebar {
   protected handleNavigation(): void {
     this.isGroupsMenuOpen.set(false);
     this.navigated.emit();
+  }
+
+  protected requestCreateGroup(): void {
+    this.isGroupsMenuOpen.set(false);
+    this.createGroupRequested.emit();
   }
 
   protected signOut(): void {

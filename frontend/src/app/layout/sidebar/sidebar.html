@@ -62,20 +62,19 @@
       </a>
       }
       <div class="my-1 border-t border-border"></div>
-      <a routerLink="/groups/new"
-        [queryParams]="currentGroup.groupId() ? { returnGroupId: currentGroup.groupId() } : null"
-        class="rounded-lg px-2.5 py-2 font-display text-base font-semibold tracking-ui text-primary hover:bg-surface-high"
-        (click)="handleNavigation()">
+      <button type="button"
+        class="w-full rounded-lg px-2.5 py-2 text-left font-display text-base font-semibold tracking-ui text-primary hover:bg-surface-high"
+        (click)="requestCreateGroup()">
         + Novo grupo
-      </a>
+      </button>
     </div>
     }
     } @else if (groupsStore.isLoaded()) {
-    <a routerLink="/groups/new"
+    <button type="button"
       class="flex w-full items-center justify-center rounded-lg border border-border bg-surface-high px-3 py-2 font-display text-base font-semibold tracking-ui text-primary hover:brightness-110"
-      (click)="handleNavigation()">
+      (click)="requestCreateGroup()">
       + Criar grupo
-    </a>
+    </button>
     }
   </div>
 

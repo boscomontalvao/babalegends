@@ -1,0 +1,153 @@
+<dialog
+  #dialog
+  class="m-auto w-[min(30rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface p-8 text-text shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-xs"
+  aria-labelledby="create-group-title"
+  aria-describedby="create-group-subtitle"
+  (cancel)="handleDialogCancel($event)"
+>
+  <div class="flex flex-col gap-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2
+          id="create-group-title"
+          class="font-display text-[26px] leading-[32.5px] font-bold tracking-tight text-text"
+        >
+          Criar grupo
+        </h2>
+        <p id="create-group-subtitle" class="mt-1 text-sm leading-5 tracking-body text-text-muted">
+          Você será o admin do grupo.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-surface-high disabled:cursor-not-allowed disabled:opacity-50"
+        aria-label="Fechar modal"
+        [disabled]="groupForm().submitting()"
+        (click)="closeDialog()"
+      >
+        <app-icon name="close-sm" />
+      </button>
+    </div>
+
+    <form class="flex flex-col gap-6" novalidate (submit)="submitCreateGroup($event)">
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <label
+            for="create-group-name"
+            class="text-xs leading-4 font-medium tracking-label text-text-muted"
+          >
+            Nome do grupo
+          </label>
+          <span
+            class="text-xs leading-4 tracking-ui tabular-nums"
+            [class]="groupNameLength() > GROUP_NAME_MAX_LENGTH ? 'text-danger' : 'text-text-subtle'"
+          >
+            {{ groupNameLength() }}/{{ GROUP_NAME_MAX_LENGTH }}
+          </span>
+        </div>
+
+        <input
+          #nameInput
+          id="create-group-name"
+          type="text"
+          autocomplete="off"
+          placeholder="Ex.: Pelada de Quinta"
+          class="h-12 w-full rounded-xl border bg-bg px-4 text-sm tracking-body text-text placeholder:text-text-subtle transition-colors focus:outline-none"
+          [class]="
+            nameErrorMessage() !== ''
+              ? 'border-danger focus:border-danger'
+              : 'border-border focus:border-primary'
+          "
+          [formField]="groupForm.name"
+          [attr.aria-invalid]="nameErrorMessage() !== ''"
+          [attr.aria-describedby]="nameErrorMessage() ? 'create-group-name-error' : null"
+          (input)="clearErrors()"
+        />
+
+        @if (nameErrorMessage(); as errorText) {
+          <div
+            id="create-group-name-error"
+            role="alert"
+            class="flex items-center gap-1.5 text-xs leading-4 tracking-ui text-danger"
+          >
+            <app-icon name="alert-circle-sm" />
+            <p>{{ errorText }}</p>
+          </div>
+        }
+      </div>
+
+      <label
+        for="create-group-allow-scheduling"
+        class="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl bg-bg p-4"
+      >
+        <span class="flex flex-1 flex-col pr-4">
+          <span class="text-sm leading-[19.25px] font-medium tracking-body text-text">
+            Membros podem agendar partidas
+          </span>
+          <span class="pt-1 text-xs leading-[19.5px] tracking-ui text-text-muted">
+            Quando desligado, só admins agendam, editam, cancelam e concluem partidas.
+          </span>
+        </span>
+
+        <span class="relative inline-flex shrink-0 items-center">
+          <input
+            id="create-group-allow-scheduling"
+            type="checkbox"
+            role="switch"
+            class="peer sr-only"
+            [formField]="groupForm.allowMemberScheduling"
+          />
+          <span
+            aria-hidden="true"
+            class="inline-flex h-6 w-11 items-center rounded-full p-0.5 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
+            [class]="groupForm.allowMemberScheduling().value() ? 'bg-primary' : 'bg-surface-muted'"
+          >
+            <span
+              class="size-5 rounded-full shadow-sm transition-transform"
+              [class]="
+                groupForm.allowMemberScheduling().value()
+                  ? 'translate-x-5 bg-on-primary'
+                  : 'translate-x-0 bg-text-muted'
+              "
+            ></span>
+          </span>
+        </span>
+      </label>
+
+      @if (generalErrorMessage(); as errorText) {
+        <p
+          role="alert"
+          class="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm leading-5 text-danger"
+        >
+          {{ errorText }}
+        </p>
+      }
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button
+          type="button"
+          class="rounded-xl px-5 py-2.5 text-sm leading-5 font-medium tracking-body text-text-muted transition-colors hover:bg-surface-high hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+          [disabled]="groupForm().submitting()"
+          (click)="closeDialog()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm leading-5 font-semibold tracking-body text-on-primary shadow-md transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:bg-primary/40 disabled:text-bg/60 disabled:hover:brightness-100"
+          [disabled]="!canCreateGroup()"
+        >
+          @if (groupForm().submitting()) {
+            <span
+              class="size-4 animate-spin rounded-full border-2 border-on-primary border-t-transparent"
+              aria-hidden="true"
+            ></span>
+            <span>Criando…</span>
+          } @else {
+            <span>Criar grupo</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>

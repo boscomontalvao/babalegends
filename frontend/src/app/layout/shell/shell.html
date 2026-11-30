@@ -1,12 +1,12 @@
 <aside class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex" aria-label="Menu lateral">
-  <app-sidebar />
+  <app-sidebar (createGroupRequested)="openCreateGroupDialog()" />
 </aside>
 
 @if (isDrawerOpen()) {
 <div class="fixed inset-0 z-30 flex lg:hidden">
   <div class="fixed inset-0 bg-black/60" aria-hidden="true" (click)="closeDrawer()"></div>
   <aside class="relative z-10 flex h-full" aria-label="Menu lateral">
-    <app-sidebar (navigated)="closeDrawer()" />
+    <app-sidebar (navigated)="closeDrawer()" (createGroupRequested)="openCreateGroupDialog()" />
   </aside>
 </div>
 }
@@ -42,3 +42,5 @@
     }
   </main>
 </div>
+
+<app-create-group-dialog (groupCreated)="handleGroupCreated($event)" />

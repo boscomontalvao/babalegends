@@ -33,13 +33,6 @@ export const routes: Routes = [
         loadComponent: () => import('app/features/profile/profile').then((m) => m.Profile),
       },
       {
-        path: 'groups/new',
-        title: 'Novo grupo · BabaLegends',
-        data: { title: 'Novo Grupo' },
-        loadComponent: () =>
-          import('app/features/groups/create-group/create-group').then((m) => m.CreateGroup),
-      },
-      {
         path: 'groups/:groupId/settings',
         canActivate: [groupAdminGuard],
         title: 'Configurações · BabaLegends',
