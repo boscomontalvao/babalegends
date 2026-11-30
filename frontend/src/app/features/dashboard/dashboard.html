@@ -89,29 +89,29 @@
           <span class="text-stat leading-14 tracking-stat">{{ matchFill.confirmed }}</span>
           <span class="text-title text-text-subtle">/ {{ matchFill.slots }}</span>
         </p>
-        <div class="flex flex-col items-end gap-1">
-          <span
-            class="rounded-full border border-primary/20 bg-primary/10 px-2.75 py-1.25 font-display font-semibold tracking-ui text-success">
-            {{ matchFill.percent }}% preenchido
-          </span>
-          <span class="text-xs tracking-ui text-text-muted">
-            {{ matchFill.missing === 0 ? 'Lista completa' : matchFill.missing === 1 ? 'Falta 1 atleta' : 'Faltam ' +
-            matchFill.missing
-            + ' atletas' }}
-          </span>
-        </div>
+        <span class="text-xs tracking-ui text-text-muted place-self-end">
+          {{ matchFill.missing === 0 ? 'Lista completa' : matchFill.missing === 1 ? 'Falta 1 atleta' : 'Faltam ' +
+          matchFill.missing
+          + ' atletas' }}
+        </span>
       </div>
       } @else {
       <p class="font-display text-stat font-bold leading-14 text-text-subtle">—</p>
       }
-      <div footer class="flex items-center">
-        <div class="h-2 flex-1 overflow-hidden rounded-full bg-surface-high" role="progressbar"
-          aria-label="Vagas preenchidas da próxima partida" aria-valuemin="0" aria-valuemax="100"
-          [attr.aria-valuenow]="nextMatchFill()?.percent ?? 0">
-          <div class="h-full rounded-full bg-primary" [style.width.%]="nextMatchFill()?.percent ?? 0">
+      <ng-container footer>
+        @if (nextMatchFill(); as matchFill) {
+        <div class="flex items-center">
+          <div class="h-2 flex-1 overflow-hidden rounded-full bg-surface-high" role="progressbar"
+            aria-label="Vagas preenchidas da próxima partida" aria-valuemin="0" aria-valuemax="100"
+            [attr.aria-valuenow]="nextMatchFill()?.percent ?? 0">
+            <div class="h-full rounded-full bg-primary" [style.width.%]="nextMatchFill()?.percent ?? 0">
+            </div>
           </div>
         </div>
-      </div>
+        } @else {
+        <span>Sem partida agendada </span>
+        }
+      </ng-container>
     </app-stat-card>
 
     <app-stat-card label="Membros" icon="group">
@@ -121,7 +121,7 @@
           {{ memberCount() === 1 ? 'membro' : 'membros' }}
         </span>
       </p>
-      <span footer>Total de atletas inscritos</span>
+      <span footer>Total de jogadores inscritos</span>
     </app-stat-card>
   </div>
 
