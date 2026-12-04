@@ -42,6 +42,10 @@ export class MatchesApi {
     return this.http.post<Team[]>(`/matches/${matchId}/teams/draw`, body);
   }
 
+  public deleteTeams(matchId: string): Observable<void> {
+    return this.http.delete<void>(`/matches/${matchId}/teams`);
+  }
+
   public completeMatch(matchId: string): Observable<Match> {
     return this.http.post<Match>(`/matches/${matchId}/complete`, null);
   }

@@ -29,6 +29,7 @@ import { ConfirmMatchStatusDialog } from 'app/features/matches/components/confir
 import { EditMatchDialog } from 'app/features/matches/components/edit-match-dialog';
 import { MatchesApi } from 'app/features/matches/data-access/matches.api';
 import { Team } from 'app/features/matches/data-access/team.model';
+import { ConfirmDeleteTeamsDialog } from 'app/features/matches/match-detail/components/confirm-delete-teams-dialog';
 import { DrawnTeamsCard } from 'app/features/matches/match-detail/components/drawn-teams-card';
 import { MatchAttendanceTable } from 'app/features/matches/match-detail/components/match-attendance-table';
 import { MatchTeamDrawPanel } from 'app/features/matches/match-detail/components/match-team-draw-panel';
@@ -37,6 +38,7 @@ import { formatVotingOpenBanner } from 'app/features/matches/match-detail/match-
 @Component({
   selector: 'app-match-detail',
   imports: [
+    ConfirmDeleteTeamsDialog,
     ConfirmMatchStatusDialog,
     DrawnTeamsCard,
     EditMatchDialog,
@@ -57,6 +59,7 @@ export class MatchDetail {
   private readonly destroyRef = inject(DestroyRef);
   private readonly editMatchDialog = viewChild(EditMatchDialog);
   private readonly confirmMatchStatusDialog = viewChild(ConfirmMatchStatusDialog);
+  private readonly confirmDeleteTeamsDialog = viewChild(ConfirmDeleteTeamsDialog);
 
   private readonly matchId = routeSignal((root) => findRouteParam(root, 'matchId'));
   protected readonly group = this.currentGroup.group;
@@ -157,6 +160,13 @@ export class MatchDetail {
       this.teams().length > 0 ||
       (this.match()?.status === 'SCHEDULED' && !this.showTeamDrawPanel()),
   );
+  protected readonly canDeleteTeams = computed(() => {
+    const currentMatch = this.match();
+    if (!currentMatch || !this.showTeamDrawPanel() || this.teams().length === 0) {
+      return false;
+    }
+    return parseLocalDateTime(currentMatch.scheduledAt).getTime() > this.currentDate().getTime();
+  });
 
   protected readonly isDrawingTeams = signal(false);
   protected readonly drawErrorMessage = signal('');
@@ -201,6 +211,23 @@ export class MatchDetail {
     if (currentMatchId) {
       this.confirmMatchStatusDialog()?.openDialog(currentMatchId, 'cancel');
     }
+  }
+
+  protected openDeleteTeamsDialog(): void {
+    const currentMatchId = this.match()?.id;
+    if (currentMatchId && this.canDeleteTeams()) {
+      this.confirmDeleteTeamsDialog()?.openDialog(currentMatchId);
+    }
+  }
+
+  protected handleTeamsDeleted(): void {
+    this.drawErrorMessage.set('');
+    this.teams.set([]);
+  }
+
+  protected reloadMatchAfterConflict(): void {
+    this.detailMatchResource.reload();
+    this.matchTeamsResource.reload();
   }
 
   protected async drawMatchTeams(teamCount: number): Promise<void> {

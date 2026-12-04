@@ -1,134 +1,178 @@
 @if (notFound()) {
-<app-not-found [embedded]="true" />
+  <app-not-found [embedded]="true" />
 } @else if (group(); as activeGroup) {
-<div class="mx-auto flex w-full max-w-300 flex-col gap-6">
-  <div>
-    <a [routerLink]="['/groups', activeGroup.id, 'matches']"
-      class="inline-flex items-center gap-1 py-1 font-display text-base font-semibold tracking-wide text-text-muted uppercase transition-colors hover:text-text">
-      <app-icon name="arrow-left" />
-      <span>Voltar para partidas</span>
-    </a>
-  </div>
-
-  @if (loadError()) {
-  <div role="alert"
-    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger/10 p-5 text-danger">
-    <p>Não foi possível carregar os dados desta partida.</p>
-    <button type="button"
-      class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text"
-      (click)="reloadMatch()">
-      Tentar de novo
-    </button>
-  </div>
-  } @else if (isLoading()) {
-  <div role="status" aria-busy="true" class="flex flex-col gap-6">
-    <span class="sr-only">Carregando partida…</span>
-    <div class="h-24 animate-pulse rounded-xl bg-surface-raised"></div>
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <div class="h-96 animate-pulse rounded-xl bg-surface-raised lg:col-span-7"></div>
-      <div class="h-64 animate-pulse rounded-xl bg-surface-raised lg:col-span-5"></div>
+  <div class="mx-auto flex w-full max-w-300 flex-col gap-6">
+    <div>
+      <a
+        [routerLink]="['/groups', activeGroup.id, 'matches']"
+        class="inline-flex items-center gap-1 py-1 font-display text-base font-semibold tracking-wide text-text-muted uppercase transition-colors hover:text-text"
+      >
+        <app-icon name="arrow-left" />
+        <span>Voltar para partidas</span>
+      </a>
     </div>
-  </div>
-  } @else if (matchDetail(); as detail) {
-  @if (votingBannerText(); as votingText) {
-  <div class="flex items-center gap-2 rounded-xl border border-info/30 bg-surface-raised p-3.25 shadow-2xs">
-    <app-icon name="info" />
-    <p class="text-sm tracking-body text-text">{{ votingText }}</p>
-  </div>
-  }
 
-  <section
-    class="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-xl bg-surface-raised p-6 shadow-lg">
-    <div class="pointer-events-none absolute -top-16 -right-16 size-56 rounded-full bg-primary/5 blur-3xl"
-      aria-hidden="true"></div>
-
-    <div class="relative flex flex-col gap-1">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="font-display text-title leading-8.75 font-bold text-text">
-          {{ matchHeadingLabel() }}
-        </h1>
-
-        @switch (detail.match.status) {
-        @case ('SCHEDULED') {
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full bg-surface-high px-2 py-0.5 font-display text-base font-semibold tracking-ui text-primary">
-          <span class="size-2 rounded-full bg-success" aria-hidden="true"></span>
-          <span>Agendada</span>
-        </span>
-        }
-        @case ('COMPLETED') {
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full bg-surface-high px-2 py-0.5 font-display text-base font-semibold tracking-ui text-success">
-          <app-icon name="check-circle-sm" />
-          <span>Concluída</span>
-        </span>
-        }
-        @case ('CANCELLED') {
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full bg-surface-high px-2 py-0.5 font-display text-base font-semibold tracking-ui text-danger">
-          <span class="size-2 rounded-full bg-danger" aria-hidden="true"></span>
-          <span>Cancelada</span>
-        </span>
-        }
-        }
+    @if (loadError()) {
+      <div
+        role="alert"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger/10 p-5 text-danger"
+      >
+        <p>Não foi possível carregar os dados desta partida.</p>
+        <button
+          type="button"
+          class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text"
+          (click)="reloadMatch()"
+        >
+          Tentar de novo
+        </button>
       </div>
+    } @else if (isLoading()) {
+      <div role="status" aria-busy="true" class="flex flex-col gap-6">
+        <span class="sr-only">Carregando partida…</span>
+        <div class="h-24 animate-pulse rounded-xl bg-surface-raised"></div>
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div class="h-96 animate-pulse rounded-xl bg-surface-raised lg:col-span-7"></div>
+          <div class="h-64 animate-pulse rounded-xl bg-surface-raised lg:col-span-5"></div>
+        </div>
+      </div>
+    } @else if (matchDetail(); as detail) {
+      @if (votingBannerText(); as votingText) {
+        <div
+          class="flex items-center gap-2 rounded-xl border border-info/30 bg-surface-raised p-3.25 shadow-2xs"
+        >
+          <app-icon name="info" />
+          <p class="text-sm tracking-body text-text">{{ votingText }}</p>
+        </div>
+      }
 
-      <p class="flex items-center gap-1 text-sm tracking-body text-text-muted">
-        <app-icon name="pin-primary" />
-        <span>{{ detail.match.location }}</span>
-      </p>
-    </div>
+      <section
+        class="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-xl bg-surface-raised p-6 shadow-lg"
+      >
+        <div
+          class="pointer-events-none absolute -top-16 -right-16 size-56 rounded-full bg-primary/5 blur-3xl"
+          aria-hidden="true"
+        ></div>
 
-    @if (showOrganizerControls()) {
-    <div class="relative flex flex-wrap items-center gap-2">
-      <button type="button"
-        class="inline-flex h-11 items-center gap-1 rounded-lg bg-surface-high px-3 font-display text-base font-semibold tracking-ui text-text shadow-2xs hover:brightness-110"
-        (click)="openEditMatchDialog()">
-        <app-icon name="edit" />
-        <span>Editar</span>
-      </button>
+        <div class="relative flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-display text-title leading-8.75 font-bold text-text">
+              {{ matchHeadingLabel() }}
+            </h1>
 
-      <button type="button"
-        class="inline-flex h-11 items-center gap-1 rounded-lg bg-surface-high px-3 font-display text-base font-semibold tracking-ui text-primary shadow-2xs hover:brightness-110"
-        (click)="openCompleteMatchDialog()">
-        <app-icon name="check-circle" />
-        <span>Concluir partida</span>
-      </button>
+            @switch (detail.match.status) {
+              @case ('SCHEDULED') {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full bg-surface-high px-2 py-0.5 font-display text-base font-semibold tracking-ui text-primary"
+                >
+                  <span class="size-2 rounded-full bg-success" aria-hidden="true"></span>
+                  <span>Agendada</span>
+                </span>
+              }
+              @case ('COMPLETED') {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full bg-surface-high px-2 py-0.5 font-display text-base font-semibold tracking-ui text-success"
+                >
+                  <app-icon name="check-circle-sm" />
+                  <span>Concluída</span>
+                </span>
+              }
+              @case ('CANCELLED') {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full bg-surface-high px-2 py-0.5 font-display text-base font-semibold tracking-ui text-danger"
+                >
+                  <span class="size-2 rounded-full bg-danger" aria-hidden="true"></span>
+                  <span>Cancelada</span>
+                </span>
+              }
+            }
+          </div>
 
-      <button type="button"
-        class="inline-flex h-11 items-center gap-1 rounded-lg bg-surface-high px-3 font-display text-base font-semibold tracking-ui text-danger shadow-2xs hover:brightness-110"
-        (click)="openCancelMatchDialog()">
-        <app-icon name="x-circle" />
-        <span>Cancelar partida</span>
-      </button>
-    </div>
+          <p class="flex items-center gap-1 text-sm tracking-body text-text-muted">
+            <app-icon name="pin-primary" />
+            <span>{{ detail.match.location }}</span>
+          </p>
+        </div>
+
+        @if (showOrganizerControls()) {
+          <div class="relative flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="inline-flex h-11 items-center gap-1 rounded-lg bg-surface-high px-3 font-display text-base font-semibold tracking-ui text-text shadow-2xs hover:brightness-110"
+              (click)="openEditMatchDialog()"
+            >
+              <app-icon name="edit" />
+              <span>Editar</span>
+            </button>
+
+            <button
+              type="button"
+              class="inline-flex h-11 items-center gap-1 rounded-lg bg-surface-high px-3 font-display text-base font-semibold tracking-ui text-primary shadow-2xs hover:brightness-110"
+              (click)="openCompleteMatchDialog()"
+            >
+              <app-icon name="check-circle" />
+              <span>Concluir partida</span>
+            </button>
+
+            <button
+              type="button"
+              class="inline-flex h-11 items-center gap-1 rounded-lg bg-surface-high px-3 font-display text-base font-semibold tracking-ui text-danger shadow-2xs hover:brightness-110"
+              (click)="openCancelMatchDialog()"
+            >
+              <app-icon name="x-circle" />
+              <span>Cancelar partida</span>
+            </button>
+          </div>
+        }
+      </section>
+
+      @if (showTeamDrawPanel()) {
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <app-match-attendance-table
+            class="lg:col-span-7"
+            [attendances]="detail.attendances"
+            [confirmedCount]="detail.match.confirmedCount"
+            [slots]="detail.match.slots"
+          />
+
+          <app-match-team-draw-panel
+            class="lg:col-span-5"
+            [confirmedCount]="detail.match.confirmedCount"
+            [scheduledAt]="detail.match.scheduledAt"
+            [currentDate]="currentDate()"
+            [hasDrawnTeams]="teams().length > 0"
+            [isDrawing]="isDrawingTeams()"
+            [errorMessage]="drawErrorMessage()"
+            (drawRequested)="drawMatchTeams($event)"
+          />
+        </div>
+      } @else {
+        <app-match-attendance-table
+          [attendances]="detail.attendances"
+          [confirmedCount]="detail.match.confirmedCount"
+          [slots]="detail.match.slots"
+        />
+      }
+
+      @if (showDrawnTeamsSection()) {
+        <app-drawn-teams-card
+          [teams]="teams()"
+          [matchStatus]="detail.match.status"
+          [canDeleteTeams]="canDeleteTeams()"
+          (deleteTeamsRequested)="openDeleteTeamsDialog()"
+        />
+      }
+
+      @if (showOrganizerControls()) {
+        <app-edit-match-dialog [match]="detail.match" (matchUpdated)="reloadMatch()" />
+        <app-confirm-match-status-dialog (matchUpdated)="reloadMatch()" />
+      }
+
+      @if (showTeamDrawPanel()) {
+        <app-confirm-delete-teams-dialog
+          (teamsDeleted)="handleTeamsDeleted()"
+          (deleteConflict)="reloadMatchAfterConflict()"
+        />
+      }
     }
-  </section>
-
-  @if (showTeamDrawPanel()) {
-  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-    <app-match-attendance-table class="lg:col-span-7" [attendances]="detail.attendances"
-      [confirmedCount]="detail.match.confirmedCount" [slots]="detail.match.slots" />
-
-    <app-match-team-draw-panel class="lg:col-span-5" [confirmedCount]="detail.match.confirmedCount"
-      [scheduledAt]="detail.match.scheduledAt" [currentDate]="currentDate()"
-      [hasDrawnTeams]="teams().length > 0" [isDrawing]="isDrawingTeams()"
-      [errorMessage]="drawErrorMessage()"
-      (drawRequested)="drawMatchTeams($event)" />
   </div>
-  } @else {
-  <app-match-attendance-table [attendances]="detail.attendances" [confirmedCount]="detail.match.confirmedCount"
-    [slots]="detail.match.slots" />
-  }
-
-  @if (showDrawnTeamsSection()) {
-  <app-drawn-teams-card [teams]="teams()" [matchStatus]="detail.match.status" />
-  }
-
-  @if (showOrganizerControls()) {
-  <app-edit-match-dialog [match]="detail.match" (matchUpdated)="reloadMatch()" />
-  <app-confirm-match-status-dialog (matchUpdated)="reloadMatch()" />
-  }
-  }
-</div>
 }

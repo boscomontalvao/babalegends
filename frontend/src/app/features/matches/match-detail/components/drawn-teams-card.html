@@ -4,13 +4,28 @@
     <h2 class="font-display text-xl font-semibold tracking-wide text-text">Times sorteados</h2>
   </div>
 
-  @if (showBalancedBadge()) {
-    <span
-      class="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-display text-base font-semibold tracking-ui text-success"
-    >
-      <app-icon name="check" />
-      <span>Equilibrados</span>
-    </span>
+  @if (showBalancedBadge() || canDeleteTeams()) {
+    <div class="flex items-center gap-3">
+      @if (showBalancedBadge()) {
+        <span
+          class="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-display text-base font-semibold tracking-ui text-success"
+        >
+          <app-icon name="check" />
+          <span>Equilibrados</span>
+        </span>
+      }
+
+      @if (canDeleteTeams()) {
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-danger px-3 py-1.5 text-xs leading-4 font-semibold tracking-ui text-danger transition-colors hover:bg-danger/10"
+          (click)="requestDeleteTeams()"
+        >
+          <app-icon name="trash-danger" />
+          <span>Apagar times</span>
+        </button>
+      }
+    </div>
   }
 </div>
 

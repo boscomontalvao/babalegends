@@ -1,0 +1,47 @@
+<dialog
+  #dialog
+  class="m-auto w-[min(26.25rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface p-6.25 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+  aria-labelledby="confirm-delete-teams-title"
+  (cancel)="handleDialogCancel($event)"
+>
+  <h2
+    id="confirm-delete-teams-title"
+    class="font-display text-[1.375rem] leading-[1.71875rem] font-bold tracking-body text-text"
+  >
+    Apagar os times?
+  </h2>
+
+  <p class="mt-1.75 text-sm leading-[22.75px] tracking-body text-text-muted">
+    Os times sorteados desta partida serão removidos.<br />
+    Você poderá sortear de novo quando quiser.
+  </p>
+
+  @if (serverErrorMessage(); as serverError) {
+    <div
+      role="alert"
+      class="mt-4 flex items-center gap-1.5 text-sm leading-5 tracking-body text-danger"
+    >
+      <app-icon name="alert-circle-sm" />
+      <p>{{ serverError }}</p>
+    </div>
+  }
+
+  <div class="mt-6 flex items-center justify-end gap-3">
+    <button
+      type="button"
+      class="rounded-xl px-4 py-2 text-sm leading-5 font-semibold tracking-body text-text transition-colors hover:bg-surface-high disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="isSubmitting()"
+      (click)="closeDialog()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="rounded-xl bg-danger px-4 py-2 text-sm leading-5 font-semibold tracking-body text-text transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="isSubmitting()"
+      (click)="confirmDeleteTeams()"
+    >
+      {{ confirmButtonLabel() }}
+    </button>
+  </div>
+</dialog>

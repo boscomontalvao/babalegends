@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Icon } from 'app/shared/icon/icon';
 import {
@@ -72,6 +72,7 @@ export class MatchesList {
 
   private readonly currentGroup = inject(CurrentGroup);
   private readonly matchesApi = inject(MatchesApi);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly scheduleMatchDialog = viewChild(ScheduleMatchDialog);
@@ -81,7 +82,7 @@ export class MatchesList {
   protected readonly group = this.currentGroup.group;
   protected readonly canScheduleMatches = this.currentGroup.canScheduleMatches;
   protected readonly currentDate = signal(new Date());
-  protected readonly selectedFilter = signal<MatchListFilter>('ALL');
+  protected readonly selectedFilter = signal<MatchListFilter>(this.resolveInitialFilter());
   protected readonly scheduleSortDirection = signal<ScheduleSortDirection>('desc');
   protected readonly openMenuMatchId = signal<string | null>(null);
 
@@ -279,5 +280,18 @@ export class MatchesList {
 
   protected reloadMatches(): void {
     this.matchesResource.reload();
+  }
+
+  private resolveInitialFilter(): MatchListFilter {
+    const statusParam = this.route.snapshot.queryParamMap.get('status');
+    if (
+      statusParam === 'ALL' ||
+      statusParam === 'SCHEDULED' ||
+      statusParam === 'COMPLETED' ||
+      statusParam === 'CANCELLED'
+    ) {
+      return statusParam;
+    }
+    return 'ALL';
   }
 }
