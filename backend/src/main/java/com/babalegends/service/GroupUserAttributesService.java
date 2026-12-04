@@ -69,11 +69,11 @@ public class GroupUserAttributesService {
     }
 
     @Transactional(readOnly = true)
-    public Map<UUID, Integer> getOverallsByGroupId(UUID groupId) {
+    public Map<UUID, GroupUserAttributes> getByGroupId(UUID groupId) {
         return groupUserAttributesRepository.findByGroupId(groupId).stream()
                 .collect(Collectors.toMap(
                         attributes -> attributes.getUser().getId(),
-                        attributes -> (int) attributes.getOverall()
+                        Function.identity()
                 ));
     }
 

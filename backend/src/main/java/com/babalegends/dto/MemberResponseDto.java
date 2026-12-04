@@ -22,10 +22,13 @@ public record MemberResponseDto(
         GroupRole role,
 
         @Schema(description = "Nota geral (overall) do membro neste grupo", example = "72")
-        int overall
+        int overall,
+
+        @Schema(description = "Indica se a carta do membro neste grupo já foi calibrada", example = "true")
+        boolean calibrated
 ) {
-    public static MemberResponseDto from(GroupMember member, String pictureUrl, int overall) {
+    public static MemberResponseDto from(GroupMember member, String pictureUrl, int overall, boolean calibrated) {
         User user = member.getUser();
-        return new MemberResponseDto(user.getId(), user.getName(), pictureUrl, member.getRole(), overall);
+        return new MemberResponseDto(user.getId(), user.getName(), pictureUrl, member.getRole(), overall, calibrated);
     }
 }

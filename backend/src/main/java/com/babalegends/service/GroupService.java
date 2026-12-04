@@ -62,12 +62,18 @@ public class GroupService {
     public List<MemberResponseDto> listMyGroupMembers(UUID requesterId, UUID groupId) {
         requireMember(groupId, requesterId);
         List<GroupMember> members = groupMemberRepository.findAllByGroupIdWithUser(groupId);
-        Map<UUID, Integer> overallsByUserId = groupUserAttributesService.getOverallsByGroupId(groupId);
+        Map<UUID, GroupUserAttributes> attributesByUserId = groupUserAttributesService.getByGroupId(groupId);
         return members.stream()
-                .map(member -> MemberResponseDto.from(
-                        member,
-                        userService.getUserPictureUrl(member.getUser()),
-                        overallsByUserId.getOrDefault(member.getUser().getId(), GroupUserAttributesService.DEFAULT_RATING)))
+                .map(member -> {
+                    GroupUserAttributes attributes = attributesByUserId.get(member.getUser().getId());
+                    int overall = attributes != null ? attributes.getOverall() : GroupUserAttributesService.DEFAULT_RATING;
+                    boolean calibrated = attributes != null && attributes.isCalibrated();
+                    return MemberResponseDto.from(
+                            member,
+                            userService.getUserPictureUrl(member.getUser()),
+                            overall,
+                            calibrated);
+                })
                 .toList();
     }
 
@@ -137,7 +143,8 @@ public class GroupService {
         return MemberResponseDto.from(
                 membership,
                 userService.getUserPictureUrl(newUser),
-                groupAttributes.getOverall()
+                groupAttributes.getOverall(),
+                groupAttributes.isCalibrated()
         );
     }
 
@@ -148,12 +155,13 @@ public class GroupService {
                                               GroupRole newRole) {
         requireAdmin(groupId, requesterId);
         GroupMember target = findMemberOrThrow(groupId, targetUserId);
-        int overall = groupUserAttributesService.findByGroupAndUser(groupId, targetUserId)
-                .map(attributes -> (int) attributes.getOverall())
-                .orElse(GroupUserAttributesService.DEFAULT_RATING);
+        GroupUserAttributes attributes = groupUserAttributesService.findByGroupAndUser(groupId, targetUserId)
+                .orElse(null);
+        int overall = attributes != null ? attributes.getOverall() : GroupUserAttributesService.DEFAULT_RATING;
+        boolean calibrated = attributes != null && attributes.isCalibrated();
 
         if (target.getRole() == newRole) {
-            return MemberResponseDto.from(target, userService.getUserPictureUrl(target.getUser()), overall);
+            return MemberResponseDto.from(target, userService.getUserPictureUrl(target.getUser()), overall, calibrated);
         }
 
         if (target.getRole() == GroupRole.ADMIN) {
@@ -161,7 +169,7 @@ public class GroupService {
         }
 
         target.setRole(newRole);
-        return MemberResponseDto.from(target, userService.getUserPictureUrl(target.getUser()), overall);
+        return MemberResponseDto.from(target, userService.getUserPictureUrl(target.getUser()), overall, calibrated);
     }
 
 
