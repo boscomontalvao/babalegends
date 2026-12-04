@@ -81,6 +81,14 @@ export class CurrentGroup {
     });
   }
 
+  public updateGroupMemberCardSummary(userId: string, overall: number, calibrated: boolean): void {
+    this.groupMembersResource.value.update((members) =>
+      (members ?? []).map((member) =>
+        member.userId === userId ? { ...member, overall, calibrated } : member,
+      ),
+    );
+  }
+
   public removeGroupMemberLocally(userId: string): void {
     this.groupMembersResource.value.update((members) =>
       (members ?? []).filter((member) => member.userId !== userId),

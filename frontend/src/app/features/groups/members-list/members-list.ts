@@ -11,19 +11,26 @@ import {
   ConfirmRemoveMemberDialog,
   RemoveMemberDialogMode,
 } from 'app/features/groups/components/confirm-remove-member-dialog';
+import { MemberCardDrawer } from 'app/features/groups/components/member-card-drawer';
 import { CurrentGroup } from 'app/features/groups/data-access/current-group';
 import { GROUP_ROLE_LABELS, GroupRole, Member } from 'app/features/groups/data-access/group.model';
 import { GroupsStore } from 'app/features/groups/data-access/groups.store';
+import { CardTier, PlayerCard as PlayerCardData } from 'app/shared/player-card/card.model';
+import { resolveCardTier } from 'app/shared/player-card/card-tier';
 
 interface MemberRowViewModel {
   member: Member;
   userId: string;
   name: string;
   picture: string | null;
+  overall: number;
+  overallBadgeClasses: string;
+  isCalibrated: boolean;
   role: GroupRole;
   roleLabel: string;
   isAdminRole: boolean;
   isCurrentUser: boolean;
+  canEditCard: boolean;
   canChangeRole: boolean;
   roleActionLabel: string;
   nextRole: GroupRole;
@@ -35,7 +42,14 @@ interface MemberRowViewModel {
 
 @Component({
   selector: 'app-members-list',
-  imports: [AddMemberDialog, Avatar, ConfirmChangeRoleDialog, ConfirmRemoveMemberDialog, Icon],
+  imports: [
+    AddMemberDialog,
+    Avatar,
+    ConfirmChangeRoleDialog,
+    ConfirmRemoveMemberDialog,
+    Icon,
+    MemberCardDrawer,
+  ],
   templateUrl: './members-list.html',
   host: {
     '(document:click)': 'handleDocumentClick($event)',
@@ -44,6 +58,16 @@ interface MemberRowViewModel {
 })
 export class MembersList {
   private readonly TOAST_DURATION_MS = 6_000;
+  private readonly DEFAULT_OVERALL = 50;
+  private readonly GERAL_BADGE_CLASSES: Record<CardTier, string> = {
+    BRONZE:
+      'inline-flex items-center justify-center rounded-lg border border-bronze/30 bg-surface px-2.75 py-0.75 font-display text-sm leading-5 font-bold tracking-wide text-bronze tabular-nums',
+    SILVER:
+      'inline-flex items-center justify-center rounded-lg border border-silver/30 bg-surface px-2.75 py-0.75 font-display text-sm leading-5 font-bold tracking-wide text-silver tabular-nums',
+    GOLD: 'inline-flex items-center justify-center rounded-lg border border-gold-card-light/30 bg-surface px-2.75 py-0.75 font-display text-sm leading-5 font-bold tracking-wide text-gold-card-light tabular-nums',
+    LEGENDARY:
+      'inline-flex items-center justify-center rounded-lg border border-legendary-cyan/40 bg-legendary-purple/15 px-2.75 py-0.75 font-display text-sm leading-5 font-bold tracking-wide text-legendary-cyan tabular-nums',
+  };
 
   private readonly currentGroup = inject(CurrentGroup);
   private readonly groupsStore = inject(GroupsStore);
@@ -54,6 +78,7 @@ export class MembersList {
   private readonly addMemberDialog = viewChild(AddMemberDialog);
   private readonly confirmChangeRoleDialog = viewChild(ConfirmChangeRoleDialog);
   private readonly confirmRemoveMemberDialog = viewChild(ConfirmRemoveMemberDialog);
+  private readonly memberCardDrawer = viewChild(MemberCardDrawer);
 
   private toastTimerId: ReturnType<typeof setTimeout> | null = null;
 
@@ -75,6 +100,12 @@ export class MembersList {
         if (firstMember.role !== secondMember.role) {
           return firstMember.role === 'ADMIN' ? -1 : 1;
         }
+        const overallDifference =
+          (secondMember.overall ?? this.DEFAULT_OVERALL) -
+          (firstMember.overall ?? this.DEFAULT_OVERALL);
+        if (overallDifference !== 0) {
+          return overallDifference;
+        }
         const nameComparison = firstMember.name.localeCompare(secondMember.name, 'pt-BR');
         if (nameComparison !== 0) {
           return nameComparison;
@@ -84,6 +115,8 @@ export class MembersList {
       .map((member) => {
         const isCurrentUser = currentUserId === member.userId;
         const isAdminRole = member.role === 'ADMIN';
+        const overall = member.overall ?? this.DEFAULT_OVERALL;
+        const cardTier = resolveCardTier(overall);
         const canChangeRole = isAdminUser;
         const canRemoveOrLeave = isAdminUser || isCurrentUser;
 
@@ -92,17 +125,21 @@ export class MembersList {
           userId: member.userId,
           name: member.name,
           picture: member.picture,
+          overall,
+          overallBadgeClasses: this.GERAL_BADGE_CLASSES[cardTier],
+          isCalibrated: member.calibrated !== false,
           role: member.role,
           roleLabel: GROUP_ROLE_LABELS[member.role],
           isAdminRole,
           isCurrentUser,
+          canEditCard: isAdminUser,
           canChangeRole,
           roleActionLabel: isAdminRole ? 'Remover admin' : 'Tornar admin',
           nextRole: isAdminRole ? 'MEMBER' : 'ADMIN',
           canRemoveOrLeave,
           removeActionLabel: isCurrentUser ? 'Sair do grupo' : 'Remover do grupo',
           removeDialogMode: isCurrentUser ? 'leave' : 'remove',
-          hasActions: canChangeRole || canRemoveOrLeave,
+          hasActions: true,
         };
       });
   });
@@ -151,6 +188,24 @@ export class MembersList {
   protected openAddMemberDialog(): void {
     this.closeActionsMenu();
     this.addMemberDialog()?.openDialog();
+  }
+
+  protected openViewMemberCardDrawer(member: Member): void {
+    this.closeActionsMenu();
+    this.memberCardDrawer()?.openViewDrawer(member);
+  }
+
+  protected openEditMemberCardDrawer(member: Member): void {
+    this.closeActionsMenu();
+    this.memberCardDrawer()?.openEditDrawer(member);
+  }
+
+  protected handleMemberCardSaved(updatedCard: PlayerCardData): void {
+    this.currentGroup.updateGroupMemberCardSummary(
+      updatedCard.userId,
+      updatedCard.overall,
+      updatedCard.calibrated ?? true,
+    );
   }
 
   protected handleMemberAdded(addedMember: Member): void {

@@ -17,7 +17,8 @@ export interface Member {
   name: string;
   picture: string | null;
   role: GroupRole;
-  overall?: number;
+  overall: number;
+  calibrated: boolean;
 }
 
 export interface CreateGroupRequest {
@@ -37,3 +38,15 @@ export interface AddMemberRequest {
 export interface ChangeMemberRoleRequest {
   role: GroupRole;
 }
+
+export type CardAttributeKey =
+  | 'PACE'
+  | 'SHOOTING'
+  | 'PASSING'
+  | 'DRIBBLING'
+  | 'DEFENDING'
+  | 'PHYSICALITY';
+
+export type UpdateGroupCardRequest =
+  | { overall: number; attributes?: never }
+  | { attributes: Partial<Record<CardAttributeKey, number>>; overall?: never };

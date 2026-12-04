@@ -1,0 +1,498 @@
+@if (isOpen()) {
+  <div class="fixed inset-0 z-40 flex justify-end">
+    <div
+      class="fixed inset-0 bg-black/60 backdrop-blur-xs"
+      aria-hidden="true"
+      (click)="closeDrawer()"
+    ></div>
+
+    <aside
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="member-card-drawer-title"
+      class="relative z-10 flex h-full w-full max-w-120 flex-col border-l border-border bg-surface shadow-2xl"
+    >
+      <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 pt-6 pb-4.25">
+        <h2
+          id="member-card-drawer-title"
+          class="truncate font-display text-2xl leading-8 font-bold tracking-wide text-text"
+        >
+          {{ drawerTitle() }}
+        </h2>
+
+        <button
+          type="button"
+          class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface-high disabled:opacity-50"
+          aria-label="Fechar painel"
+          [disabled]="isSaving()"
+          (click)="closeDrawer()"
+        >
+          <app-icon name="close" />
+        </button>
+      </header>
+
+      @if (isLoadingCard()) {
+        <div
+          role="status"
+          aria-busy="true"
+          class="flex flex-1 flex-col items-center gap-6 overflow-y-auto p-6"
+        >
+          <span class="sr-only">Carregando carta do jogador…</span>
+
+          <div
+            class="flex h-97.5 w-70 shrink-0 animate-pulse flex-col items-center justify-between rounded-2xl border border-border/60 bg-surface-high p-6.25"
+          >
+            <div class="flex w-full items-start justify-between">
+              <div class="flex flex-col gap-1.5">
+                <div class="h-8 w-10 rounded-md bg-border"></div>
+                <div class="h-3.5 w-12 rounded-full bg-border"></div>
+              </div>
+              <div class="h-10 w-8 rounded-b-md bg-border"></div>
+            </div>
+
+            <div class="size-24 rounded-full bg-border/70"></div>
+
+            <div class="flex w-full flex-col items-center gap-2.5">
+              <div class="h-4 w-28 rounded-sm bg-border"></div>
+              <div class="h-px w-full bg-border/50"></div>
+              <div class="grid w-full grid-cols-2 gap-2 pt-1">
+                @for (cell of [1, 2, 3, 4, 5, 6]; track cell) {
+                  <div class="h-3.5 rounded-sm bg-border/70"></div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="flex w-full animate-pulse flex-col gap-3 rounded-2xl border border-border bg-surface-raised/60 p-5.25"
+          >
+            <div class="flex items-center justify-between border-b border-border/60 pb-2.25">
+              <div class="h-4 w-24 rounded-sm bg-border"></div>
+              <div class="h-3 w-16 rounded-sm bg-border/60"></div>
+            </div>
+
+            <div class="flex flex-col gap-3 py-1">
+              @for (barWidth of ['66%', '75%', '50%', '60%', '80%', '66%']; track $index) {
+                <div class="flex items-center gap-3">
+                  <div class="h-3.5 w-12 rounded-sm bg-border"></div>
+                  <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-sidebar">
+                    <div class="h-full rounded-full bg-border" [style.width]="barWidth"></div>
+                  </div>
+                  <div class="h-3.5 w-6 rounded-sm bg-border"></div>
+                </div>
+              }
+            </div>
+
+            <div class="flex items-center justify-between border-t border-border pt-3.25">
+              <div class="flex flex-col gap-1">
+                <div class="h-4 w-16 rounded-sm bg-border"></div>
+                <div class="h-3 w-32 rounded-sm bg-border/60"></div>
+              </div>
+              <div class="h-7 w-10 rounded-lg bg-border"></div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="h-10.25 shrink-0 border-t border-border bg-surface"></footer>
+      } @else if (loadErrorMessage(); as errorMessage) {
+        <div class="flex flex-1 flex-col items-center justify-center p-6">
+          <div
+            role="alert"
+            class="flex w-full flex-col gap-4 rounded-2xl border border-danger/30 bg-danger/10 p-5 text-text"
+          >
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 shrink-0">
+                <app-icon name="alert-circle-danger" />
+              </span>
+              <p class="text-sm leading-5">{{ errorMessage }}</p>
+            </div>
+            <div class="flex justify-end">
+              <button
+                type="button"
+                class="h-10 rounded-xl border border-border bg-surface-high px-4 font-display font-semibold tracking-ui text-text hover:bg-surface-elevated"
+                (click)="reloadMemberCard()"
+              >
+                Tentar de novo
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else if (loadedCard(); as activeCard) {
+        @if (mode() === 'edit') {
+          @if (saveErrorKind(); as errorKind) {
+            <div class="shrink-0 px-6 pt-4">
+              <div
+                role="alert"
+                class="flex w-full items-start gap-3 rounded-xl border border-danger bg-danger/10 p-4.25"
+              >
+                <span class="mt-0.5 shrink-0">
+                  <app-icon name="alert-circle-danger" />
+                </span>
+                <div class="flex flex-1 flex-col items-start">
+                  @if (errorKind === 'scheduled_teams') {
+                    <p class="text-sm leading-[22.75px] text-text">{{ saveErrorMessage() }}</p>
+                    <a
+                      [routerLink]="['/groups', groupId(), 'matches']"
+                      [queryParams]="{ status: 'SCHEDULED' }"
+                      class="mt-1.75 inline-block text-sm leading-[22.75px] font-bold text-text underline hover:text-success"
+                      (click)="closeDrawer()"
+                    >
+                      Ver partidas agendadas
+                    </a>
+                  } @else {
+                    <p class="text-sm leading-5 text-text">{{ saveErrorMessage() }}</p>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="shrink-0 px-6 pt-4 pb-2">
+            <div
+              role="tablist"
+              aria-label="Modo de edição da carta"
+              class="grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface-high p-1.25"
+            >
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="editTab() === 'attributes'"
+                [class]="
+                  editTab() === 'attributes'
+                    ? 'rounded-lg bg-success py-2 text-xs leading-4 font-semibold text-on-primary'
+                    : 'rounded-lg bg-surface-high py-2 text-xs leading-4 font-medium text-text-muted hover:text-text'
+                "
+                [disabled]="isSaving()"
+                (click)="selectEditTab('attributes')"
+              >
+                Por atributos
+              </button>
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="editTab() === 'overall'"
+                [class]="
+                  editTab() === 'overall'
+                    ? 'rounded-lg bg-success py-2 text-xs leading-4 font-semibold text-on-primary'
+                    : 'rounded-lg bg-surface-high py-2 text-xs leading-4 font-medium text-text-muted hover:text-text'
+                "
+                [disabled]="isSaving()"
+                (click)="selectEditTab('overall')"
+              >
+                Pela nota geral
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-1 flex-col items-center gap-6 overflow-y-auto p-6">
+            @if (previewCard(); as liveCard) {
+              <app-player-card
+                [card]="liveCard"
+                [maskAttributes]="editTab() === 'overall'"
+                size="compact"
+              />
+            }
+
+            @if (editTab() === 'attributes') {
+              <section
+                aria-labelledby="drawer-edit-attributes-heading"
+                class="flex w-full flex-col gap-3.5 rounded-2xl border border-border bg-surface-high p-5.25"
+              >
+                <div class="flex items-center justify-between border-b border-border/60 pb-1.25">
+                  <h3
+                    id="drawer-edit-attributes-heading"
+                    class="font-display text-sm leading-5 font-bold tracking-label text-text-muted uppercase"
+                  >
+                    ATRIBUTOS
+                  </h3>
+                  <span class="text-xs leading-4 text-text-subtle">Escala de 0 a 99</span>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                  @for (row of attributeInputRows(); track row.key) {
+                    <div class="flex items-center justify-between gap-3">
+                      <label [for]="row.inputId" class="flex items-center gap-2">
+                        <span class="text-xs leading-4 font-medium text-text">{{ row.label }}</span>
+                        <span class="font-display text-[10px] leading-3.75 font-bold text-text-muted">
+                          {{ row.shortLabel }}
+                        </span>
+                      </label>
+
+                      <div class="flex items-center gap-2">
+                        @if (row.isChanged) {
+                          <span
+                            class="font-display text-xs leading-4 font-semibold text-text-muted tabular-nums"
+                          >
+                            {{ row.originalValue }} →
+                          </span>
+                        }
+                        <input
+                          [id]="row.inputId"
+                          type="number"
+                          min="0"
+                          max="99"
+                          step="1"
+                          inputmode="numeric"
+                          [value]="row.rawValue"
+                          [disabled]="isSaving()"
+                          [attr.aria-invalid]="!row.isValid"
+                          class="card-number-input rounded-xl border bg-surface-high px-2.75 py-1.75 text-right font-display text-sm leading-5 font-bold text-text tabular-nums focus:outline-none disabled:opacity-60"
+                          [class]="
+                            !row.isValid
+                              ? 'border-danger'
+                              : row.isChanged
+                                ? 'border-success'
+                                : 'border-border focus:border-primary'
+                          "
+                          (input)="updateAttributeInput(row.key, $any($event.target).value)"
+                        />
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                @if (hasInvalidAttributeInput()) {
+                  <p role="alert" class="text-xs leading-4 text-danger">
+                    Informe um valor inteiro entre 0 e 99 para cada atributo.
+                  </p>
+                }
+
+                <div class="flex items-center justify-between border-t border-border pt-3.25">
+                  <div class="flex flex-col">
+                    <span class="text-sm leading-5 font-bold text-text">Geral</span>
+                    <span class="text-xs leading-4 text-text-muted">
+                      Média simples dos seis atributos.
+                    </span>
+                  </div>
+
+                  @if (previewCard(); as liveCard) {
+                    <div class="flex items-center gap-2">
+                      @if (hasPreviewOverallChanged()) {
+                        <span
+                          class="font-display text-xs leading-4 font-semibold text-text-muted tabular-nums"
+                        >
+                          {{ activeCard.overall }} →
+                        </span>
+                      }
+
+                      @if (previewOverallTier() === 'LEGENDARY') {
+                        <div
+                          class="legendary-overall-frame flex h-9 min-w-11.5 shrink-0 items-center justify-center rounded-lg p-px"
+                        >
+                          <div
+                            class="flex size-full items-center justify-center rounded-[7px] bg-surface px-3 py-1"
+                          >
+                            <span
+                              class="legendary-overall-text bg-clip-text font-display text-xl leading-5 font-bold text-transparent tabular-nums"
+                            >
+                              {{ liveCard.overall }}
+                            </span>
+                          </div>
+                        </div>
+                      } @else {
+                        <span [class]="previewOverallBadgeClasses()">{{ liveCard.overall }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+              </section>
+            } @else {
+              <section
+                aria-labelledby="drawer-edit-overall-heading"
+                class="flex w-full flex-col gap-3.5 rounded-2xl border border-border bg-surface-high p-5.25"
+              >
+                <div class="flex items-center justify-between border-b border-border/60 pb-2.25">
+                  <h3
+                    id="drawer-edit-overall-heading"
+                    class="font-display text-sm leading-5 font-bold tracking-label text-text-muted uppercase"
+                  >
+                    NOTA GERAL
+                  </h3>
+                  <span class="text-xs leading-4 text-text-muted">Escala de 0 a 99</span>
+                </div>
+
+                <div class="flex flex-col gap-3 py-2">
+                  <div class="flex items-center justify-between gap-3">
+                    <label for="card-overall-input" class="text-sm leading-5 font-bold text-text">
+                      Geral
+                    </label>
+
+                    <div class="flex items-center gap-2">
+                      @if (isOverallInputChanged()) {
+                        <span
+                          class="font-display text-sm leading-5 font-semibold text-text-muted tabular-nums"
+                        >
+                          {{ activeCard.overall }} →
+                        </span>
+                      }
+                      <input
+                        id="card-overall-input"
+                        type="number"
+                        min="0"
+                        max="99"
+                        step="1"
+                        inputmode="numeric"
+                        [value]="overallInput()"
+                        [disabled]="isSaving()"
+                        [attr.aria-invalid]="!isOverallInputValid()"
+                        class="card-number-input w-20 rounded-xl border bg-surface-high px-3.25 py-1.75 text-right font-display text-sm leading-5 font-bold text-text tabular-nums focus:outline-none disabled:opacity-60"
+                        [class]="
+                          !isOverallInputValid()
+                            ? 'border-danger'
+                            : isOverallInputChanged()
+                              ? 'border-success'
+                              : 'border-border focus:border-primary'
+                        "
+                        (input)="updateOverallInput($any($event.target).value)"
+                      />
+                    </div>
+                  </div>
+
+                  @if (!isOverallInputValid()) {
+                    <p role="alert" class="text-xs leading-4 text-danger">
+                      Informe um valor inteiro entre 0 e 99.
+                    </p>
+                  }
+
+                  <p class="text-sm leading-5 text-text-muted">
+                    Os atributos serão calculados ao salvar, para a média bater com a nota.
+                  </p>
+                </div>
+              </section>
+            }
+          </div>
+
+          <footer
+            class="flex shrink-0 items-center justify-end gap-3 border-t border-border bg-surface px-6 pt-4.25 pb-6"
+          >
+            <button
+              type="button"
+              class="rounded-xl border border-border bg-surface-high px-5.25 py-2.75 text-sm leading-5 font-medium text-text hover:bg-surface-elevated disabled:opacity-50"
+              [disabled]="isSaving()"
+              (click)="cancelEditMode()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              class="rounded-xl bg-success px-5 py-2.5 text-sm leading-5 font-bold text-on-primary hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              [disabled]="!canSaveCard()"
+              (click)="saveCardChanges()"
+            >
+              {{ isSaving() ? 'Salvando…' : 'Salvar carta' }}
+            </button>
+          </footer>
+        } @else {
+          <div class="flex flex-1 flex-col items-center gap-6 overflow-y-auto p-6">
+            @if (activeCard.calibrated === false) {
+              <div
+                role="status"
+                class="flex w-full items-start gap-2.5 rounded-xl border border-warning/30 bg-warning/15 p-3.25"
+              >
+                <span class="mt-0.5 shrink-0">
+                  <app-icon name="warning" />
+                </span>
+                <p class="text-xs leading-[19.5px] text-warning">
+                  Carta ainda não calibrada. Ela começa com 50 em tudo e só entra na média do perfil
+                  depois que um admin ajustar ou depois da primeira votação.
+                </p>
+              </div>
+            }
+
+            <app-player-card [card]="activeCard" size="compact" />
+
+            <section
+              aria-labelledby="drawer-view-attributes-heading"
+              class="flex w-full flex-col gap-3.5 rounded-2xl border border-border bg-surface-high p-5.25"
+            >
+              <div class="flex items-center justify-between border-b border-border/60 pb-1.25">
+                <h3
+                  id="drawer-view-attributes-heading"
+                  class="font-display text-sm leading-5 font-bold tracking-label text-text-muted uppercase"
+                >
+                  ATRIBUTOS
+                </h3>
+                <span class="text-xs leading-4 text-text-subtle">Escala de 0 a 99</span>
+              </div>
+
+              <div class="flex flex-col gap-3">
+                @for (attribute of viewAttributeRows(); track attribute.shortLabel) {
+                  <div class="flex items-center gap-3">
+                    <div class="flex w-20 shrink-0 items-center justify-between">
+                      <span class="text-xs leading-4 font-medium text-text">{{ attribute.label }}</span>
+                      <span class="font-display text-[10px] leading-3.75 font-bold text-text-muted">
+                        {{ attribute.shortLabel }}
+                      </span>
+                    </div>
+
+                    <div
+                      class="h-2 flex-1 overflow-hidden rounded-full bg-sidebar"
+                      role="progressbar"
+                      [attr.aria-label]="attribute.label"
+                      aria-valuemin="0"
+                      aria-valuemax="99"
+                      [attr.aria-valuenow]="attribute.value"
+                    >
+                      <div
+                        class="h-full rounded-full bg-success"
+                        [style.width.%]="attribute.barWidthPercent"
+                      ></div>
+                    </div>
+
+                    <span
+                      class="w-6 shrink-0 text-right font-display text-sm leading-5 font-bold text-text tabular-nums"
+                    >
+                      {{ attribute.value }}
+                    </span>
+                  </div>
+                }
+              </div>
+
+              <div class="mt-1 flex items-center justify-between border-t border-border pt-3.25">
+                <div class="flex flex-col">
+                  <span class="text-sm leading-5 font-bold text-text">Geral</span>
+                  <span class="text-xs leading-4 text-text-muted">
+                    Média simples dos seis atributos.
+                  </span>
+                </div>
+
+                @if (viewCardTier() === 'LEGENDARY') {
+                  <div
+                    class="legendary-overall-frame flex h-9 min-w-11.5 shrink-0 items-center justify-center rounded-lg p-px"
+                  >
+                    <div
+                      class="flex size-full items-center justify-center rounded-[7px] bg-surface px-3 py-1"
+                    >
+                      <span
+                        class="legendary-overall-text bg-clip-text font-display text-xl leading-5 font-bold text-transparent tabular-nums"
+                      >
+                        {{ activeCard.overall }}
+                      </span>
+                    </div>
+                  </div>
+                } @else {
+                  <span [class]="viewOverallBadgeClasses()">{{ activeCard.overall }}</span>
+                }
+              </div>
+            </section>
+          </div>
+
+          @if (isAdmin()) {
+            <footer
+              class="flex shrink-0 items-center justify-end border-t border-border bg-surface px-6 pt-4.25 pb-6"
+            >
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-high px-5.25 py-2.75 text-sm leading-5 font-medium text-text hover:bg-surface-elevated"
+                (click)="enterEditMode()"
+              >
+                <app-icon name="edit-light" />
+                <span>Editar carta</span>
+              </button>
+            </footer>
+          }
+        }
+      }
+    </aside>
+  </div>
+}

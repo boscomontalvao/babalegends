@@ -9,6 +9,7 @@ import {
   CreateGroupRequest,
   Group,
   Member,
+  UpdateGroupCardRequest,
   UpdateGroupRequest,
 } from 'app/features/groups/data-access/group.model';
 
@@ -50,5 +51,17 @@ export class GroupsApi {
 
   public getMyGroupCard(groupId: string): Observable<PlayerCard> {
     return this.http.get<PlayerCard>(`/groups/${groupId}/cards/me`);
+  }
+
+  public getMemberGroupCard(groupId: string, userId: string): Observable<PlayerCard> {
+    return this.http.get<PlayerCard>(`/groups/${groupId}/members/${userId}/card`);
+  }
+
+  public updateMemberGroupCard(
+    groupId: string,
+    userId: string,
+    request: UpdateGroupCardRequest,
+  ): Observable<PlayerCard> {
+    return this.http.patch<PlayerCard>(`/groups/${groupId}/members/${userId}/card`, request);
   }
 }

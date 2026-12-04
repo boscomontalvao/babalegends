@@ -36,19 +36,23 @@
   } @else {
   <section class="rounded-2xl border border-surface-high bg-sidebar shadow-lg" aria-label="Lista de membros">
     <div class="overflow-x-auto md:overflow-visible">
-      <table class="w-full min-w-140 border-collapse text-left">
+      <table class="w-full min-w-160 border-collapse text-left">
         <thead>
           <tr class="border-b border-surface-high/80">
             <th scope="col"
-              class="w-[55%] px-6 py-3.5 text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
+              class="w-[33%] px-6 py-3.5 text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
               JOGADOR
             </th>
             <th scope="col"
-              class="w-[27%] px-6 py-3.5 text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
+              class="w-[32%] px-6 py-3.5 text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
+              GERAL
+            </th>
+            <th scope="col"
+              class="w-[20%] px-6 py-3.5 text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
               PAPEL
             </th>
             <th scope="col"
-              class="w-[18%] px-6 py-3.5 text-right text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
+              class="w-[15%] px-6 py-3.5 text-right text-xs leading-4 font-bold tracking-label text-text-muted uppercase">
               AÇÕES
             </th>
           </tr>
@@ -61,6 +65,18 @@
               <div class="flex items-center gap-3">
                 <app-avatar [name]="row.name" [picture]="row.picture" [size]="36" shape="circle" tone="success" />
                 <span class="text-sm leading-5 font-medium text-text">{{ row.name }}</span>
+              </div>
+            </td>
+
+            <td class="px-6 py-3.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span [class]="row.overallBadgeClasses">{{ row.overall }}</span>
+                @if (!row.isCalibrated) {
+                <span
+                  class="inline-flex items-center rounded-full border border-warning/30 bg-warning/15 px-2.25 py-0.75 text-xs leading-4 font-medium text-warning">
+                  Não calibrada
+                </span>
+                }
               </div>
             </td>
 
@@ -86,6 +102,20 @@
                 @if (openMenuUserId() === row.userId) {
                 <div
                   class="absolute top-8.5 right-0 z-30 flex w-48 flex-col rounded-xl border border-border bg-surface py-1.75 shadow-2xl">
+                  <button type="button"
+                    class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs leading-4 font-medium text-text hover:bg-surface-high"
+                    (click)="openViewMemberCardDrawer(row.member)">
+                    <app-icon name="member-card" />
+                    <span>Ver carta</span>
+                  </button>
+                  @if (row.canEditCard) {
+                  <button type="button"
+                    class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs leading-4 font-medium text-text hover:bg-surface-high"
+                    (click)="openEditMemberCardDrawer(row.member)">
+                    <app-icon name="edit-card" />
+                    <span>Editar carta</span>
+                  </button>
+                  }
                   @if (row.canChangeRole) {
                   <button type="button"
                     class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs leading-4 font-medium text-text hover:bg-surface-high"
@@ -95,6 +125,7 @@
                   </button>
                   }
                   @if (row.canRemoveOrLeave) {
+                  <div class="my-1 h-px w-full bg-border" role="separator"></div>
                   <button type="button"
                     class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs leading-4 font-medium text-danger hover:bg-surface-high"
                     (click)="openRemoveOrLeaveDialog(row.member, row.removeDialogMode)">
@@ -126,6 +157,8 @@
     (roleChangeFailed)="handleMemberActionError($event)" />
   <app-confirm-remove-member-dialog (memberRemoved)="handleMemberRemoved($event)"
     (removeFailed)="handleMemberActionError($event)" />
+  <app-member-card-drawer [groupId]="activeGroup.id" [isAdmin]="isAdmin()"
+    (cardSaved)="handleMemberCardSaved($event)" (actionFailed)="handleMemberActionError($event)" />
 </div>
 }
 
