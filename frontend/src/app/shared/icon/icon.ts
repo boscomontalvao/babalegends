@@ -36,6 +36,8 @@ export type IconName =
   | 'dots-vertical-active'
   | 'dots-vertical-muted'
   | 'edit'
+  | 'edit-card'
+  | 'edit-light'
   | 'eye'
   | 'eye-md'
   | 'flag-muted'
@@ -50,6 +52,7 @@ export type IconName =
   | 'logout-danger'
   | 'mail'
   | 'mail-danger'
+  | 'member-card'
   | 'members-muted'
   | 'members-primary'
   | 'minus'
@@ -73,6 +76,7 @@ export type IconName =
   | 'sort-asc'
   | 'sort-desc'
   | 'teams'
+  | 'trash-danger'
   | 'user'
   | 'user-muted'
   | 'user-plus'
@@ -129,6 +133,8 @@ export class Icon {
     'dots-vertical-active': [20, 20],
     'dots-vertical-muted': [20, 20],
     edit: [13.5, 13.5],
+    'edit-card': [16, 16],
+    'edit-light': [16, 16],
     eye: [16.5, 11.25],
     'eye-md': [18.3333, 12.5],
     'flag-muted': [11.6667, 13.3333],
@@ -143,6 +149,7 @@ export class Icon {
     'logout-danger': [13.5, 13.5],
     mail: [18.3333, 14.6667],
     'mail-danger': [18.3333, 14.6667],
+    'member-card': [16, 16],
     'members-muted': [18.3333, 13.3333],
     'members-primary': [18.3333, 13.3333],
     minus: [11.6667, 1.66667],
@@ -166,6 +173,7 @@ export class Icon {
     'sort-asc': [7.5, 14.9167],
     'sort-desc': [7.5, 14.9167],
     teams: [22, 11],
+    'trash-danger': [12, 14],
     user: [12, 12],
     'user-muted': [12, 12],
     'user-plus': [18.3333, 13.3333],

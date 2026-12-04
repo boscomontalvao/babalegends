@@ -15,6 +15,7 @@ interface CardTierVisualConfig {
   silhouetteAsset: string;
   ratingClasses: string;
   tierBadgeClasses: string;
+  compactTierBadgeClasses: string;
   crestTextClasses: string;
   nameClasses: string;
 }
@@ -40,6 +41,8 @@ export class PlayerCard {
       ratingClasses: 'text-bronze',
       tierBadgeClasses:
         'inline-flex items-center rounded-full border border-bronze/30 bg-bronze/15 px-2.25 py-0.75 font-display text-base leading-6 font-semibold tracking-[0.1em] text-bronze uppercase',
+      compactTierBadgeClasses:
+        'inline-flex items-center rounded-full border border-bronze/30 bg-bronze/15 px-2 py-0.5 font-display text-[10px] leading-[15px] font-bold tracking-[0.1em] text-bronze uppercase',
       crestTextClasses: 'text-bronze',
       nameClasses: 'text-text',
     },
@@ -52,6 +55,8 @@ export class PlayerCard {
       ratingClasses: 'text-silver',
       tierBadgeClasses:
         'inline-flex items-center rounded-full bg-silver/15 px-2 py-0.5 font-display text-base leading-6 font-semibold tracking-[0.1em] text-silver uppercase',
+      compactTierBadgeClasses:
+        'inline-flex items-center rounded-full bg-silver/15 px-2 py-0.5 font-display text-[10px] leading-[15px] font-bold tracking-[0.1em] text-silver uppercase',
       crestTextClasses: 'text-silver',
       nameClasses: 'text-text',
     },
@@ -64,6 +69,8 @@ export class PlayerCard {
       ratingClasses: 'text-gold-card-light',
       tierBadgeClasses:
         'inline-flex items-center rounded-full border border-gold-card-light/30 bg-gold-card-light/15 px-2.25 py-0.75 font-display text-base leading-6 font-semibold tracking-[0.1em] text-gold-card-light uppercase',
+      compactTierBadgeClasses:
+        'inline-flex items-center rounded-full border border-gold-card-light/30 bg-gold-card-light/15 px-2 py-0.5 font-display text-[10px] leading-[15px] font-bold tracking-[0.1em] text-gold-card-light uppercase',
       crestTextClasses: 'text-gold-card-light',
       nameClasses: 'text-text',
     },
@@ -76,6 +83,8 @@ export class PlayerCard {
       ratingClasses: 'bg-clip-text text-transparent card-legendary-gradient-text',
       tierBadgeClasses:
         'inline-flex items-center rounded-full border border-legendary-cyan/40 bg-legendary-purple/20 px-2.25 py-0.75 font-display text-base leading-6 font-bold tracking-[0.1em] text-legendary-cyan uppercase card-legendary-pill-shadow',
+      compactTierBadgeClasses:
+        'inline-flex items-center rounded-full border border-legendary-cyan/40 bg-legendary-purple/20 px-2 py-0.5 font-display text-[10px] leading-[15px] font-bold tracking-[0.1em] text-legendary-cyan uppercase card-legendary-pill-shadow',
       crestTextClasses: 'bg-clip-text text-transparent card-legendary-gradient-text',
       nameClasses: 'bg-clip-text text-transparent card-legendary-name-text',
     },
@@ -83,6 +92,10 @@ export class PlayerCard {
 
   public readonly card = input.required<PlayerCardData>();
   public readonly tier = input<CardTier>();
+  public readonly maskAttributes = input(false);
+  public readonly size = input<'default' | 'compact'>('default');
+
+  protected readonly isCompact = computed(() => this.size() === 'compact');
 
   protected readonly resolvedTier = computed<CardTier>(
     () => this.tier() ?? resolveCardTier(this.card().overall),
@@ -90,6 +103,12 @@ export class PlayerCard {
 
   protected readonly tierVisuals = computed<CardTierVisualConfig>(
     () => this.TIER_VISUALS[this.resolvedTier()],
+  );
+
+  protected readonly resolvedTierBadgeClasses = computed<string>(() =>
+    this.isCompact()
+      ? this.tierVisuals().compactTierBadgeClasses
+      : this.tierVisuals().tierBadgeClasses,
   );
 
   protected readonly statCells = computed<CardStatCell[]>(() => {
