@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">BabaLegends</string>
+    <string name="error_invalid_input">Os dados enviados são inválidos.</string>
+    <string name="error_invalid_credentials">E-mail ou senha inválidos.</string>
+    <string name="error_unauthorized">Sua sessão expirou. Entre novamente.</string>
+    <string name="error_forbidden">Você não tem permissão para fazer isso.</string>
+    <string name="error_not_found">Não encontrado.</string>
+    <string name="error_conflict">A operação conflita com o estado atual.</string>
+    <string name="error_email_already_registered">Este e-mail já está em uso.</string>
+    <string name="error_network">Não foi possível conectar ao servidor. Verifique sua conexão.</string>
+    <string name="error_missing_auth_token">O servidor não devolveu o token de acesso.</string>
+    <string name="error_unexpected">Algo deu errado. Tente novamente em instantes.</string>
+</resources>
