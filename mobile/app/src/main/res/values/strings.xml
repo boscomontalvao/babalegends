@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">BabaLegends</string>
+
+    <!-- HTTP / network errors -->
     <string name="error_invalid_input">Os dados enviados são inválidos.</string>
     <string name="error_invalid_credentials">E-mail ou senha inválidos.</string>
     <string name="error_unauthorized">Sua sessão expirou. Entre novamente.</string>
@@ -10,4 +12,61 @@
     <string name="error_network">Não foi possível conectar ao servidor. Verifique sua conexão.</string>
     <string name="error_missing_auth_token">O servidor não devolveu o token de acesso.</string>
     <string name="error_unexpected">Algo deu errado. Tente novamente em instantes.</string>
+
+    <!-- Auth screen -->
+    <string name="auth_brand_name">BABALEGENDS</string>
+    <string name="auth_headline">Seu baba, suas cartas.</string>
+    <string name="auth_subtitle">Marque o jogo, sorteie os times e acompanhe a evolução da sua carta.</string>
+
+    <string name="auth_showcase_tier_gold">OURO</string>
+    <string name="auth_showcase_player_name">JOGADOR EXEMPLO</string>
+    <string name="card_attr_pace">RIT</string>
+    <string name="card_attr_dribbling">DRI</string>
+    <string name="card_attr_shooting">CHU</string>
+    <string name="card_attr_defending">DEF</string>
+    <string name="card_attr_passing">PAS</string>
+    <string name="card_attr_physicality">FIS</string>
+
+    <string name="auth_tab_login">Entrar</string>
+    <string name="auth_tab_register">Criar conta</string>
+
+    <string name="auth_label_name">Nome</string>
+    <string name="auth_placeholder_name">Seu nome completo</string>
+    <string name="auth_label_email">E-mail</string>
+    <string name="auth_placeholder_email">voce@email.com</string>
+    <string name="auth_label_password">Senha</string>
+    <string name="auth_placeholder_login_password">Digite sua senha</string>
+    <string name="auth_placeholder_register_password">Crie uma senha</string>
+    <string name="auth_helper_password">Use pelo menos 8 caracteres.</string>
+    <string name="auth_label_confirm_password">Confirmar senha</string>
+    <string name="auth_placeholder_confirm_password">Repita a senha</string>
+
+    <string name="auth_action_show_password">Mostrar senha</string>
+    <string name="auth_action_hide_password">Ocultar senha</string>
+
+    <string name="auth_button_login">Entrar</string>
+    <string name="auth_button_logging_in">Entrando…</string>
+    <string name="auth_button_register">Criar conta</string>
+    <string name="auth_button_registering">Criando conta…</string>
+
+    <string name="auth_prompt_no_account">Não tem conta?</string>
+    <string name="auth_prompt_has_account">Já tem conta?</string>
+    <string name="auth_account_created_login_prompt">Conta criada. Entre com seu e-mail e senha.</string>
+
+    <!-- Client-side validation -->
+    <string name="validation_name_required">Informe seu nome.</string>
+    <string name="validation_name_max_length">O nome pode ter no máximo 150 caracteres.</string>
+    <string name="validation_email_required">Informe o e-mail.</string>
+    <string name="validation_email_max_length">O e-mail pode ter no máximo 150 caracteres.</string>
+    <string name="validation_email_invalid">Informe um e-mail válido.</string>
+    <string name="validation_password_required">Informe a senha.</string>
+    <string name="validation_password_min_length">A senha precisa ter pelo menos 8 caracteres.</string>
+    <string name="validation_password_max_length">A senha pode ter no máximo 72 caracteres.</string>
+    <string name="validation_confirm_password_required">Confirme sua senha.</string>
+    <string name="validation_passwords_mismatch">As senhas não conferem.</string>
+
+    <!-- Provisional home -->
+    <string name="home_welcome_title">Olá, %1$s</string>
+    <string name="home_button_logout">Sair</string>
+    <string name="home_button_retry">Tentar novamente</string>
 </resources>
