@@ -56,6 +56,7 @@
     <!-- Client-side validation -->
     <string name="validation_name_required">Informe seu nome.</string>
     <string name="validation_name_max_length">O nome pode ter no máximo 150 caracteres.</string>
+    <string name="validation_group_name_required">Informe o nome do grupo.</string>
     <string name="validation_email_required">Informe o e-mail.</string>
     <string name="validation_email_max_length">O e-mail pode ter no máximo 150 caracteres.</string>
     <string name="validation_email_invalid">Informe um e-mail válido.</string>
@@ -65,8 +66,96 @@
     <string name="validation_confirm_password_required">Confirme sua senha.</string>
     <string name="validation_passwords_mismatch">As senhas não conferem.</string>
 
-    <!-- Provisional home -->
-    <string name="home_welcome_title">Olá, %1$s</string>
+    <!-- Home screen -->
+    <string name="home_greeting_title">Fala, %1$s</string>
+    <string name="home_empty_groups_title">Crie seu primeiro grupo</string>
+    <string name="home_empty_groups_subtitle">Monte o grupo do seu baba, adicione os jogadores por e-mail e agende a primeira partida.</string>
+    <string name="home_empty_groups_action_create">Criar grupo</string>
+    <string name="home_empty_groups_member_hint">Já joga em um grupo? Peça para um admin adicionar o seu e-mail.</string>
+    <string name="home_group_selector_title">Seus grupos</string>
+    <string name="home_group_role_admin">Admin</string>
+    <string name="home_group_role_member">Membro</string>
+    <string name="home_group_selector_action_settings">Configurações do grupo</string>
+    <string name="home_group_selector_action_create">Criar grupo</string>
+    <string name="home_create_group_title">Criar grupo</string>
+    <string name="home_create_group_name_label">Nome do grupo</string>
+    <string name="home_create_group_name_placeholder">Ex.: Pelada de Quinta</string>
+    <string name="home_create_group_allow_scheduling_title">Permitir que membros agendem partidas</string>
+    <string name="home_create_group_allow_scheduling_subtitle">Quando desligado, só admins agendam, editam, cancelam e concluem partidas.</string>
+    <string name="home_create_group_admin_caption">Você será o admin do grupo.</string>
+    <string name="home_create_group_submit">Criar grupo</string>
+    <string name="home_create_group_submitting">Criando…</string>
+    <string name="home_create_group_cancel">Cancelar</string>
+    <string name="home_next_match_title">Próximo baba</string>
+    <string name="home_match_status_scheduled">Agendada</string>
+    <string name="home_match_status_completed">Concluída</string>
+    <string name="home_match_status_cancelled">Cancelada</string>
+    <string name="home_confirmed_progress">%1$d de %2$d confirmados</string>
+    <string name="home_missing_players_none">Lista completa</string>
+    <string name="home_missing_players_one">Falta 1 jogador</string>
+    <string name="home_missing_players_many">Faltam %1$d jogadores</string>
+    <string name="home_countdown_now">Horário da partida já chegou</string>
+    <string name="home_countdown_days_hours">Em %1$s e %2$s</string>
+    <string name="home_countdown_single_unit">Em %1$s</string>
+    <string name="home_unit_day_one">1 dia</string>
+    <string name="home_unit_day_many">%1$d dias</string>
+    <string name="home_unit_hour_one">1 hora</string>
+    <string name="home_unit_hour_many">%1$d horas</string>
+    <string name="home_unit_minute_one">1 minuto</string>
+    <string name="home_unit_minute_many">%1$d minutos</string>
+    <string name="home_action_going">Eu vou</string>
+    <string name="home_action_not_going">Não vou</string>
+    <string name="home_status_going_title">Você vai</string>
+    <string name="home_status_going_subtitle">Confirmado em %1$s</string>
+    <string name="home_status_going_subtitle_no_date">Presença confirmada</string>
+    <string name="home_status_not_going_title">Você não vai</string>
+    <string name="home_status_not_going_subtitle">Respondeu em %1$s</string>
+    <string name="home_status_not_going_subtitle_no_date">Presença recusada</string>
+    <string name="home_action_change_attendance">Mudar</string>
+    <string name="home_empty_match_title">Nenhum baba agendado</string>
+    <string name="home_empty_match_subtitle">Quando uma partida for agendada, ela aparece aqui.</string>
+    <string name="home_who_is_going_title">Quem vai</string>
+    <string name="home_action_view_match">Ver partida</string>
+    <string name="home_chip_confirmed">Confirmados %1$d</string>
+    <string name="home_chip_pending">Pendentes %1$d</string>
+    <string name="home_chip_declined">Recusaram %1$d</string>
+    <string name="home_extra_confirmed_count">+%1$d</string>
+    <string name="home_recent_matches_title">Últimas partidas</string>
+    <string name="home_action_view_all_matches">Ver todas</string>
+    <string name="home_recent_match_confirmed_ratio">%1$d/%2$d confirmados</string>
+    <string name="home_recent_matches_empty">Nenhuma partida concluída ou cancelada ainda.</string>
+    <string name="home_attendance_sheet_title">Sua presença</string>
+    <string name="home_attendance_sheet_current_badge">Atual</string>
+    <string name="home_attendance_sheet_going_description">Você está confirmado.</string>
+    <string name="home_attendance_sheet_not_going_description">Sua vaga fica livre. Se a partida lotar, você não poderá voltar a confirmar.</string>
+    <string name="home_attendance_sheet_confirm">Confirmar mudança</string>
+    <string name="home_attendance_sheet_submitting">Salvando…</string>
+    <string name="home_attendance_sheet_cancel">Cancelar</string>
     <string name="home_button_logout">Sair</string>
     <string name="home_button_retry">Tentar novamente</string>
+
+    <!-- Matches screen -->
+    <string name="matches_title">Partidas</string>
+    <string name="matches_action_schedule">Agendar partida</string>
+    <string name="matches_filter_all">Todas</string>
+    <string name="matches_filter_scheduled">Agendadas</string>
+    <string name="matches_filter_completed">Concluídas</string>
+    <string name="matches_filter_cancelled">Canceladas</string>
+    <string name="matches_showing_count_one">Mostrando 1 partida</string>
+    <string name="matches_showing_count_many">Mostrando %1$d partidas</string>
+    <string name="matches_sort_newest">Mais recentes</string>
+    <string name="matches_sort_oldest">Mais antigas</string>
+    <string name="matches_empty_scheduled_title">Nenhuma partida agendada</string>
+    <string name="matches_empty_scheduled_organizer_subtitle">Agende o próximo baba do grupo.</string>
+    <string name="matches_empty_scheduled_member_subtitle">Quando uma nova partida for marcada, ela aparece aqui.</string>
+    <string name="matches_empty_completed_title">Nenhuma partida concluída</string>
+    <string name="matches_empty_completed_subtitle">As partidas encerradas aparecerão aqui.</string>
+    <string name="matches_empty_cancelled_title">Nenhuma partida cancelada</string>
+    <string name="matches_empty_cancelled_subtitle">Nenhuma partida do grupo foi cancelada.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Início</string>
+    <string name="nav_matches">Partidas</string>
+    <string name="nav_members">Membros</string>
+    <string name="nav_card">Carta</string>
 </resources>

@@ -1,0 +1,87 @@
+package com.babalegends.core.ui
+
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
+
+sealed interface MatchCountdown {
+    data object AlreadyReached : MatchCountdown
+    data class DaysAndHours(val days: Int, val hours: Int) : MatchCountdown
+    data class DaysOnly(val days: Int) : MatchCountdown
+    data class HoursAndMinutes(val hours: Int, val minutes: Int) : MatchCountdown
+    data class HoursOnly(val hours: Int) : MatchCountdown
+    data class MinutesOnly(val minutes: Int) : MatchCountdown
+}
+
+/**
+ * Formats backend local match dates (`scheduledAt`), UTC response instants, and countdowns.
+ */
+object HomeDateTimeFormatter {
+
+    private val ptBrLocale: Locale = Locale.forLanguageTag("pt-BR")
+    private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", ptBrLocale)
+    private val respondedAtFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM, HH:mm", ptBrLocale)
+
+    fun parseScheduledLocalDateTime(rawScheduledAt: String): LocalDateTime =
+        LocalDateTime.parse(rawScheduledAt)
+
+    /**
+     * Formats a local match date-time as e.g. "Quinta, 26 Nov · 20:00".
+     */
+    fun formatMatchSchedule(scheduledAt: LocalDateTime): String {
+        val shortWeekday = scheduledAt.dayOfWeek
+            .getDisplayName(TextStyle.FULL, ptBrLocale)
+            .substringBefore("-")
+            .capitalizePtBr()
+        val day = scheduledAt.dayOfMonth.toString().padStart(2, '0')
+        val shortMonth = scheduledAt.month
+            .getDisplayName(TextStyle.SHORT, ptBrLocale)
+            .removeSuffix(".")
+            .capitalizePtBr()
+        val time = timeFormatter.format(scheduledAt)
+        return "$shortWeekday, $day $shortMonth · $time"
+    }
+
+    /**
+     * Converts an ISO-8601 UTC instant to the device time zone formatted as "dd/MM, HH:mm".
+     */
+    fun formatRespondedInstant(rawInstant: String): String? {
+        val parsedInstant = runCatching { Instant.parse(rawInstant) }.getOrNull() ?: return null
+        val localZonedDateTime = parsedInstant.atZone(ZoneId.systemDefault())
+        return respondedAtFormatter.format(localZonedDateTime)
+    }
+
+    fun computeCountdown(
+        scheduledAt: LocalDateTime,
+        now: LocalDateTime = LocalDateTime.now(),
+    ): MatchCountdown {
+        val totalMinutes = Duration.between(now, scheduledAt).toMinutes()
+        if (totalMinutes <= 0L) {
+            return MatchCountdown.AlreadyReached
+        }
+
+        val days = (totalMinutes / MINUTES_PER_DAY).toInt()
+        val hours = ((totalMinutes % MINUTES_PER_DAY) / MINUTES_PER_HOUR).toInt()
+        val minutes = (totalMinutes % MINUTES_PER_HOUR).toInt()
+
+        return when {
+            days > 0 && hours > 0 -> MatchCountdown.DaysAndHours(days = days, hours = hours)
+            days > 0 -> MatchCountdown.DaysOnly(days = days)
+            hours > 0 && minutes > 0 -> MatchCountdown.HoursAndMinutes(hours = hours, minutes = minutes)
+            hours > 0 -> MatchCountdown.HoursOnly(hours = hours)
+            else -> MatchCountdown.MinutesOnly(minutes = minutes)
+        }
+    }
+
+    private fun String.capitalizePtBr(): String =
+        replaceFirstChar { char ->
+            if (char.isLowerCase()) char.titlecase(ptBrLocale) else char.toString()
+        }
+
+    private const val MINUTES_PER_HOUR = 60L
+    private const val MINUTES_PER_DAY = 24L * MINUTES_PER_HOUR
+}
