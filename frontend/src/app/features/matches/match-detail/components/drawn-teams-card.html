@@ -61,8 +61,8 @@
                   />
                   <span class="truncate text-sm tracking-body text-text">{{ player.name }}</span>
                 </div>
-                <span [class]="getRatingBadgeClasses(player.rating)">
-                  {{ player.rating }}
+                <span [class]="getOverallBadgeClasses(player.overall)">
+                  {{ player.overall }}
                 </span>
               </li>
             }

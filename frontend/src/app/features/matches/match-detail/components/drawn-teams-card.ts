@@ -16,7 +16,7 @@ import { Team } from 'app/features/matches/data-access/team.model';
   },
 })
 export class DrawnTeamsCard {
-  private readonly RATING_BADGE_CLASSES: Record<CardTier, string> = {
+  private readonly OVERALL_BADGE_CLASSES: Record<CardTier, string> = {
     BRONZE:
       'rounded-sm bg-bronze px-2 py-0.5 font-display text-xs leading-4 font-bold tracking-ui text-on-primary tabular-nums',
     SILVER:
@@ -60,8 +60,8 @@ export class DrawnTeamsCard {
     return this.TEAM_STRIPE_CLASSES[teamIndex % this.TEAM_STRIPE_CLASSES.length];
   }
 
-  protected getRatingBadgeClasses(rating: number): string {
-    return this.RATING_BADGE_CLASSES[resolveCardTier(rating)];
+  protected getOverallBadgeClasses(overall: number): string {
+    return this.OVERALL_BADGE_CLASSES[resolveCardTier(overall)];
   }
 
   protected requestDeleteTeams(): void {
