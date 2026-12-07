@@ -4,7 +4,6 @@ import com.babalegends.domain.RatedPlayer;
 import com.babalegends.domain.TeamBalancer;
 import com.babalegends.dto.CardResponseDto;
 import com.babalegends.dto.MyTeamResponseDto;
-import com.babalegends.dto.TeamPlayerResponseDto;
 import com.babalegends.dto.TeamResponseDto;
 import com.babalegends.entity.GroupUserAttributes;
 import com.babalegends.entity.Match;
@@ -71,11 +70,11 @@ public class TeamService {
         }
 
         List<UUID> confirmedUsersIds = confirmedUsers.stream().map(User::getId).toList();
-        Map<UUID, Short> overallsByUserId = groupUserAttributesService.getOverallsByGroupAndUserIds(groupId, confirmedUsersIds);
+        Map<UUID, GroupUserAttributes> cardsByUserId = groupUserAttributesService.getByGroupAndUserIds(groupId, confirmedUsersIds);
         Map<UUID, String> cardPicturesByUserId = userAttributesService.getCardPictureKeysByUserIds(confirmedUsersIds);
 
         List<RatedPlayer> ratedPlayers = confirmedUsers.stream()
-                .map(user -> new RatedPlayer(user, ratingOrDefault(overallsByUserId, user.getId())))
+                .map(user -> new RatedPlayer(user, ratingOrDefault(cardsByUserId, user.getId())))
                 .toList();
 
         List<List<RatedPlayer>> drawnTeams = teamBalancer.draw(ratedPlayers, teamCount);
@@ -99,7 +98,7 @@ public class TeamService {
                 return teamPlayer;
             }).toList());
 
-            result.add(toDto(team, members, cardPicturesByUserId));
+            result.add(toDto(team, members, cardsByUserId, cardPicturesByUserId));
         }
 
         return result;
@@ -142,7 +141,7 @@ public class TeamService {
                 .map(teamPlayer -> teamPlayer.getUser().getId())
                 .collect(Collectors.toSet());
 
-        Map<UUID, Short> overallsByUserId = groupUserAttributesService.getOverallsByGroupAndUserIds(groupId, playerIds);
+        Map<UUID, GroupUserAttributes> cardsByUserId = groupUserAttributesService.getByGroupAndUserIds(groupId, playerIds);
         Map<UUID, String> cardPicturesByUserId = userAttributesService.getCardPictureKeysByUserIds(playerIds);
 
         Map<UUID, List<TeamPlayer>> byTeam = teamPlayers.stream()
@@ -154,9 +153,9 @@ public class TeamService {
             Team team = list.getFirst().getTeam();
             List<RatedPlayer> members = list.stream()
                     .map(teamPlayer -> new RatedPlayer(teamPlayer.getUser(),
-                            ratingOrDefault(overallsByUserId, teamPlayer.getUser().getId())))
+                            ratingOrDefault(cardsByUserId, teamPlayer.getUser().getId())))
                     .toList();
-            return toDto(team, members, cardPicturesByUserId);
+            return toDto(team, members, cardsByUserId, cardPicturesByUserId);
         }).toList();
     }
 
@@ -180,27 +179,7 @@ public class TeamService {
         Map<UUID, String> cardPicturesByUserId = userAttributesService.getCardPictureKeysByUserIds(myTeamPlayersIds);
 
         List<CardResponseDto> players = myTeamPlayers.stream()
-                .map(teamPlayer -> {
-                    User user = teamPlayer.getUser();
-                    GroupUserAttributes groupAttributes = cardsByUserId.get(user.getId());
-                    String cardPictureKey = cardPicturesByUserId.get(user.getId());
-                    if (groupAttributes == null) {
-                        return new CardResponseDto(
-                                user.getId(),
-                                user.getName(),
-                                cardMapper.getPictureUrl(cardPictureKey, user.getPicture()),
-                                DEFAULT_RATING,
-                                DEFAULT_RATING,
-                                DEFAULT_RATING,
-                                DEFAULT_RATING,
-                                DEFAULT_RATING,
-                                DEFAULT_RATING,
-                                DEFAULT_RATING,
-                                false
-                        );
-                    }
-                    return cardMapper.convertAttributesToCardResponse(user, groupAttributes, cardPictureKey);
-                })
+                .map(teamPlayer -> toCardDto(teamPlayer.getUser(), cardsByUserId, cardPicturesByUserId))
                 .sorted(Comparator.comparingInt(CardResponseDto::overall).reversed())
                 .toList();
 
@@ -216,23 +195,41 @@ public class TeamService {
         return String.valueOf((char) ('A' + index));
     }
 
-    private int ratingOrDefault(Map<UUID, Short> overallByUserId, UUID userId) {
-        Short overall = overallByUserId.get(userId);
-        return overall == null ? DEFAULT_RATING : overall;
+    private int ratingOrDefault(Map<UUID, GroupUserAttributes> cardsByUserId, UUID userId) {
+        GroupUserAttributes attributes = cardsByUserId.get(userId);
+        return attributes == null ? DEFAULT_RATING : attributes.getOverall();
     }
 
-    private TeamResponseDto toDto(Team team, List<RatedPlayer> members, Map<UUID, String> cardPicturesByUserId) {
-        List<TeamPlayerResponseDto> players = members.stream()
+    private CardResponseDto toCardDto(User user,
+                                      Map<UUID, GroupUserAttributes> cardsByUserId,
+                                      Map<UUID, String> cardPicturesByUserId) {
+        GroupUserAttributes groupAttributes = cardsByUserId.get(user.getId());
+        String cardPictureKey = cardPicturesByUserId.get(user.getId());
+        if (groupAttributes == null) {
+            return new CardResponseDto(
+                    user.getId(),
+                    user.getName(),
+                    cardMapper.getPictureUrl(cardPictureKey, user.getPicture()),
+                    DEFAULT_RATING,
+                    DEFAULT_RATING,
+                    DEFAULT_RATING,
+                    DEFAULT_RATING,
+                    DEFAULT_RATING,
+                    DEFAULT_RATING,
+                    DEFAULT_RATING,
+                    false
+            );
+        }
+        return cardMapper.convertAttributesToCardResponse(user, groupAttributes, cardPictureKey);
+    }
+
+    private TeamResponseDto toDto(Team team,
+                                  List<RatedPlayer> members,
+                                  Map<UUID, GroupUserAttributes> cardsByUserId,
+                                  Map<UUID, String> cardPicturesByUserId) {
+        List<CardResponseDto> players = members.stream()
                 .sorted(Comparator.comparingInt(RatedPlayer::rating).reversed())
-                .map(member -> {
-                    User user = member.user();
-                    String cardPictureKey = cardPicturesByUserId.get(user.getId());
-                    return new TeamPlayerResponseDto(
-                            user.getId(),
-                            user.getName(),
-                            cardMapper.getPictureUrl(cardPictureKey, user.getPicture()),
-                            member.rating());
-                })
+                .map(member -> toCardDto(member.user(), cardsByUserId, cardPicturesByUserId))
                 .toList();
 
         int averageRating = (int) Math.round(members.stream().mapToInt(RatedPlayer::rating)

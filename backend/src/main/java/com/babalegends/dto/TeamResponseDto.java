@@ -16,7 +16,7 @@ public record TeamResponseDto(
         @Schema(description = "Média de rating/overall dos jogadores da equipe", example = "78")
         int averageRating,
 
-        @Schema(description = "Lista de jogadores que compõem a equipe")
-        List<TeamPlayerResponseDto> players
+        @Schema(description = "Lista de cards com atributos estilo FIFA dos jogadores que compõem a equipe")
+        List<CardResponseDto> players
 ) {
 }

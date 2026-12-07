@@ -78,18 +78,6 @@ public class GroupUserAttributesService {
     }
 
     @Transactional(readOnly = true)
-    public Map<UUID, Short> getOverallsByGroupAndUserIds(UUID groupId, Collection<UUID> userIds) {
-        if (userIds.isEmpty()) {
-            return Map.of();
-        }
-        return groupUserAttributesRepository.findByGroupIdAndUserIdIn(groupId, userIds).stream()
-                .collect(Collectors.toMap(
-                        attributes -> attributes.getUser().getId(),
-                        GroupUserAttributes::getOverall
-                ));
-    }
-
-    @Transactional(readOnly = true)
     public Map<UUID, GroupUserAttributes> getByGroupAndUserIds(UUID groupId, Collection<UUID> userIds) {
         if (userIds.isEmpty()) {
             return Map.of();

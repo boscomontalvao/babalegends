@@ -44,7 +44,7 @@ public class TeamController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Obter times sorteados da partida", description = "Retorna a lista de times e jogadores já sorteados para a partida informada.")
+    @Operation(summary = "Obter times sorteados da partida", description = "Retorna a lista de times e jogadores já sorteados para a partida informada, com os cards completos de atributos de cada jogador.")
     @GetMapping("/matches/{matchId}/teams")
     public ResponseEntity<List<TeamResponseDto>> getTeam(@AuthenticationPrincipal UserPrincipal principal,
                                                          @PathVariable("matchId") UUID matchId) {
