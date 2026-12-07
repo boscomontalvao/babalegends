@@ -18,6 +18,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.babalegends.feature.auth.AuthScreen
 import com.babalegends.feature.home.HomeScreen
+import com.babalegends.feature.match.MatchesScreen
 
 @Composable
 fun BabaLegendsNavDisplay(
@@ -44,9 +45,9 @@ fun BabaLegendsNavDisplay(
     LaunchedEffect(sessionState) {
         when (sessionState) {
             AppSessionUiState.Authenticated -> {
-                if (backStack.lastOrNull() !is HomeRoute || backStack.size != 1) {
+                if (backStack.isEmpty() || backStack.any { it is AuthRoute }) {
                     backStack.add(HomeRoute)
-                    backStack.removeAll { it !is HomeRoute }
+                    backStack.removeAll { it is AuthRoute }
                 }
             }
             AppSessionUiState.Unauthenticated -> {
@@ -61,7 +62,11 @@ fun BabaLegendsNavDisplay(
 
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = {
+            if (backStack.size > 1) {
+                backStack.removeLastOrNull()
+            }
+        },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
@@ -71,7 +76,23 @@ fun BabaLegendsNavDisplay(
                 AuthScreen()
             }
             entry<HomeRoute> {
-                HomeScreen()
+                HomeScreen(
+                    onNavigateToMatches = {
+                        if (backStack.lastOrNull() !is MatchesRoute) {
+                            backStack.add(MatchesRoute)
+                        }
+                    },
+                )
+            }
+            entry<MatchesRoute> {
+                MatchesScreen(
+                    onNavigateHome = {
+                        if (backStack.none { it is HomeRoute }) {
+                            backStack.add(0, HomeRoute)
+                        }
+                        backStack.removeAll { it is MatchesRoute }
+                    },
+                )
             }
         },
     )

@@ -8,3 +8,6 @@ data object AuthRoute : NavKey
 
 @Serializable
 data object HomeRoute : NavKey
+
+@Serializable
+data object MatchesRoute : NavKey
