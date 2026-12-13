@@ -11,3 +11,12 @@ data object HomeRoute : NavKey
 
 @Serializable
 data object MatchesRoute : NavKey
+
+@Serializable
+data class MatchDetailRoute(val matchId: String) : NavKey
+
+@Serializable
+data class TeamsOverviewRoute(val matchId: String) : NavKey
+
+@Serializable
+data class TeamRevealRoute(val matchId: String) : NavKey

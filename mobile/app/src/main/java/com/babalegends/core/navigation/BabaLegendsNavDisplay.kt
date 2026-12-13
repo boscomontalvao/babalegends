@@ -18,7 +18,10 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.babalegends.feature.auth.AuthScreen
 import com.babalegends.feature.home.HomeScreen
+import com.babalegends.feature.match.MatchDetailScreen
 import com.babalegends.feature.match.MatchesScreen
+import com.babalegends.feature.match.TeamRevealScreen
+import com.babalegends.feature.match.TeamsOverviewScreen
 
 @Composable
 fun BabaLegendsNavDisplay(
@@ -82,6 +85,12 @@ fun BabaLegendsNavDisplay(
                             backStack.add(MatchesRoute)
                         }
                     },
+                    onNavigateToMatchDetail = { matchId ->
+                        val target = MatchDetailRoute(matchId = matchId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
+                    },
                 )
             }
             entry<MatchesRoute> {
@@ -92,6 +101,63 @@ fun BabaLegendsNavDisplay(
                         }
                         backStack.removeAll { it is MatchesRoute }
                     },
+                    onNavigateToMatchDetail = { matchId ->
+                        val target = MatchDetailRoute(matchId = matchId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
+                    },
+                )
+            }
+            entry<MatchDetailRoute> { route ->
+                MatchDetailScreen(
+                    matchId = route.matchId,
+                    onBack = {
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
+                        }
+                    },
+                    onRevealTeamsClick = { matchId ->
+                        val target = TeamRevealRoute(matchId = matchId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
+                    },
+                    onViewTeamsClick = { matchId ->
+                        val target = TeamsOverviewRoute(matchId = matchId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
+                    },
+                )
+            }
+            entry<TeamsOverviewRoute> { route ->
+                TeamsOverviewScreen(
+                    matchId = route.matchId,
+                    onBack = {
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
+                        }
+                    },
+                )
+            }
+            entry<TeamRevealRoute> { route ->
+                val openOverviewReplacingReveal = {
+                    val target = TeamsOverviewRoute(matchId = route.matchId)
+                    backStack.removeAll { it is TeamRevealRoute }
+                    if (backStack.lastOrNull() != target) {
+                        backStack.add(target)
+                    }
+                }
+                TeamRevealScreen(
+                    matchId = route.matchId,
+                    onBackToMatch = {
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
+                        }
+                    },
+                    onNavigateToOverview = openOverviewReplacingReveal,
+                    onRedirectToOverview = openOverviewReplacingReveal,
                 )
             }
         },
