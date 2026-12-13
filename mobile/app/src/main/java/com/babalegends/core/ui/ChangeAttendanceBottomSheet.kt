@@ -1,4 +1,4 @@
-package com.babalegends.feature.home
+package com.babalegends.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,8 +46,6 @@ import com.babalegends.core.theme.SurfaceDark
 import com.babalegends.core.theme.SurfaceHigh
 import com.babalegends.core.theme.TextMuted
 import com.babalegends.core.theme.TextPrimary
-import com.babalegends.core.ui.UiText
-import com.babalegends.core.ui.asString
 import com.babalegends.data.dto.AttendanceStatus
 
 /**

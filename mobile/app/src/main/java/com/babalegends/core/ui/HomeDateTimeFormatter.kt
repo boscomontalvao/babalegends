@@ -47,7 +47,23 @@ object HomeDateTimeFormatter {
     }
 
     /**
-     * Converts an ISO-8601 UTC instant to the device time zone formatted as "dd/MM, HH:mm".
+     * Formats a local match date-time with full weekday name as e.g. "Quinta-feira, 26 Nov · 20:00".
+     */
+    fun formatMatchFullWeekdaySchedule(scheduledAt: LocalDateTime): String {
+        val fullWeekday = scheduledAt.dayOfWeek
+            .getDisplayName(TextStyle.FULL, ptBrLocale)
+            .capitalizePtBr()
+        val day = scheduledAt.dayOfMonth.toString().padStart(2, '0')
+        val shortMonth = scheduledAt.month
+            .getDisplayName(TextStyle.SHORT, ptBrLocale)
+            .removeSuffix(".")
+            .capitalizePtBr()
+        val time = timeFormatter.format(scheduledAt)
+        return "$fullWeekday, $day $shortMonth · $time"
+    }
+
+    /**
+     * Converts an Instant to the device time zone formatted as "dd/MM, HH:mm".
      */
     fun formatRespondedInstant(rawInstant: String): String? {
         val parsedInstant = runCatching { Instant.parse(rawInstant) }.getOrNull() ?: return null

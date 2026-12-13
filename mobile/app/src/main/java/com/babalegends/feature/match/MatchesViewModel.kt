@@ -39,6 +39,7 @@ class MatchesViewModel @Inject constructor(
     init {
         loadMatchesData()
         observeActiveGroupChanges()
+        observeMatchUpdates()
     }
 
     fun loadMatchesData() {
@@ -346,6 +347,33 @@ class MatchesViewModel @Inject constructor(
                     selectActiveGroup(newGroupId)
                 } else {
                     loadMatchesData()
+                }
+            }
+        }
+    }
+
+    private fun observeMatchUpdates() {
+        viewModelScope.launch {
+            matchRepository.matchUpdates.collect {
+                val state = _uiState.value
+                val activeGroupId = state.activeGroupId ?: return@collect
+                if (state.isLoading || state.isSwitchingGroup) {
+                    return@collect
+                }
+                try {
+                    val matches = matchRepository.listGroupMatches(groupId = activeGroupId)
+                    if (_uiState.value.activeGroupId != activeGroupId) {
+                        return@collect
+                    }
+                    allGroupMatches = matches
+                    _uiState.update { currentState ->
+                        if (currentState.activeGroupId != activeGroupId) {
+                            return@update currentState
+                        }
+                        applyMatchesToState(state = currentState, matches = matches)
+                    }
+                } catch (_: ApiError) {
+                    // Keep the last loaded matches list if background refresh fails.
                 }
             }
         }

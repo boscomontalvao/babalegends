@@ -43,6 +43,7 @@ class HomeViewModel @Inject constructor(
     init {
         loadHomeData()
         observeActiveGroupChanges()
+        observeMatchUpdates()
     }
 
     fun loadHomeData() {
@@ -396,6 +397,36 @@ class HomeViewModel @Inject constructor(
                     selectActiveGroup(newGroupId)
                 } else {
                     loadHomeData()
+                }
+            }
+        }
+    }
+
+    private fun observeMatchUpdates() {
+        viewModelScope.launch {
+            matchRepository.matchUpdates.collect {
+                val state = _uiState.value
+                val activeGroupId = state.activeGroupId ?: return@collect
+                val userId = currentUserId ?: return@collect
+                if (state.isLoading || state.isSwitchingGroup) {
+                    return@collect
+                }
+                try {
+                    val (nextMatchModel, recentMatchModels) = loadGroupMatchesForUi(
+                        groupId = activeGroupId,
+                        userId = userId,
+                    )
+                    _uiState.update { currentState ->
+                        if (currentState.activeGroupId != activeGroupId) {
+                            return@update currentState
+                        }
+                        currentState.copy(
+                            nextMatch = nextMatchModel,
+                            recentMatches = recentMatchModels,
+                        )
+                    }
+                } catch (_: ApiError) {
+                    // Keep the last loaded home state if background refresh fails.
                 }
             }
         }

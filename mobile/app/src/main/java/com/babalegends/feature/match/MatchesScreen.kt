@@ -58,7 +58,6 @@ import com.babalegends.core.theme.BackgroundDark
 import com.babalegends.core.theme.BarlowCondensedFontFamily
 import com.babalegends.core.theme.BorderSubtle
 import com.babalegends.core.theme.DangerRed
-import com.babalegends.core.theme.InfoBlue
 import com.babalegends.core.theme.InterFontFamily
 import com.babalegends.core.theme.OnPrimaryDark
 import com.babalegends.core.theme.PrimaryGreen
@@ -72,6 +71,7 @@ import com.babalegends.core.ui.CreateGroupBottomSheet
 import com.babalegends.core.ui.GroupOptionUiModel
 import com.babalegends.core.ui.GroupSelectorBottomSheet
 import com.babalegends.core.ui.GroupTopBar
+import com.babalegends.core.ui.MatchStatusPill
 import com.babalegends.core.ui.asString
 import com.babalegends.data.dto.GroupRole
 import com.babalegends.data.dto.MatchStatus
@@ -79,6 +79,7 @@ import com.babalegends.data.dto.MatchStatus
 @Composable
 fun MatchesScreen(
     onNavigateHome: () -> Unit = {},
+    onNavigateToMatchDetail: (String) -> Unit = {},
     viewModel: MatchesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -98,7 +99,7 @@ fun MatchesScreen(
         onSelectFilter = viewModel::selectFilter,
         onToggleSortDirection = viewModel::toggleSortDirection,
         onScheduleMatchClick = {},
-        onViewMatchClick = {},
+        onViewMatchClick = onNavigateToMatchDetail,
         onSelectTab = { tab ->
             if (tab == BabaLegendsTab.HOME) {
                 onNavigateHome()
@@ -645,83 +646,6 @@ private fun MatchListCard(
                         color = PrimaryGreen,
                     ),
                     modifier = Modifier.clickable(role = Role.Button, onClick = onViewMatchClick),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MatchStatusPill(status: MatchStatus) {
-    when (status) {
-        MatchStatus.SCHEDULED -> {
-            Row(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(InfoBlue.copy(alpha = 0.10f))
-                    .border(width = 1.dp, color = InfoBlue.copy(alpha = 0.30f), shape = CircleShape)
-                    .padding(horizontal = 11.dp, vertical = 3.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(InfoBlue),
-                )
-                Text(
-                    text = stringResource(R.string.home_match_status_scheduled),
-                    style = TextStyle(
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
-                        color = InfoBlue,
-                        platformStyle = PlatformTextStyle(includeFontPadding = false),
-                    ),
-                )
-            }
-        }
-
-        MatchStatus.COMPLETED -> {
-            Box(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(PrimaryGreen.copy(alpha = 0.15f))
-                    .padding(horizontal = 10.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.home_match_status_completed),
-                    style = TextStyle(
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
-                        color = PrimaryGreen,
-                        platformStyle = PlatformTextStyle(includeFontPadding = false),
-                    ),
-                )
-            }
-        }
-
-        MatchStatus.CANCELLED -> {
-            Box(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(DangerRed.copy(alpha = 0.15f))
-                    .padding(horizontal = 10.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.home_match_status_cancelled),
-                    style = TextStyle(
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
-                        color = DangerRed,
-                        platformStyle = PlatformTextStyle(includeFontPadding = false),
-                    ),
                 )
             }
         }

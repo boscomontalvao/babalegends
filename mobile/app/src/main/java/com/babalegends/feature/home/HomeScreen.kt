@@ -71,6 +71,7 @@ import com.babalegends.core.theme.TextPrimary
 import com.babalegends.core.theme.WarningAmber
 import com.babalegends.core.ui.BabaLegendsBottomBar
 import com.babalegends.core.ui.BabaLegendsTab
+import com.babalegends.core.ui.ChangeAttendanceBottomSheet
 import com.babalegends.core.ui.CreateGroupBottomSheet
 import com.babalegends.core.ui.GroupOptionUiModel
 import com.babalegends.core.ui.GroupSelectorBottomSheet
@@ -87,6 +88,7 @@ private const val MAX_VISIBLE_CONFIRMED_AVATARS = 5
 @Composable
 fun HomeScreen(
     onNavigateToMatches: () -> Unit = {},
+    onNavigateToMatchDetail: (String) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -110,6 +112,7 @@ fun HomeScreen(
         onSelectSheetStatus = viewModel::selectSheetAttendanceStatus,
         onConfirmSheetChange = viewModel::confirmSheetAttendanceChange,
         onNavigateToMatches = onNavigateToMatches,
+        onNavigateToMatchDetail = onNavigateToMatchDetail,
         onLogout = viewModel::logoutUser,
     )
 }
@@ -134,6 +137,7 @@ fun HomeContent(
     onSelectSheetStatus: (AttendanceStatus) -> Unit,
     onConfirmSheetChange: () -> Unit,
     onNavigateToMatches: () -> Unit,
+    onNavigateToMatchDetail: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -216,7 +220,7 @@ fun HomeContent(
 
                             WhoIsGoingSection(
                                 match = nextMatch,
-                                onViewMatchClick = {},
+                                onViewMatchClick = { onNavigateToMatchDetail(nextMatch.id) },
                             )
                         } else {
                             NoScheduledMatchCard()
@@ -225,6 +229,7 @@ fun HomeContent(
                         RecentMatchesSection(
                             recentMatches = uiState.recentMatches,
                             onViewAllClick = onNavigateToMatches,
+                            onMatchClick = onNavigateToMatchDetail,
                         )
                     }
                 }
@@ -940,6 +945,7 @@ private fun StatusCountChip(
 private fun RecentMatchesSection(
     recentMatches: List<HomeRecentMatchUiModel>,
     onViewAllClick: () -> Unit,
+    onMatchClick: (String) -> Unit,
 ) {
     val cardShape = RoundedCornerShape(16.dp)
 
@@ -1000,7 +1006,10 @@ private fun RecentMatchesSection(
                     if (index > 0) {
                         HorizontalDivider(thickness = 1.dp, color = BorderSubtle)
                     }
-                    RecentMatchRow(match = match)
+                    RecentMatchRow(
+                        match = match,
+                        onClick = { onMatchClick(match.id) },
+                    )
                 }
             }
         }
@@ -1008,7 +1017,10 @@ private fun RecentMatchesSection(
 }
 
 @Composable
-private fun RecentMatchRow(match: HomeRecentMatchUiModel) {
+private fun RecentMatchRow(
+    match: HomeRecentMatchUiModel,
+    onClick: () -> Unit,
+) {
     val (statusLabelResId, statusColor) = when (match.status) {
         MatchStatus.COMPLETED -> R.string.home_match_status_completed to PrimaryGreen
         MatchStatus.CANCELLED -> R.string.home_match_status_cancelled to DangerRed
@@ -1018,6 +1030,7 @@ private fun RecentMatchRow(match: HomeRecentMatchUiModel) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -1443,6 +1456,7 @@ private fun HomeContentPreviewWrapper(uiState: HomeUiState) {
         onSelectSheetStatus = {},
         onConfirmSheetChange = {},
         onNavigateToMatches = {},
+        onNavigateToMatchDetail = {},
         onLogout = {},
     )
 }
