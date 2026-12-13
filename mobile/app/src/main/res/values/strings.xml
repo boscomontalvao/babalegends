@@ -9,6 +9,24 @@
     <string name="error_not_found">Não encontrado.</string>
     <string name="error_conflict">A operação conflita com o estado atual.</string>
     <string name="error_email_already_registered">Este e-mail já está em uso.</string>
+    <string name="error_conflict_match_closed_for_responses">Esta partida não está aberta para respostas de presença.</string>
+    <string name="error_conflict_past_match_attendance">O horário da partida já passou e não é mais possível responder presença.</string>
+    <string name="error_conflict_match_full">Esta partida já está cheia.</string>
+    <string name="error_conflict_complete_future_match">Não é possível concluir uma partida antes do horário agendado.</string>
+    <string name="error_conflict_only_scheduled_match_editable">Só é possível alterar partidas agendadas.</string>
+    <string name="error_conflict_slots_below_confirmed">O número de vagas não pode ser menor que o total de confirmados.</string>
+    <string name="error_conflict_draw_only_scheduled">Os times só podem ser sorteados em partidas agendadas.</string>
+    <string name="error_conflict_draw_past_match">Não é possível sortear times após o horário da partida.</string>
+    <string name="error_conflict_not_enough_confirmed_players">Não há jogadores confirmados suficientes para essa quantidade de times.</string>
+    <string name="error_conflict_delete_teams_only_scheduled">Os times só podem ser apagados em partidas agendadas.</string>
+    <string name="error_conflict_delete_teams_past_match">Não é possível apagar os times após o horário da partida.</string>
+    <string name="error_conflict_user_already_in_group">Este usuário já faz parte do grupo.</string>
+    <string name="error_conflict_last_admin_delete_account">Você é o único admin de um ou mais grupos. Promova outro admin antes de excluir sua conta.</string>
+    <string name="error_conflict_card_has_pending_votes">Não é possível editar a carta enquanto o jogador tiver votos pendentes de apuração.</string>
+    <string name="error_conflict_card_in_scheduled_teams">Não é possível editar a carta enquanto o jogador estiver escalado em uma partida agendada.</string>
+    <string name="error_conflict_already_voted">Você já votou nesta partida.</string>
+    <string name="error_conflict_voting_only_completed">A votação só está disponível para partidas concluídas.</string>
+    <string name="error_conflict_voting_period_ended">O prazo de votação desta partida já encerrou.</string>
     <string name="error_network">Não foi possível conectar ao servidor. Verifique sua conexão.</string>
     <string name="error_missing_auth_token">O servidor não devolveu o token de acesso.</string>
     <string name="error_unexpected">Algo deu errado. Tente novamente em instantes.</string>
@@ -26,6 +44,15 @@
     <string name="card_attr_defending">DEF</string>
     <string name="card_attr_passing">PAS</string>
     <string name="card_attr_physicality">FIS</string>
+
+    <!-- Player card -->
+    <string name="card_tier_bronze">BRONZE</string>
+    <string name="card_tier_silver">PRATA</string>
+    <string name="card_tier_gold">OURO</string>
+    <string name="card_tier_legendary">LENDÁRIA</string>
+    <string name="card_crest_label">BABA</string>
+    <string name="card_you_badge">Você</string>
+    <string name="card_content_description">Carta de %1$s, geral %2$d, nível %3$s</string>
 
     <string name="auth_tab_login">Entrar</string>
     <string name="auth_tab_register">Criar conta</string>
@@ -152,6 +179,90 @@
     <string name="matches_empty_completed_subtitle">As partidas encerradas aparecerão aqui.</string>
     <string name="matches_empty_cancelled_title">Nenhuma partida cancelada</string>
     <string name="matches_empty_cancelled_subtitle">Nenhuma partida do grupo foi cancelada.</string>
+
+    <!-- Match detail screen -->
+    <string name="match_detail_title">Partida</string>
+    <string name="match_detail_action_back">Voltar</string>
+    <string name="match_detail_action_edit">Editar partida</string>
+    <string name="match_detail_your_attendance_title">Sua presença</string>
+    <string name="match_detail_your_attendance_pending_subtitle">Você ainda não respondeu.</string>
+    <string name="match_detail_your_attendance_full_subtitle">Partida cheia. Não há vagas para confirmar.</string>
+    <string name="match_detail_draw_title">Sorteio de times</string>
+    <string name="match_detail_draw_auto_balance">Equilíbrio automático</string>
+    <string name="match_detail_draw_team_option">%1$d times</string>
+    <string name="match_detail_draw_rules_under_min">Mínimo de 5 confirmados por time: 10 para 2 times, 15 para 3 e 20 para 4.</string>
+    <string name="match_detail_draw_rules_two_only">Mínimo de 5 confirmados por time. Com %1$d confirmados, só dá para 2 times.</string>
+    <string name="match_detail_draw_rules_up_to">Mínimo de 5 confirmados por time. Com %1$d confirmados, dá para até %2$d times.</string>
+    <string name="match_detail_draw_unavailable_title">Sorteio indisponível</string>
+    <string name="match_detail_draw_unavailable_past">O horário de início da partida já passou.</string>
+    <string name="match_detail_draw_unavailable_count_one">Precisa de pelo menos 10 confirmados. Hoje é 1.</string>
+    <string name="match_detail_draw_unavailable_count_many">Precisa de pelo menos 10 confirmados. Hoje são %1$d.</string>
+    <string name="match_detail_action_draw_teams">Sortear times</string>
+    <string name="match_detail_action_redraw_teams">Sortear de novo</string>
+    <string name="match_detail_action_drawing_teams">Sorteando…</string>
+    <string name="match_detail_draw_caption_waiting">Aguardando confirmação dos demais jogadores para liberar o sorteio.</string>
+    <string name="match_detail_draw_caption_past">O sorteio só pode ser feito antes do início da partida.</string>
+    <string name="match_detail_draw_caption_redraw">Sortear de novo substitui os times atuais. Se alguém mudar a presença, os times são apagados.</string>
+    <string name="match_detail_drawn_teams_title">Times sorteados</string>
+    <string name="match_detail_drawn_teams_balanced_badge">Equilibrados</string>
+    <string name="match_detail_drawn_teams_summary_equal">%1$d times com %2$d jogadores cada.</string>
+    <string name="match_detail_drawn_teams_summary_range">%1$d times (%2$d a %3$d jogadores cada).</string>
+    <string name="match_detail_drawn_teams_member_suffix">%1$s Descubra em qual você caiu.</string>
+    <string name="match_detail_action_reveal_teams">Revelar times</string>
+    <string name="match_detail_action_view_teams">Ver times</string>
+    <string name="match_detail_action_delete_teams">Apagar times</string>
+    <string name="match_detail_team_name">Time %1$s</string>
+    <string name="match_detail_action_complete_match">Concluir partida</string>
+    <string name="match_detail_action_cancel_match">Cancelar partida</string>
+    <string name="match_detail_attendances_title">Presenças</string>
+    <string name="match_detail_confirmed_slots">%1$d de %2$d vagas confirmadas</string>
+    <string name="match_detail_column_player">JOGADOR</string>
+    <string name="match_detail_column_responded_at">RESPONDEU EM</string>
+    <string name="match_detail_responded_at_empty">-</string>
+    <string name="match_detail_status_confirmed">Confirmado</string>
+    <string name="match_detail_status_pending">Pendente</string>
+    <string name="match_detail_status_declined">Recusou</string>
+    <string name="match_detail_not_found_title">Partida não encontrada</string>
+    <string name="match_detail_not_found_subtitle">A partida que você procura não existe ou não está disponível.</string>
+    <string name="match_detail_not_found_back">Voltar para partidas</string>
+    <string name="match_detail_dialog_close">Fechar</string>
+    <string name="match_detail_dialog_back">Voltar</string>
+    <string name="match_detail_dialog_complete_title">Concluir partida?</string>
+    <string name="match_detail_dialog_complete_body">A votação abre por 48h e os jogadores confirmados poderão avaliar uns aos outros. Essa ação não pode ser desfeita.</string>
+    <string name="match_detail_dialog_complete_confirm">Concluir partida</string>
+    <string name="match_detail_dialog_complete_submitting">Concluindo…</string>
+    <string name="match_detail_dialog_cancel_title">Cancelar partida?</string>
+    <string name="match_detail_dialog_cancel_body">Os jogadores não poderão mais responder à presença. Essa ação não pode ser desfeita.</string>
+    <string name="match_detail_dialog_cancel_confirm">Cancelar partida</string>
+    <string name="match_detail_dialog_cancel_submitting">Cancelando…</string>
+    <string name="match_detail_dialog_delete_teams_title">Apagar os times?</string>
+    <string name="match_detail_dialog_delete_teams_body">Os times sorteados desta partida serão removidos. Você poderá sortear de novo quando quiser.</string>
+    <string name="match_detail_dialog_delete_teams_confirm">Apagar times</string>
+    <string name="match_detail_dialog_delete_teams_submitting">Apagando…</string>
+    <string name="match_detail_dialog_redraw_title">Sortear de novo?</string>
+    <string name="match_detail_dialog_redraw_body">Os times atuais serão substituídos por um novo sorteio.</string>
+    <string name="match_detail_dialog_redraw_confirm">Sortear de novo</string>
+    <string name="match_detail_dialog_redraw_submitting">Sorteando…</string>
+
+    <!-- Teams overview screen -->
+    <string name="teams_overview_title">Times</string>
+    <string name="teams_overview_players_label">Jogadores</string>
+    <string name="teams_overview_average_label">Média</string>
+    <string name="teams_overview_empty_title">Times ainda não sorteados</string>
+    <string name="teams_overview_empty_subtitle">Quando o sorteio for realizado, os times aparecerão aqui.</string>
+    <string name="teams_overview_not_found_back">Voltar</string>
+
+    <!-- Team reveal screen -->
+    <string name="team_reveal_action_skip">Pular</string>
+    <string name="team_reveal_tap_to_continue">Toque para continuar</string>
+    <string name="team_reveal_intro_overline">TIME</string>
+    <string name="team_reveal_progress_chip">Time %1$s · %2$d de %3$d</string>
+    <string name="team_reveal_next_team">Próximo time</string>
+    <string name="team_reveal_view_my_team">Ver meu time</string>
+    <string name="team_reveal_final_overline">VOCÊ ESTÁ NO</string>
+    <string name="team_reveal_teammates_title">Seus companheiros</string>
+    <string name="team_reveal_view_all_teams">Ver todos os times</string>
+    <string name="team_reveal_back_to_match">Voltar à partida</string>
 
     <!-- Bottom navigation -->
     <string name="nav_home">Início</string>

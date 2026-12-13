@@ -10,6 +10,8 @@ import com.babalegends.data.dto.RegisterRequestDto
 import com.babalegends.data.dto.UserResponseDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,6 +32,10 @@ class AuthRepository @Inject constructor(
 ) {
     val isAuthenticated: Flow<Boolean> = sessionStorage.isAuthenticated
 
+    private val userCacheMutex = Mutex()
+    private var cachedAccessToken: String? = null
+    private var cachedLoggedUser: UserResponseDto? = null
+
     suspend fun loginUser(email: String, password: String) {
         val trimmedEmail = email.trim()
         val response = try {
@@ -49,6 +55,10 @@ class AuthRepository @Inject constructor(
         val token = extractBearerToken(response.headers()[AUTHORIZATION_HEADER])
             ?: throw ApiError.Unexpected(messageResId = R.string.error_missing_auth_token)
 
+        userCacheMutex.withLock {
+            cachedAccessToken = null
+            cachedLoggedUser = null
+        }
         sessionStorage.saveAccessToken(token)
     }
 
@@ -86,15 +96,31 @@ class AuthRepository @Inject constructor(
     }
 
     suspend fun getLoggedUser(): UserResponseDto {
-        return try {
-            authApi.getLoggedUser()
-        } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
-            throw apiErrorMapper.mapApiError(throwable)
+        val currentToken = sessionStorage.getAccessToken()
+        return userCacheMutex.withLock {
+            val existingUser = cachedLoggedUser
+            if (currentToken != null && currentToken == cachedAccessToken && existingUser != null) {
+                return@withLock existingUser
+            }
+            val fetchedUser = try {
+                authApi.getLoggedUser()
+            } catch (throwable: Throwable) {
+                if (throwable is CancellationException) throw throwable
+                throw apiErrorMapper.mapApiError(throwable)
+            }
+            if (currentToken != null) {
+                cachedAccessToken = currentToken
+                cachedLoggedUser = fetchedUser
+            }
+            fetchedUser
         }
     }
 
     suspend fun logoutUser() {
+        userCacheMutex.withLock {
+            cachedAccessToken = null
+            cachedLoggedUser = null
+        }
         sessionStorage.clearSession()
     }
 

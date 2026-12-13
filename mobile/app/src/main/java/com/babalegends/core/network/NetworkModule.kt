@@ -4,6 +4,7 @@ import com.babalegends.BuildConfig
 import com.babalegends.data.api.AuthApi
 import com.babalegends.data.api.GroupApi
 import com.babalegends.data.api.MatchApi
+import com.babalegends.data.api.TeamApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -55,4 +56,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideMatchApi(retrofit: Retrofit): MatchApi = retrofit.create(MatchApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideTeamApi(retrofit: Retrofit): TeamApi = retrofit.create(TeamApi::class.java)
 }
