@@ -11,6 +11,11 @@ enum class MatchConfirmationAction {
     REDRAW_TEAMS,
 }
 
+sealed interface MatchVotingBannerUiModel {
+    data class OpenToVote(val remainingHours: Long) : MatchVotingBannerUiModel
+    data object AlreadyVoted : MatchVotingBannerUiModel
+}
+
 data class MatchAttendeeRowUiModel(
     val userId: String,
     val name: String,
@@ -62,6 +67,7 @@ data class MatchDetailUiState(
     val activeConfirmationAction: MatchConfirmationAction? = null,
     val isSubmittingConfirmation: Boolean = false,
     val confirmationErrorMessage: UiText? = null,
+    val votingBanner: MatchVotingBannerUiModel? = null,
 ) {
     val isMatchFull: Boolean
         get() = slots > 0 && confirmedCount >= slots

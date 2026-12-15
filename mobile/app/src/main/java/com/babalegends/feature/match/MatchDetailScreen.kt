@@ -60,6 +60,7 @@ import com.babalegends.core.theme.BarlowCondensedFontFamily
 import com.babalegends.core.theme.BorderSubtle
 import com.babalegends.core.theme.DangerRed
 import com.babalegends.core.theme.GoldHighlight
+import com.babalegends.core.theme.InfoBlue
 import com.babalegends.core.theme.InterFontFamily
 import com.babalegends.core.theme.OnPrimaryDark
 import com.babalegends.core.theme.PrimaryGreen
@@ -86,6 +87,7 @@ fun MatchDetailScreen(
     onEditMatchClick: (String) -> Unit = {},
     onRevealTeamsClick: (String) -> Unit = {},
     onViewTeamsClick: (String) -> Unit = {},
+    onVoteClick: (String) -> Unit = {},
     viewModel: MatchDetailViewModel = hiltViewModel<MatchDetailViewModel, MatchDetailViewModel.Factory>(
         creationCallback = { factory -> factory.create(matchId) },
     ),
@@ -118,6 +120,7 @@ fun MatchDetailScreen(
         onOpenCancelMatchDialog = viewModel::openCancelMatchDialog,
         onDismissConfirmationDialog = viewModel::dismissConfirmationDialog,
         onConfirmDialogAction = viewModel::confirmDialogAction,
+        onVoteClick = { onVoteClick(matchId) },
     )
 }
 
@@ -142,6 +145,7 @@ fun MatchDetailContent(
     onOpenCancelMatchDialog: () -> Unit,
     onDismissConfirmationDialog: () -> Unit,
     onConfirmDialogAction: () -> Unit,
+    onVoteClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val showEditAction = !uiState.isLoading &&
@@ -189,6 +193,16 @@ fun MatchDetailContent(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    val votingBanner = uiState.votingBanner
+                    if (votingBanner != null) {
+                        item(key = "voting_banner") {
+                            MatchVotingBannerCard(
+                                banner = votingBanner,
+                                onVoteClick = onVoteClick,
+                            )
+                        }
+                    }
+
                     item(key = "header_card") {
                         MatchHeaderCard(
                             scheduleLabel = uiState.fullScheduleLabel,
@@ -362,6 +376,103 @@ private fun MatchDetailTopBar(
                     contentDescription = stringResource(R.string.match_detail_action_edit),
                     tint = TextPrimary,
                     modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchVotingBannerCard(
+    banner: MatchVotingBannerUiModel,
+    onVoteClick: () -> Unit,
+) {
+    val cardShape = RoundedCornerShape(16.dp)
+    val isOpenToVote = banner is MatchVotingBannerUiModel.OpenToVote
+    val accentColor = if (isOpenToVote) InfoBlue else PrimaryGreen
+    val borderColor = if (isOpenToVote) InfoBlue else PrimaryGreen.copy(alpha = 0.6f)
+    val backgroundColor = accentColor.copy(alpha = 0.08f)
+
+    val titleText = when (banner) {
+        is MatchVotingBannerUiModel.OpenToVote -> if (banner.remainingHours < 1L) {
+            stringResource(R.string.match_detail_voting_open_less_than_hour)
+        } else {
+            stringResource(R.string.match_detail_voting_open_hours, banner.remainingHours.toInt())
+        }
+        MatchVotingBannerUiModel.AlreadyVoted -> stringResource(R.string.match_detail_voting_already_voted_title)
+    }
+
+    val subtitleText = when (banner) {
+        is MatchVotingBannerUiModel.OpenToVote -> stringResource(R.string.match_detail_voting_open_subtitle)
+        MatchVotingBannerUiModel.AlreadyVoted -> stringResource(R.string.match_detail_voting_already_voted_subtitle)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(backgroundColor)
+            .border(width = 1.dp, color = borderColor, shape = cardShape)
+            .padding(17.dp),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(
+                    if (isOpenToVote) R.drawable.ic_info_circle else R.drawable.ic_check_circle_outline,
+                ),
+                contentDescription = null,
+                tint = accentColor,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = titleText,
+                style = TextStyle(
+                    fontFamily = InterFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    color = TextPrimary,
+                ),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = subtitleText,
+            style = TextStyle(
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                color = TextMuted,
+            ),
+        )
+
+        if (isOpenToVote) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(
+                onClick = onVoteClick,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PrimaryGreen,
+                    contentColor = OnPrimaryDark,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.match_detail_voting_action_rate),
+                    style = TextStyle(
+                        fontFamily = InterFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                    ),
                 )
             }
         }
@@ -2068,6 +2179,52 @@ private fun MatchDetailCompletedPreview() {
                 slots = 10,
                 teams = sampleDrawnTeams(),
                 attendees = sampleMatchAttendees(AttendanceStatus.CONFIRMED, allConfirmed = true),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0B1410, showSystemUi = true)
+@Composable
+private fun MatchDetailCompletedOpenVotingPreview() {
+    BabaLegendsTheme {
+        MatchDetailContentPreviewWrapper(
+            uiState = MatchDetailUiState(
+                isLoading = false,
+                matchId = "m1",
+                fullScheduleLabel = "Quinta-feira, 26 Nov · 20:00",
+                shortScheduleLabel = "Quinta, 26 Nov · 20:00",
+                location = "Society Gol de Placa",
+                status = MatchStatus.COMPLETED,
+                confirmedCount = 10,
+                slots = 10,
+                myStatus = AttendanceStatus.CONFIRMED,
+                teams = sampleDrawnTeams(),
+                attendees = sampleMatchAttendees(AttendanceStatus.CONFIRMED, allConfirmed = true),
+                votingBanner = MatchVotingBannerUiModel.OpenToVote(remainingHours = 36L),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0B1410, showSystemUi = true)
+@Composable
+private fun MatchDetailCompletedAlreadyVotedPreview() {
+    BabaLegendsTheme {
+        MatchDetailContentPreviewWrapper(
+            uiState = MatchDetailUiState(
+                isLoading = false,
+                matchId = "m1",
+                fullScheduleLabel = "Quinta-feira, 26 Nov · 20:00",
+                shortScheduleLabel = "Quinta, 26 Nov · 20:00",
+                location = "Society Gol de Placa",
+                status = MatchStatus.COMPLETED,
+                confirmedCount = 10,
+                slots = 10,
+                myStatus = AttendanceStatus.CONFIRMED,
+                teams = sampleDrawnTeams(),
+                attendees = sampleMatchAttendees(AttendanceStatus.CONFIRMED, allConfirmed = true),
+                votingBanner = MatchVotingBannerUiModel.AlreadyVoted,
             ),
         )
     }

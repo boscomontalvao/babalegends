@@ -8,11 +8,14 @@ import com.babalegends.core.ui.UiText
 import com.babalegends.data.dto.AttendanceStatus
 import com.babalegends.data.dto.GroupRole
 import com.babalegends.data.dto.MatchDetailResponseDto
+import com.babalegends.data.dto.MatchStatus
 import com.babalegends.data.dto.TeamResponseDto
+import com.babalegends.data.dto.VotingStatusResponseDto
 import com.babalegends.data.repository.AuthRepository
 import com.babalegends.data.repository.GroupRepository
 import com.babalegends.data.repository.MatchRepository
 import com.babalegends.data.repository.TeamRepository
+import com.babalegends.data.repository.VoteRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -37,6 +40,7 @@ class MatchDetailViewModel @AssistedInject constructor(
     private val groupRepository: GroupRepository,
     private val matchRepository: MatchRepository,
     private val teamRepository: TeamRepository,
+    private val voteRepository: VoteRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -55,6 +59,7 @@ class MatchDetailViewModel @AssistedInject constructor(
 
     init {
         loadMatchDetail()
+        observeVoteUpdates()
     }
 
     fun loadMatchDetail() {
@@ -107,6 +112,10 @@ class MatchDetailViewModel @AssistedInject constructor(
 
                 val isAdmin = matchGroup.myRole == GroupRole.ADMIN
                 val canSchedule = isAdmin || matchGroup.allowMemberScheduling
+                val votingStatus = fetchVotingStatusIfEligible(
+                    status = loadedData.detail.match.status,
+                    myStatus = loadedData.detail.myStatus,
+                )
 
                 _uiState.update { currentState ->
                     applyLoadedDataToState(
@@ -117,6 +126,11 @@ class MatchDetailViewModel @AssistedInject constructor(
                             isAdmin = isAdmin,
                             canScheduleMatches = canSchedule,
                             revealedTeamIdsSignature = loadedData.revealedTeamIdsSignature,
+                            votingBanner = resolveVotingBanner(
+                                matchStatus = loadedData.detail.match.status,
+                                myStatus = loadedData.detail.myStatus,
+                                votingStatus = votingStatus,
+                            ),
                         ),
                         detail = loadedData.detail,
                         teams = loadedData.teams,
@@ -386,12 +400,21 @@ class MatchDetailViewModel @AssistedInject constructor(
                     matchRepository.cancelMatch(matchId = matchId)
                 }
                 val (refreshedDetail, refreshedTeams) = fetchMatchAndTeams()
+                val votingStatus = fetchVotingStatusIfEligible(
+                    status = refreshedDetail.match.status,
+                    myStatus = refreshedDetail.myStatus,
+                )
                 _uiState.update { currentState ->
                     applyLoadedDataToState(
                         state = currentState.copy(
                             isSubmittingConfirmation = false,
                             activeConfirmationAction = null,
                             confirmationErrorMessage = null,
+                            votingBanner = resolveVotingBanner(
+                                matchStatus = refreshedDetail.match.status,
+                                myStatus = refreshedDetail.myStatus,
+                                votingStatus = votingStatus,
+                            ),
                         ),
                         detail = refreshedDetail,
                         teams = refreshedTeams,
@@ -554,6 +577,67 @@ class MatchDetailViewModel @AssistedInject constructor(
                 _uiState.update { it.copy(revealedTeamIdsSignature = signature) }
             }
         }
+    }
+
+    private fun observeVoteUpdates() {
+        viewModelScope.launch {
+            voteRepository.voteUpdates.collect { updatedMatchId ->
+                if (updatedMatchId == matchId) {
+                    refreshVotingStatus()
+                }
+            }
+        }
+    }
+
+    private suspend fun refreshVotingStatus() {
+        val currentState = _uiState.value
+        val votingStatus = fetchVotingStatusIfEligible(
+            status = currentState.status,
+            myStatus = currentState.myStatus,
+        )
+        _uiState.update { state ->
+            state.copy(
+                votingBanner = resolveVotingBanner(
+                    matchStatus = state.status,
+                    myStatus = state.myStatus,
+                    votingStatus = votingStatus,
+                ),
+            )
+        }
+    }
+
+    private suspend fun fetchVotingStatusIfEligible(
+        status: MatchStatus,
+        myStatus: AttendanceStatus?,
+    ): VotingStatusResponseDto? {
+        if (status != MatchStatus.COMPLETED || myStatus != AttendanceStatus.CONFIRMED) {
+            return null
+        }
+        return try {
+            voteRepository.getMyVotingStatus(matchId = matchId)
+        } catch (error: ApiError) {
+            if (error is ApiError.Unauthorized) throw error
+            null
+        }
+    }
+
+    private fun resolveVotingBanner(
+        matchStatus: MatchStatus,
+        myStatus: AttendanceStatus?,
+        votingStatus: VotingStatusResponseDto?,
+    ): MatchVotingBannerUiModel? {
+        if (matchStatus != MatchStatus.COMPLETED || myStatus != AttendanceStatus.CONFIRMED) {
+            return null
+        }
+        if (votingStatus == null || !votingStatus.open) {
+            return null
+        }
+        if (votingStatus.hasVoted) {
+            return MatchVotingBannerUiModel.AlreadyVoted
+        }
+        val remainingHours = HomeDateTimeFormatter.computeVotingRemainingHours(votingStatus.votingClosesAt)
+            ?: return null
+        return MatchVotingBannerUiModel.OpenToVote(remainingHours = remainingHours)
     }
 
     private fun ApiError.toUiText(): UiText =
