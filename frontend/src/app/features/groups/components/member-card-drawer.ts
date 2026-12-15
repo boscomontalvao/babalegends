@@ -340,6 +340,11 @@ export class MemberCardDrawer {
     this.overallInput.set(value);
   }
 
+  protected dismissSaveError(): void {
+    this.saveErrorKind.set(null);
+    this.saveErrorMessage.set('');
+  }
+
   protected async saveCardChanges(): Promise<void> {
     const activeCard = this.loadedCard();
     const request = this.buildUpdateCardRequest();
