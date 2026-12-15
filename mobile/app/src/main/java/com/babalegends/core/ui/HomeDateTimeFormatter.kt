@@ -71,6 +71,50 @@ object HomeDateTimeFormatter {
         return respondedAtFormatter.format(localZonedDateTime)
     }
 
+    /**
+     * Formats a local match date as e.g. "12 dez".
+     */
+    fun formatShortDayMonth(scheduledAt: LocalDateTime): String {
+        val day = scheduledAt.dayOfMonth.toString()
+        val shortMonth = scheduledAt.month
+            .getDisplayName(TextStyle.SHORT, ptBrLocale)
+            .removeSuffix(".")
+            .lowercase(ptBrLocale)
+        return "$day $shortMonth"
+    }
+
+    /**
+     * Formats a UTC voting deadline instant in the device time zone as e.g. "sáb, 14 dez · 18:30".
+     */
+    fun formatVotingDeadline(rawInstant: String): String? {
+        val parsedInstant = runCatching { Instant.parse(rawInstant) }.getOrNull() ?: return null
+        val localDateTime = parsedInstant.atZone(ZoneId.systemDefault()).toLocalDateTime()
+        val shortWeekday = localDateTime.dayOfWeek
+            .getDisplayName(TextStyle.SHORT, ptBrLocale)
+            .removeSuffix(".")
+            .lowercase(ptBrLocale)
+        val shortDayMonth = formatShortDayMonth(localDateTime)
+        val time = timeFormatter.format(localDateTime)
+        return "$shortWeekday, $shortDayMonth · $time"
+    }
+
+    /**
+     * Returns remaining whole hours until voting closes (rounded down), `0` if under 1 hour,
+     * or `null` if invalid or already elapsed.
+     */
+    fun computeVotingRemainingHours(
+        rawInstant: String?,
+        now: Instant = Instant.now(),
+    ): Long? {
+        val trimmed = rawInstant?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val closesAt = runCatching { Instant.parse(trimmed) }.getOrNull() ?: return null
+        val duration = Duration.between(now, closesAt)
+        if (duration.isZero || duration.isNegative) {
+            return null
+        }
+        return duration.toHours()
+    }
+
     fun computeCountdown(
         scheduledAt: LocalDateTime,
         now: LocalDateTime = LocalDateTime.now(),

@@ -499,6 +499,7 @@ fun PlayerCard(
     tierOverride: CardTier? = null,
     shimmerProgress: Float? = null,
     glowMultiplier: Float = 1f,
+    abbreviateNameOverride: Boolean? = null,
 ) {
     val tier = remember(card.overall, tierOverride) {
         tierOverride ?: CardTier.fromOverall(card.overall)
@@ -569,7 +570,7 @@ fun PlayerCard(
                     else -> {
                         CompactCardBody(
                             card = card,
-                            abbreviateName = size.abbreviateName,
+                            abbreviateName = abbreviateNameOverride ?: size.abbreviateName,
                             visuals = visuals,
                             metrics = PlayerCardDefaults.compactMetricsFor(size),
                             contentPadding = size.contentPadding,

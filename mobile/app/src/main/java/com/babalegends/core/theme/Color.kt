@@ -49,6 +49,7 @@ val BronzeSurfaceMid = Color(0xFF181512)
 val BronzeCardTop = Color(0xFF5A3418)
 val BronzeCardBottom = Color(0xFF17100B)
 val BronzeCardBorder = Color(0xFFC2762B)
+val BronzeBadge = Color(0xFFB45309)
 val BronzeCardRating = Color(0xFFC77B30)
 val BronzeCardSilhouette = Color(0xFFB8742F)
 
