@@ -34,6 +34,7 @@ sealed class ApiError(
     class Conflict(
         override val detailMessage: String? = null,
         @param:StringRes @get:StringRes override val messageResId: Int = R.string.error_conflict,
+        val formatArgs: List<String> = emptyList(),
     ) : ApiError(messageResId = messageResId, detailMessage = detailMessage)
 
     class Network(

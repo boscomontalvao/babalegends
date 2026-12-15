@@ -1,4 +1,8 @@
 package com.babalegends.data.dto
 
-class AddMemberRequestDto {
-}
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class AddMemberRequestDto(
+    val email: String,
+)

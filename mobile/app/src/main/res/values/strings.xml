@@ -21,9 +21,12 @@
     <string name="error_conflict_delete_teams_only_scheduled">Os times só podem ser apagados em partidas agendadas.</string>
     <string name="error_conflict_delete_teams_past_match">Não é possível apagar os times após o horário da partida.</string>
     <string name="error_conflict_user_already_in_group">Este usuário já faz parte do grupo.</string>
+    <string name="error_bad_request_last_admin">O grupo precisa ter pelo menos um admin. Promova outro admin primeiro.</string>
     <string name="error_conflict_last_admin_delete_account">Você é o único admin de um ou mais grupos. Promova outro admin antes de excluir sua conta.</string>
-    <string name="error_conflict_card_has_pending_votes">Não é possível editar a carta enquanto o jogador tiver votos pendentes de apuração.</string>
-    <string name="error_conflict_card_in_scheduled_teams">Não é possível editar a carta enquanto o jogador estiver escalado em uma partida agendada.</string>
+    <string name="error_conflict_last_admin_delete_account_groups">Você é o único admin de: %1$s. Promova outro admin antes de excluir sua conta.</string>
+    <string name="error_incorrect_current_password">Senha atual incorreta.</string>
+    <string name="error_conflict_card_has_pending_votes">Este jogador participou de uma partida cuja votação ainda não foi aplicada. Tente de novo depois do fechamento da votação.</string>
+    <string name="error_conflict_card_in_scheduled_teams">Este jogador está nos times de uma partida agendada. Apague os times dessa partida para editar a carta.</string>
     <string name="error_conflict_already_voted">Você já votou nesta partida.</string>
     <string name="error_conflict_voting_only_completed">A votação só está disponível para partidas concluídas.</string>
     <string name="error_conflict_voting_period_ended">O prazo de votação desta partida já encerrou.</string>
@@ -44,6 +47,12 @@
     <string name="card_attr_defending">DEF</string>
     <string name="card_attr_passing">PAS</string>
     <string name="card_attr_physicality">FIS</string>
+    <string name="card_attr_pace_label">Ritmo</string>
+    <string name="card_attr_shooting_label">Chute</string>
+    <string name="card_attr_passing_label">Passe</string>
+    <string name="card_attr_dribbling_label">Drible</string>
+    <string name="card_attr_defending_label">Defesa</string>
+    <string name="card_attr_physicality_label">Físico</string>
 
     <!-- Player card -->
     <string name="card_tier_bronze">BRONZE</string>
@@ -264,9 +273,204 @@
     <string name="team_reveal_view_all_teams">Ver todos os times</string>
     <string name="team_reveal_back_to_match">Voltar à partida</string>
 
+    <!-- Match detail voting banner -->
+    <string name="match_detail_voting_open_hours">Votação aberta por mais %1$dh</string>
+    <string name="match_detail_voting_open_less_than_hour">Votação aberta por menos de 1h</string>
+    <string name="match_detail_voting_open_subtitle">As notas são anônimas.</string>
+    <string name="match_detail_voting_action_rate">Avaliar jogadores</string>
+    <string name="match_detail_voting_already_voted_title">Você já votou</string>
+    <string name="match_detail_voting_already_voted_subtitle">As cartas evoluem ao fim da votação.</string>
+
+    <!-- Post-match voting screen -->
+    <string name="vote_title">Avaliar jogadores</string>
+    <string name="vote_subtitle">%1$s · %2$s</string>
+    <string name="vote_info_deadline">Votação aberta até %1$s</string>
+    <string name="vote_info_deadline_fallback">Votação aberta</string>
+    <string name="vote_info_anonymous">A votação é anonima.</string>
+    <string name="vote_progress_count">%1$d de %2$d avaliados</string>
+    <string name="vote_action_rate">Avaliar</string>
+    <string name="vote_status_rated">Avaliado</string>
+    <string name="vote_footer_hint">Depois de enviar, não dá para votar de novo.</string>
+    <string name="vote_action_submit">Enviar votos</string>
+    <string name="vote_action_submit_count">Enviar votos (%1$d)</string>
+    <string name="vote_unavailable_closed">A votação desta partida já foi encerrada.</string>
+    <string name="vote_unavailable_already_voted">Você já votou nesta partida.</string>
+    <string name="vote_unavailable_not_participant">Só quem jogou pode votar.</string>
+    <string name="vote_unavailable_no_players">Não há outros jogadores para avaliar nesta partida.</string>
+    <string name="vote_action_back">Voltar</string>
+
+    <!-- Post-match voting bottom sheet -->
+    <string name="vote_sheet_title_new">Avaliar %1$s</string>
+    <string name="vote_sheet_subtitle_new">Nota de 0 a 10</string>
+    <string name="vote_sheet_title_edit">Ajustar avaliação</string>
+    <string name="vote_sheet_tab_overall">Geral</string>
+    <string name="vote_sheet_tab_attributes">Atributos</string>
+    <string name="vote_sheet_overall_label">Nota geral</string>
+    <string name="vote_sheet_unset_value">—</string>
+    <string name="vote_sheet_min_label">0</string>
+    <string name="vote_sheet_max_label">10</string>
+    <string name="vote_sheet_helper_overall">Ao salvar, vale só esta aba.</string>
+    <string name="vote_sheet_helper_attributes">Avalie só os atributos que quiser. Ao salvar, vale só esta aba.</string>
+    <string name="vote_sheet_action_save">Salvar avaliação</string>
+    <string name="vote_sheet_action_remove">Remover avaliação</string>
+    <string name="vote_sheet_clear_attribute_cd">Limpar %1$s</string>
+
+    <!-- Post-match voting dialogs -->
+    <string name="vote_dialog_submit_title">Enviar votos?</string>
+    <string name="vote_dialog_submit_body">Você avaliou %1$d de %2$d jogadores. Depois de enviar, não dá para votar de novo.</string>
+    <string name="vote_dialog_submit_cancel">Cancelar</string>
+    <string name="vote_dialog_submit_confirm">Enviar votos</string>
+    <string name="vote_dialog_submit_submitting">Enviando…</string>
+    <string name="vote_dialog_discard_title">Descartar avaliações?</string>
+    <string name="vote_dialog_discard_body">Você tem avaliações não enviadas. Se sair agora, elas serão perdidas.</string>
+    <string name="vote_dialog_discard_keep">Continuar avaliando</string>
+    <string name="vote_dialog_discard_confirm">Descartar</string>
+
+    <!-- My card screen -->
+    <string name="my_card_title">Minha carta</string>
+    <string name="my_card_subtitle_prefix">Sua carta no grupo </string>
+    <string name="my_card_subtitle_suffix">. O sorteio de times usa a nota geral desta carta.</string>
+    <string name="my_card_uncalibrated_warning">Sua carta neste grupo ainda não foi calibrada. Ela começa com 50 em tudo e só entra na média do perfil depois que um admin ajustar ou depois da primeira votação. O sorteio de times já usa a nota 50.</string>
+    <string name="my_card_attributes_title">Atributos</string>
+    <string name="my_card_attributes_scale">Escala de 0 a 99</string>
+    <string name="my_card_overall_title">Geral</string>
+    <string name="my_card_overall_subtitle">Média simples dos seis atributos.</string>
+    <string name="my_card_photo_footnote_prefix">A foto da carta é a mesma em todos os grupos.</string>
+    <string name="my_card_photo_footnote_link">Trocar foto no perfil</string>
+    <string name="my_card_not_found_title">Carta não encontrada</string>
+    <string name="my_card_not_found_subtitle">Esta carta não existe ou não está disponível neste grupo.</string>
+
     <!-- Bottom navigation -->
     <string name="nav_home">Início</string>
     <string name="nav_matches">Partidas</string>
     <string name="nav_members">Membros</string>
     <string name="nav_card">Carta</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">Perfil</string>
+    <string name="profile_action_back">Voltar</string>
+    <string name="profile_action_open">Abrir perfil</string>
+    <string name="profile_menu_label">Menu do perfil</string>
+    <string name="profile_action_change_photo">Trocar foto do perfil</string>
+    <string name="profile_section_account_data">Dados da conta</string>
+    <string name="profile_row_name">Nome</string>
+    <string name="profile_row_email">E-mail</string>
+    <string name="profile_row_password">Senha</string>
+    <string name="profile_password_masked">••••••••</string>
+    <string name="profile_section_card">Carta do perfil</string>
+    <string name="profile_card_caption">Média das suas cartas nos grupos em que você participa. Cartas ainda não calibradas não entram na média.</string>
+    <string name="profile_row_card_photo">Foto da carta</string>
+    <string name="profile_card_photo_using_profile">Usando a foto do perfil</string>
+    <string name="profile_card_photo_custom">Foto personalizada</string>
+    <string name="profile_action_logout">Sair da conta</string>
+    <string name="profile_action_delete_account">Excluir conta</string>
+    <string name="profile_toast_updated">Perfil atualizado.</string>
+    <string name="profile_toast_card_photo_updated">Foto da carta atualizada.</string>
+    <string name="profile_toast_email_updated">E-mail alterado.</string>
+    <string name="profile_toast_password_updated">Senha alterada.</string>
+    <string name="profile_error_invalid_image">Imagem inválida. Envie um arquivo de imagem dentro do limite de tamanho.</string>
+
+    <!-- Profile bottom sheets -->
+    <string name="profile_sheet_profile_photo_title">Foto do perfil</string>
+    <string name="profile_sheet_profile_photo_choose">Escolher foto</string>
+    <string name="profile_sheet_photo_remove">Remover foto</string>
+    <string name="profile_sheet_card_photo_title">Foto da carta</string>
+    <string name="profile_sheet_card_photo_description">Esta foto aparece na sua carta em todos os grupos.\nSem foto da carta, vale a foto do perfil.</string>
+    <string name="profile_sheet_card_photo_choose">Escolher nova foto</string>
+    <string name="profile_sheet_card_photo_use_profile">Usar foto do perfil</string>
+    <string name="profile_sheet_name_title">Alterar nome</string>
+    <string name="profile_sheet_name_label">Nome</string>
+    <string name="profile_sheet_name_save">Salvar</string>
+    <string name="profile_sheet_saving">Salvando…</string>
+    <string name="profile_sheet_email_title">Alterar e-mail</string>
+    <string name="profile_sheet_email_new_label">Novo e-mail</string>
+    <string name="profile_sheet_email_new_placeholder">novo@email.com</string>
+    <string name="profile_sheet_current_password_label">Senha atual</string>
+    <string name="profile_sheet_email_helper">Você usará o novo e-mail para entrar.</string>
+    <string name="profile_sheet_email_submit">Alterar e-mail</string>
+    <string name="profile_sheet_password_title">Alterar senha</string>
+    <string name="profile_sheet_new_password_label">Nova senha</string>
+    <string name="profile_sheet_new_password_helper">Mínimo de 8 caracteres.</string>
+    <string name="profile_sheet_confirm_password_label">Confirmar nova senha</string>
+    <string name="profile_sheet_password_submit">Alterar senha</string>
+    <string name="profile_validation_new_password_min_length">A nova senha precisa ter pelo menos 8 caracteres.</string>
+    <string name="profile_validation_new_password_max_length">A nova senha pode ter no máximo 72 caracteres.</string>
+    <string name="profile_sheet_delete_title">Excluir conta</string>
+    <string name="profile_sheet_delete_warning">Seus dados pessoais serão anonimizados e você perde o acesso. O histórico de partidas, votos e cartas dos outros jogadores continua.</string>
+    <string name="profile_sheet_delete_password_label">Senha</string>
+    <string name="profile_sheet_delete_password_helper">Digite sua senha para confirmar.</string>
+    <string name="profile_sheet_delete_submit">Excluir minha conta</string>
+    <string name="profile_sheet_deleting">Excluindo…</string>
+
+    <!-- Profile photo removal confirmation dialog -->
+    <string name="profile_dialog_remove_profile_photo_title">Remover foto do perfil?</string>
+    <string name="profile_dialog_remove_profile_photo_body">Seu perfil voltará a exibir suas iniciais.</string>
+    <string name="profile_dialog_remove_card_photo_title">Remover foto da carta?</string>
+    <string name="profile_dialog_remove_card_photo_body_with_profile">A foto personalizada da carta será removida e sua carta voltará a usar a foto do perfil.</string>
+    <string name="profile_dialog_remove_card_photo_body_no_profile">A foto personalizada da carta será removida.</string>
+    <string name="profile_dialog_remove_photo_cancel">Cancelar</string>
+    <string name="profile_dialog_remove_photo_confirm">Remover foto</string>
+    <string name="profile_dialog_remove_photo_submitting">Removendo…</string>
+
+    <!-- Members screen -->
+    <string name="members_title">Membros</string>
+    <string name="members_action_add">Adicionar membro</string>
+    <string name="members_count_one">1 membro</string>
+    <string name="members_count_many">%1$d membros</string>
+    <string name="members_badge_uncalibrated">Não calibrada</string>
+    <string name="members_not_found_title">Grupo não encontrado</string>
+    <string name="members_not_found_subtitle">Este grupo não existe ou você não faz mais parte dele.</string>
+
+    <!-- Add member bottom sheet -->
+    <string name="members_sheet_add_title">Adicionar membro</string>
+    <string name="members_sheet_add_email_label">E-mail do jogador</string>
+    <string name="members_sheet_add_email_placeholder">jogador@email.com</string>
+    <string name="members_sheet_add_email_helper">Informe o e-mail da conta do jogador. Ele entra no grupo como membro.</string>
+    <string name="members_sheet_add_submit">Adicionar</string>
+    <string name="members_sheet_add_submitting">Adicionando…</string>
+    <string name="members_sheet_add_error_user_not_found">Nenhum jogador encontrado com este e-mail.</string>
+
+    <!-- Member card bottom sheet -->
+    <string name="members_sheet_action_edit_card">Editar carta</string>
+    <string name="members_sheet_action_make_admin">Tornar admin</string>
+    <string name="members_sheet_action_remove_admin">Remover admin</string>
+    <string name="members_sheet_action_remove_from_group">Remover do grupo</string>
+    <string name="members_sheet_action_leave_group">Sair do grupo</string>
+    <string name="members_sheet_card_not_found">Esta carta não está mais disponível neste grupo.</string>
+    <string name="members_sheet_uncalibrated_warning">Carta ainda não calibrada. Ela começa com 50 em tudo e só entra na média do perfil depois que um admin ajustar ou depois da primeira votação.</string>
+
+    <!-- Member action confirmation dialogs -->
+    <string name="members_dialog_promote_title">Tornar %1$s admin?</string>
+    <string name="members_dialog_promote_body">Ele poderá adicionar e remover membros, editar configurações do grupo, gerenciar partidas e sortear times.</string>
+    <string name="members_dialog_promote_confirm">Tornar admin</string>
+    <string name="members_dialog_demote_self_title">Deixar de ser admin?</string>
+    <string name="members_dialog_demote_self_body">Você passa a ser membro e perde as permissões de administração do grupo.</string>
+    <string name="members_dialog_demote_self_confirm">Deixar de ser admin</string>
+    <string name="members_dialog_demote_other_title">Remover admin de %1$s?</string>
+    <string name="members_dialog_demote_other_body">Ele passa a ser membro e perde as permissões de administração do grupo.</string>
+    <string name="members_dialog_demote_other_confirm">Remover admin</string>
+    <string name="members_dialog_role_saving">Salvando…</string>
+    <string name="members_dialog_role_removing">Removendo…</string>
+    <string name="members_dialog_remove_title">Remover %1$s do grupo?</string>
+    <string name="members_dialog_remove_body">Ele sai das partidas agendadas e perde o acesso ao grupo. O histórico dele fica.</string>
+    <string name="members_dialog_remove_confirm">Remover</string>
+    <string name="members_dialog_remove_submitting">Removendo…</string>
+    <string name="members_dialog_leave_title">Sair do grupo?</string>
+    <string name="members_dialog_leave_body">Você sai das partidas agendadas e perde o acesso ao grupo. Seu histórico fica.</string>
+    <string name="members_dialog_leave_confirm">Sair do grupo</string>
+    <string name="members_dialog_leave_submitting">Saindo…</string>
+
+    <!-- Edit member card bottom sheet -->
+    <string name="members_edit_card_title">Editar carta</string>
+    <string name="members_edit_card_tab_attributes">Atributos</string>
+    <string name="members_edit_card_tab_overall">Geral</string>
+    <string name="members_edit_card_overall_label">Geral</string>
+    <string name="members_edit_card_was_value">era %1$d</string>
+    <string name="members_edit_card_attributes_caption">Média dos seis atributos.</string>
+    <string name="members_edit_card_overall_helper">Os atributos serão ajustados a esta nota.</string>
+    <string name="members_edit_card_min_label">0</string>
+    <string name="members_edit_card_max_label">99</string>
+    <string name="members_edit_card_action_save">Salvar carta</string>
+    <string name="members_edit_card_action_saving">Salvando…</string>
+    <string name="members_edit_card_action_cancel">Cancelar</string>
 </resources>

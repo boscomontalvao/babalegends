@@ -2,9 +2,12 @@ package com.babalegends.core.network
 
 import com.babalegends.BuildConfig
 import com.babalegends.data.api.AuthApi
+import com.babalegends.data.api.CardApi
 import com.babalegends.data.api.GroupApi
 import com.babalegends.data.api.MatchApi
 import com.babalegends.data.api.TeamApi
+import com.babalegends.data.api.UserApi
+import com.babalegends.data.api.VoteApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -60,4 +63,16 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideTeamApi(retrofit: Retrofit): TeamApi = retrofit.create(TeamApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideVoteApi(retrofit: Retrofit): VoteApi = retrofit.create(VoteApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCardApi(retrofit: Retrofit): CardApi = retrofit.create(CardApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideUserApi(retrofit: Retrofit): UserApi = retrofit.create(UserApi::class.java)
 }

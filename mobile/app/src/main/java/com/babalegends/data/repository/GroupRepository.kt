@@ -2,17 +2,24 @@ package com.babalegends.data.repository
 
 import com.babalegends.core.network.ApiErrorMapper
 import com.babalegends.data.api.GroupApi
+import com.babalegends.data.dto.AddMemberRequestDto
+import com.babalegends.data.dto.ChangeRoleRequestDto
 import com.babalegends.data.dto.CreateGroupRequestDto
 import com.babalegends.data.dto.GroupResponseDto
+import com.babalegends.data.dto.GroupRole
+import com.babalegends.data.dto.MemberResponseDto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Provides access to the authenticated user's groups and tracks the selected active group.
+ * Provides access to the authenticated user's groups, group members, and tracks the selected active group.
  */
 @Singleton
 class GroupRepository @Inject constructor(
@@ -21,6 +28,9 @@ class GroupRepository @Inject constructor(
 ) {
     private val _activeGroupId = MutableStateFlow<String?>(null)
     val activeGroupId: StateFlow<String?> = _activeGroupId.asStateFlow()
+
+    private val _groupMembershipUpdates = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val groupMembershipUpdates: SharedFlow<Unit> = _groupMembershipUpdates.asSharedFlow()
 
     suspend fun listMyGroups(): List<GroupResponseDto> {
         return try {
@@ -52,6 +62,60 @@ class GroupRepository @Inject constructor(
             if (throwable is CancellationException) throw throwable
             throw apiErrorMapper.mapApiError(throwable)
         }
+    }
+
+    suspend fun addGroupMember(groupId: String, email: String): MemberResponseDto {
+        return try {
+            groupApi.addGroupMember(
+                groupId = groupId,
+                request = AddMemberRequestDto(email = email.trim()),
+            )
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            throw apiErrorMapper.mapApiError(throwable)
+        }
+    }
+
+    suspend fun listGroupMembers(groupId: String): List<MemberResponseDto> {
+        return try {
+            groupApi.listGroupMembers(groupId = groupId)
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            throw apiErrorMapper.mapApiError(throwable)
+        }
+    }
+
+    suspend fun changeMemberRole(
+        groupId: String,
+        userId: String,
+        role: GroupRole,
+    ): MemberResponseDto {
+        return try {
+            groupApi.changeMemberRole(
+                groupId = groupId,
+                userId = userId,
+                request = ChangeRoleRequestDto(role = role),
+            )
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            throw apiErrorMapper.mapApiError(throwable)
+        }
+    }
+
+    suspend fun removeGroupMember(
+        groupId: String,
+        userId: String,
+    ) {
+        try {
+            groupApi.removeGroupMember(groupId = groupId, userId = userId)
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            throw apiErrorMapper.mapApiError(throwable)
+        }
+    }
+
+    fun notifyGroupMembershipUpdated() {
+        _groupMembershipUpdates.tryEmit(Unit)
     }
 
     fun selectActiveGroup(groupId: String) {

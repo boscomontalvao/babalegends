@@ -26,14 +26,18 @@ class ApiErrorMapper @Inject constructor(
             val detail = problemDetail?.detail?.takeIf { it.isNotBlank() }
 
             return when (throwable.code()) {
-                HTTP_BAD_REQUEST -> ApiError.Validation(
+                HTTP_BAD_REQUEST -> mapBadRequestError(
                     fieldErrors = problemDetail?.errors.orEmpty(),
-                    detailMessage = detail,
+                    detail = detail,
                 )
                 HTTP_UNAUTHORIZED -> ApiError.Unauthorized()
                 HTTP_FORBIDDEN -> ApiError.Forbidden()
                 HTTP_NOT_FOUND -> ApiError.NotFound()
                 HTTP_CONFLICT -> mapConflictError(detail)
+                HTTP_PAYLOAD_TOO_LARGE -> ApiError.Validation(
+                    detailMessage = null,
+                    messageResId = R.string.profile_error_invalid_image,
+                )
                 else -> ApiError.Unexpected(cause = throwable)
             }
         }
@@ -41,7 +45,46 @@ class ApiErrorMapper @Inject constructor(
         return ApiError.Unexpected(cause = throwable)
     }
 
+    private fun mapBadRequestError(
+        fieldErrors: Map<String, String>,
+        detail: String?,
+    ): ApiError.Validation {
+        val normalized = detail?.trim()?.removeSuffix(".")
+        val knownResId = normalized?.let { KNOWN_BAD_REQUEST_MESSAGES[it] }
+        return if (knownResId != null) {
+            ApiError.Validation(
+                fieldErrors = fieldErrors,
+                detailMessage = null,
+                messageResId = knownResId,
+            )
+        } else {
+            ApiError.Validation(
+                fieldErrors = fieldErrors,
+                detailMessage = detail,
+            )
+        }
+    }
+
     private fun mapConflictError(detail: String?): ApiError.Conflict {
+        val trimmed = detail?.trim().orEmpty()
+        if (trimmed.startsWith(CONFLICT_PREFIX_ONLY_ADMIN)) {
+            val groupNames = trimmed
+                .removePrefix(CONFLICT_PREFIX_ONLY_ADMIN)
+                .replace(Regex(CONFLICT_SUFFIX_ONLY_ADMIN_REGEX), "")
+                .trim()
+            return if (groupNames.isNotEmpty()) {
+                ApiError.Conflict(
+                    detailMessage = null,
+                    messageResId = R.string.error_conflict_last_admin_delete_account_groups,
+                    formatArgs = listOf(groupNames),
+                )
+            } else {
+                ApiError.Conflict(
+                    detailMessage = null,
+                    messageResId = R.string.error_conflict_last_admin_delete_account,
+                )
+            }
+        }
         val mappedResId = resolveKnownConflictMessageResId(detail)
         return if (mappedResId != null) {
             ApiError.Conflict(detailMessage = null, messageResId = mappedResId)
@@ -80,12 +123,26 @@ class ApiErrorMapper @Inject constructor(
         private const val HTTP_FORBIDDEN = 403
         private const val HTTP_NOT_FOUND = 404
         private const val HTTP_CONFLICT = 409
+        private const val HTTP_PAYLOAD_TOO_LARGE = 413
 
         private const val CONFLICT_PREFIX_SLOTS_BELOW_CONFIRMED =
             "Slots cannot be lower than the number of confirmed players"
         private const val CONFLICT_PREFIX_AT_LEAST = "At least "
         private const val CONFLICT_SUBSTRING_CONFIRMED_NEEDED = " confirmed players are needed for "
-        private const val CONFLICT_PREFIX_ONLY_ADMIN = "You are the only admin of:"
+        private const val CONFLICT_PREFIX_ONLY_ADMIN = "You are the only admin of: "
+        private const val CONFLICT_SUFFIX_ONLY_ADMIN_REGEX =
+            "\\. Promote another admin in each of them before deleting your account\\.?$"
+
+        private val KNOWN_BAD_REQUEST_MESSAGES: Map<String, Int> = mapOf(
+            "Current password is incorrect" to R.string.error_incorrect_current_password,
+            "Current password is required" to R.string.error_incorrect_current_password,
+            "Password is incorrect" to R.string.error_incorrect_current_password,
+            "Unsupported image type" to R.string.profile_error_invalid_image,
+            "File is required" to R.string.profile_error_invalid_image,
+            "Name should not be empty" to R.string.validation_name_required,
+            "The group must have at least one admin. Assign another admin first" to
+                R.string.error_bad_request_last_admin,
+        )
 
         private val KNOWN_CONFLICT_MESSAGES: Map<String, Int> = mapOf(
             "This match is not open for responses" to R.string.error_conflict_match_closed_for_responses,

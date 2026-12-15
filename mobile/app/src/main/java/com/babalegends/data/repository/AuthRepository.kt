@@ -10,6 +10,9 @@ import com.babalegends.data.dto.RegisterRequestDto
 import com.babalegends.data.dto.UserResponseDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import retrofit2.HttpException
@@ -31,6 +34,9 @@ class AuthRepository @Inject constructor(
     private val apiErrorMapper: ApiErrorMapper,
 ) {
     val isAuthenticated: Flow<Boolean> = sessionStorage.isAuthenticated
+
+    private val _loggedUserUpdates = MutableSharedFlow<UserResponseDto>(extraBufferCapacity = 1)
+    val loggedUserUpdates: SharedFlow<UserResponseDto> = _loggedUserUpdates.asSharedFlow()
 
     private val userCacheMutex = Mutex()
     private var cachedAccessToken: String? = null
@@ -114,6 +120,17 @@ class AuthRepository @Inject constructor(
             }
             fetchedUser
         }
+    }
+
+    suspend fun updateCachedLoggedUser(user: UserResponseDto) {
+        val currentToken = sessionStorage.getAccessToken()
+        userCacheMutex.withLock {
+            if (currentToken != null) {
+                cachedAccessToken = currentToken
+                cachedLoggedUser = user
+            }
+        }
+        _loggedUserUpdates.tryEmit(user)
     }
 
     suspend fun logoutUser() {
