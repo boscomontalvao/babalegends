@@ -44,6 +44,7 @@ class HomeViewModel @Inject constructor(
         loadHomeData()
         observeActiveGroupChanges()
         observeMatchUpdates()
+        observeLoggedUserUpdates()
     }
 
     fun loadHomeData() {
@@ -445,6 +446,20 @@ class HomeViewModel @Inject constructor(
             buildNextMatchModel(detail = detail, currentUserId = userId, now = now)
         }
         return nextMatchModel to recentMatchModels
+    }
+
+    private fun observeLoggedUserUpdates() {
+        viewModelScope.launch {
+            authRepository.loggedUserUpdates.collect { updatedUser ->
+                _uiState.update {
+                    it.copy(
+                        userFirstName = extractFirstName(updatedUser.name),
+                        userFullName = updatedUser.name,
+                        userPictureUrl = updatedUser.picture,
+                    )
+                }
+            }
+        }
     }
 
     private fun extractFirstName(fullName: String): String =

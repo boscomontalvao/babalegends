@@ -88,7 +88,10 @@ private const val MAX_VISIBLE_CONFIRMED_AVATARS = 5
 @Composable
 fun HomeScreen(
     onNavigateToMatches: () -> Unit = {},
+    onNavigateToMembers: () -> Unit = {},
+    onNavigateToMyCard: () -> Unit = {},
     onNavigateToMatchDetail: (String) -> Unit = {},
+    onNavigateToProfile: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -112,7 +115,10 @@ fun HomeScreen(
         onSelectSheetStatus = viewModel::selectSheetAttendanceStatus,
         onConfirmSheetChange = viewModel::confirmSheetAttendanceChange,
         onNavigateToMatches = onNavigateToMatches,
+        onNavigateToMembers = onNavigateToMembers,
+        onNavigateToMyCard = onNavigateToMyCard,
         onNavigateToMatchDetail = onNavigateToMatchDetail,
+        onNavigateToProfile = onNavigateToProfile,
         onLogout = viewModel::logoutUser,
     )
 }
@@ -137,9 +143,12 @@ fun HomeContent(
     onSelectSheetStatus: (AttendanceStatus) -> Unit,
     onConfirmSheetChange: () -> Unit,
     onNavigateToMatches: () -> Unit,
+    onNavigateToMyCard: () -> Unit,
     onNavigateToMatchDetail: (String) -> Unit,
+    onNavigateToProfile: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    onNavigateToMembers: () -> Unit = {},
 ) {
     val showBottomBar = !uiState.isLoading && uiState.errorMessage == null && uiState.activeGroupId != null
 
@@ -190,8 +199,10 @@ fun HomeContent(
                         userFirstName = uiState.userFirstName,
                         userFullName = uiState.userFullName,
                         userPictureUrl = uiState.userPictureUrl,
+                        userRole = uiState.activeGroupRole,
                         isLoggingOut = uiState.isLoggingOut,
                         onGroupSelectorClick = onOpenGroupSelector,
+                        onProfileClick = onNavigateToProfile,
                         onLogout = onLogout,
                     )
 
@@ -240,8 +251,11 @@ fun HomeContent(
             BabaLegendsBottomBar(
                 selectedTab = BabaLegendsTab.HOME,
                 onSelectTab = { tab ->
-                    if (tab == BabaLegendsTab.MATCHES) {
-                        onNavigateToMatches()
+                    when (tab) {
+                        BabaLegendsTab.MATCHES -> onNavigateToMatches()
+                        BabaLegendsTab.MEMBERS -> onNavigateToMembers()
+                        BabaLegendsTab.CARD -> onNavigateToMyCard()
+                        BabaLegendsTab.HOME -> Unit
                     }
                 },
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -296,8 +310,10 @@ private fun HomeHeader(
     userFirstName: String,
     userFullName: String,
     userPictureUrl: String?,
+    userRole: GroupRole?,
     isLoggingOut: Boolean,
     onGroupSelectorClick: () -> Unit,
+    onProfileClick: () -> Unit,
     onLogout: () -> Unit,
 ) {
     Column(
@@ -308,8 +324,10 @@ private fun HomeHeader(
             groupName = groupName,
             userFullName = userFullName,
             userPictureUrl = userPictureUrl,
+            userRole = userRole,
             isLoggingOut = isLoggingOut,
             onGroupSelectorClick = onGroupSelectorClick,
+            onProfileClick = onProfileClick,
             onLogout = onLogout,
         )
 
@@ -1456,7 +1474,9 @@ private fun HomeContentPreviewWrapper(uiState: HomeUiState) {
         onSelectSheetStatus = {},
         onConfirmSheetChange = {},
         onNavigateToMatches = {},
+        onNavigateToMyCard = {},
         onNavigateToMatchDetail = {},
+        onNavigateToProfile = {},
         onLogout = {},
     )
 }

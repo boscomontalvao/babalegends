@@ -79,7 +79,10 @@ import com.babalegends.data.dto.MatchStatus
 @Composable
 fun MatchesScreen(
     onNavigateHome: () -> Unit = {},
+    onNavigateToMembers: () -> Unit = {},
+    onNavigateToMyCard: () -> Unit = {},
     onNavigateToMatchDetail: (String) -> Unit = {},
+    onNavigateToProfile: () -> Unit = {},
     viewModel: MatchesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,9 +103,13 @@ fun MatchesScreen(
         onToggleSortDirection = viewModel::toggleSortDirection,
         onScheduleMatchClick = {},
         onViewMatchClick = onNavigateToMatchDetail,
+        onNavigateToProfile = onNavigateToProfile,
         onSelectTab = { tab ->
-            if (tab == BabaLegendsTab.HOME) {
-                onNavigateHome()
+            when (tab) {
+                BabaLegendsTab.HOME -> onNavigateHome()
+                BabaLegendsTab.MEMBERS -> onNavigateToMembers()
+                BabaLegendsTab.CARD -> onNavigateToMyCard()
+                BabaLegendsTab.MATCHES -> Unit
             }
         },
         onLogout = viewModel::logoutUser,
@@ -126,6 +133,7 @@ fun MatchesContent(
     onToggleSortDirection: () -> Unit,
     onScheduleMatchClick: () -> Unit,
     onViewMatchClick: (String) -> Unit,
+    onNavigateToProfile: () -> Unit,
     onSelectTab: (BabaLegendsTab) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -180,8 +188,10 @@ fun MatchesContent(
                                 groupName = uiState.activeGroupName,
                                 userFullName = uiState.userFullName,
                                 userPictureUrl = uiState.userPictureUrl,
+                                userRole = uiState.activeGroupRole,
                                 isLoggingOut = uiState.isLoggingOut,
                                 onGroupSelectorClick = onOpenGroupSelector,
+                                onProfileClick = onNavigateToProfile,
                                 onLogout = onLogout,
                             )
 
@@ -998,6 +1008,7 @@ private fun MatchesContentPreviewWrapper(uiState: MatchesUiState) {
         onToggleSortDirection = {},
         onScheduleMatchClick = {},
         onViewMatchClick = {},
+        onNavigateToProfile = {},
         onSelectTab = {},
         onLogout = {},
     )

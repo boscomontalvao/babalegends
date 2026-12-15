@@ -17,11 +17,15 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.babalegends.feature.auth.AuthScreen
+import com.babalegends.feature.card.MyCardScreen
+import com.babalegends.feature.group.MembersScreen
 import com.babalegends.feature.home.HomeScreen
 import com.babalegends.feature.match.MatchDetailScreen
 import com.babalegends.feature.match.MatchesScreen
 import com.babalegends.feature.match.TeamRevealScreen
 import com.babalegends.feature.match.TeamsOverviewScreen
+import com.babalegends.feature.profile.ProfileScreen
+import com.babalegends.feature.vote.VoteScreen
 
 @Composable
 fun BabaLegendsNavDisplay(
@@ -63,6 +67,39 @@ fun BabaLegendsNavDisplay(
         }
     }
 
+    val navigateHome: () -> Unit = {
+        if (backStack.none { it is HomeRoute }) {
+            backStack.add(0, HomeRoute)
+        }
+        backStack.removeAll { it is MatchesRoute || it is MembersRoute || it is MyCardRoute }
+    }
+    val navigateToMatches: () -> Unit = {
+        backStack.removeAll { it is MembersRoute || it is MyCardRoute }
+        if (backStack.lastOrNull() !is MatchesRoute) {
+            backStack.removeAll { it is MatchesRoute }
+            backStack.add(MatchesRoute)
+        }
+    }
+    val navigateToMembers: () -> Unit = {
+        backStack.removeAll { it is MatchesRoute || it is MyCardRoute }
+        if (backStack.lastOrNull() !is MembersRoute) {
+            backStack.removeAll { it is MembersRoute }
+            backStack.add(MembersRoute)
+        }
+    }
+    val navigateToMyCard: () -> Unit = {
+        backStack.removeAll { it is MatchesRoute || it is MembersRoute }
+        if (backStack.lastOrNull() !is MyCardRoute) {
+            backStack.removeAll { it is MyCardRoute }
+            backStack.add(MyCardRoute)
+        }
+    }
+    val navigateToProfile: () -> Unit = {
+        if (backStack.lastOrNull() !is ProfileRoute) {
+            backStack.add(ProfileRoute)
+        }
+    }
+
     NavDisplay(
         backStack = backStack,
         onBack = {
@@ -80,31 +117,53 @@ fun BabaLegendsNavDisplay(
             }
             entry<HomeRoute> {
                 HomeScreen(
-                    onNavigateToMatches = {
-                        if (backStack.lastOrNull() !is MatchesRoute) {
-                            backStack.add(MatchesRoute)
-                        }
-                    },
+                    onNavigateToMatches = navigateToMatches,
+                    onNavigateToMembers = navigateToMembers,
+                    onNavigateToMyCard = navigateToMyCard,
                     onNavigateToMatchDetail = { matchId ->
                         val target = MatchDetailRoute(matchId = matchId)
                         if (backStack.lastOrNull() != target) {
                             backStack.add(target)
                         }
                     },
+                    onNavigateToProfile = navigateToProfile,
                 )
             }
             entry<MatchesRoute> {
                 MatchesScreen(
-                    onNavigateHome = {
-                        if (backStack.none { it is HomeRoute }) {
-                            backStack.add(0, HomeRoute)
-                        }
-                        backStack.removeAll { it is MatchesRoute }
-                    },
+                    onNavigateHome = navigateHome,
+                    onNavigateToMembers = navigateToMembers,
+                    onNavigateToMyCard = navigateToMyCard,
                     onNavigateToMatchDetail = { matchId ->
                         val target = MatchDetailRoute(matchId = matchId)
                         if (backStack.lastOrNull() != target) {
                             backStack.add(target)
+                        }
+                    },
+                    onNavigateToProfile = navigateToProfile,
+                )
+            }
+            entry<MembersRoute> {
+                MembersScreen(
+                    onNavigateHome = navigateHome,
+                    onNavigateToMatches = navigateToMatches,
+                    onNavigateToMyCard = navigateToMyCard,
+                    onNavigateToProfile = navigateToProfile,
+                )
+            }
+            entry<MyCardRoute> {
+                MyCardScreen(
+                    onNavigateHome = navigateHome,
+                    onNavigateToMatches = navigateToMatches,
+                    onNavigateToMembers = navigateToMembers,
+                    onNavigateToProfile = navigateToProfile,
+                )
+            }
+            entry<ProfileRoute> {
+                ProfileScreen(
+                    onBack = {
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
                         }
                     },
                 )
@@ -125,6 +184,12 @@ fun BabaLegendsNavDisplay(
                     },
                     onViewTeamsClick = { matchId ->
                         val target = TeamsOverviewRoute(matchId = matchId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
+                    },
+                    onVoteClick = { matchId ->
+                        val target = VoteRoute(matchId = matchId)
                         if (backStack.lastOrNull() != target) {
                             backStack.add(target)
                         }
@@ -158,6 +223,19 @@ fun BabaLegendsNavDisplay(
                     },
                     onNavigateToOverview = openOverviewReplacingReveal,
                     onRedirectToOverview = openOverviewReplacingReveal,
+                )
+            }
+            entry<VoteRoute> { route ->
+                VoteScreen(
+                    matchId = route.matchId,
+                    onBack = {
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
+                        }
+                    },
+                    onVotesSubmitted = {
+                        backStack.removeAll { it is VoteRoute }
+                    },
                 )
             }
         },

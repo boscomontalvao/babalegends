@@ -40,6 +40,7 @@ class MatchesViewModel @Inject constructor(
         loadMatchesData()
         observeActiveGroupChanges()
         observeMatchUpdates()
+        observeLoggedUserUpdates()
     }
 
     fun loadMatchesData() {
@@ -374,6 +375,19 @@ class MatchesViewModel @Inject constructor(
                     }
                 } catch (_: ApiError) {
                     // Keep the last loaded matches list if background refresh fails.
+                }
+            }
+        }
+    }
+
+    private fun observeLoggedUserUpdates() {
+        viewModelScope.launch {
+            authRepository.loggedUserUpdates.collect { updatedUser ->
+                _uiState.update {
+                    it.copy(
+                        userFullName = updatedUser.name,
+                        userPictureUrl = updatedUser.picture,
+                    )
                 }
             }
         }

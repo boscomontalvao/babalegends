@@ -13,6 +13,9 @@ data object HomeRoute : NavKey
 data object MatchesRoute : NavKey
 
 @Serializable
+data object MembersRoute : NavKey
+
+@Serializable
 data class MatchDetailRoute(val matchId: String) : NavKey
 
 @Serializable
@@ -20,3 +23,12 @@ data class TeamsOverviewRoute(val matchId: String) : NavKey
 
 @Serializable
 data class TeamRevealRoute(val matchId: String) : NavKey
+
+@Serializable
+data class VoteRoute(val matchId: String) : NavKey
+
+@Serializable
+data object MyCardRoute : NavKey
+
+@Serializable
+data object ProfileRoute : NavKey
