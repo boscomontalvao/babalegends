@@ -6,7 +6,6 @@ export type IconName =
   | 'arrow-left'
   | 'badge'
   | 'ball'
-  | 'ball-md'
   | 'calendar'
   | 'calendar-danger'
   | 'calendar-dark'
@@ -103,7 +102,6 @@ export class Icon {
     'arrow-left': [13.3333, 13.3333],
     badge: [15, 15],
     ball: [18.3333, 18.3333],
-    'ball-md': [20, 20],
     calendar: [16.5, 18.3333],
     'calendar-danger': [15, 16.6667],
     'calendar-dark': [15, 16.6667],

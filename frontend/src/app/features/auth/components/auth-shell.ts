@@ -1,13 +1,12 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Icon } from 'app/shared/icon/icon';
 import { PlayerCard as PlayerCardData } from 'app/shared/player-card/card.model';
 import { PlayerCard } from 'app/shared/player-card/player-card';
 
 @Component({
   selector: 'app-auth-shell',
-  imports: [RouterLink, Icon, PlayerCard],
+  imports: [RouterLink, PlayerCard],
   templateUrl: './auth-shell.html',
   styleUrl: './auth-shell.css'
 })
