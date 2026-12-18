@@ -4,5 +4,5 @@
  */
 export const environment = {
   production: true,
-  apiBaseUrl: 'http://localhost:8080',
+  apiBaseUrl: 'http://23.23.116.208:8080',
 };
