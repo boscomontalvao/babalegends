@@ -193,21 +193,14 @@ private fun AuthBrandingHeader() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(
+            Image(
+                painter = painterResource(R.drawable.ic_brand_logo),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(36.dp)
-                    .background(
-                        color = SurfaceHigh,
-                        shape = MaterialTheme.shapes.medium,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_ball),
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+                    .clip(MaterialTheme.shapes.medium),
+            )
             Text(
                 text = stringResource(R.string.auth_brand_name),
                 style = MaterialTheme.typography.headlineSmall,

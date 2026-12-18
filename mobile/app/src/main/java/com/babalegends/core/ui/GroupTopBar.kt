@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -110,7 +111,10 @@ fun GroupTopBar(
             }
         } else {
             val brandBadgeShape = RoundedCornerShape(12.dp)
-            Box(
+            Image(
+                painter = painterResource(R.drawable.ic_brand_logo),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(36.dp)
                     .dropShadow(
@@ -121,16 +125,8 @@ fun GroupTopBar(
                             offset = DpOffset(x = 0.dp, y = 4.dp),
                         ),
                     )
-                    .clip(brandBadgeShape)
-                    .background(SurfaceHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_home_brand_ball),
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+                    .clip(brandBadgeShape),
+            )
         }
 
         Box {
