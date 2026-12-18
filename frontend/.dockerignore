@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.angular/
+.vscode/
+.agents/
+.gemini/
+graphify-out/
+coverage/
+tmp/
+.git/

@@ -48,13 +48,15 @@ services:
       - babalegends_uploads:/app/uploads
 
   frontend:
-    image: nginx:alpine
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: babalegends-frontend
     container_name: babalegends-frontend
     restart: unless-stopped
     ports:
       - "80:80"
     volumes:
-      - ./frontend-dist:/usr/share/nginx/html:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
 
 volumes:
