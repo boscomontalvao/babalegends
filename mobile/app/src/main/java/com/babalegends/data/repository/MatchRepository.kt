@@ -3,11 +3,13 @@ package com.babalegends.data.repository
 import com.babalegends.core.network.ApiErrorMapper
 import com.babalegends.data.api.MatchApi
 import com.babalegends.data.dto.AttendanceStatus
+import com.babalegends.data.dto.CreateMatchRequestDto
 import com.babalegends.data.dto.MatchDetailResponseDto
 import com.babalegends.data.dto.MatchResponseDto
 import com.babalegends.data.dto.MatchStatus
 import com.babalegends.data.dto.MyAttendanceResponseDto
 import com.babalegends.data.dto.RespondAttendanceRequestDto
+import com.babalegends.data.dto.UpdateMatchRequestDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,6 +27,52 @@ class MatchRepository @Inject constructor(
 ) {
     private val _matchUpdates = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val matchUpdates: SharedFlow<Unit> = _matchUpdates.asSharedFlow()
+
+    suspend fun createMatch(
+        groupId: String,
+        scheduledAt: String,
+        location: String,
+        slots: Int,
+    ): MatchResponseDto {
+        return try {
+            val response = matchApi.createMatch(
+                groupId = groupId,
+                request = CreateMatchRequestDto(
+                    scheduledAt = scheduledAt,
+                    location = location,
+                    slots = slots,
+                ),
+            )
+            _matchUpdates.tryEmit(Unit)
+            response
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            throw apiErrorMapper.mapApiError(throwable)
+        }
+    }
+
+    suspend fun updateMatch(
+        matchId: String,
+        scheduledAt: String? = null,
+        location: String? = null,
+        slots: Int? = null,
+    ): MatchResponseDto {
+        return try {
+            val response = matchApi.updateMatch(
+                matchId = matchId,
+                request = UpdateMatchRequestDto(
+                    scheduledAt = scheduledAt,
+                    location = location,
+                    slots = slots,
+                ),
+            )
+            _matchUpdates.tryEmit(Unit)
+            response
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            throw apiErrorMapper.mapApiError(throwable)
+        }
+    }
 
     suspend fun listGroupMatches(
         groupId: String,

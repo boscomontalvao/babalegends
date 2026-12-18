@@ -473,4 +473,52 @@
     <string name="members_edit_card_action_save">Salvar carta</string>
     <string name="members_edit_card_action_saving">Salvando…</string>
     <string name="members_edit_card_action_cancel">Cancelar</string>
+
+    <!-- Group settings screen -->
+    <string name="group_settings_title">Configurações</string>
+    <string name="group_settings_subtitle">Ajustes do grupo %1$s</string>
+    <string name="group_settings_action_back">Voltar</string>
+    <string name="group_settings_section_data">DADOS DO GRUPO</string>
+    <string name="group_settings_name_label">Nome do grupo</string>
+    <string name="group_settings_section_permissions">PERMISSÕES</string>
+    <string name="group_settings_allow_scheduling_title">Membros podem agendar partidas</string>
+    <string name="group_settings_allow_scheduling_description">Quando desligado, só admins agendam, editam, cancelam e concluem partidas. O sorteio dos times é sempre só dos admins.</string>
+    <string name="group_settings_sheet_name_title">Alterar nome do grupo</string>
+    <string name="group_settings_sheet_name_counter">%1$d/%2$d</string>
+    <string name="group_settings_sheet_save">Salvar</string>
+    <string name="group_settings_sheet_saving">Salvando…</string>
+    <string name="group_settings_toast_name_updated">Nome do grupo atualizado.</string>
+    <string name="group_settings_toast_permissions_updated">Permissões do grupo atualizadas.</string>
+
+    <!-- Schedule / Edit match form -->
+    <string name="match_form_schedule_title">Agendar partida</string>
+    <string name="match_form_edit_title">Editar partida</string>
+    <string name="match_form_action_close">Fechar</string>
+    <string name="match_form_action_schedule">Agendar partida</string>
+    <string name="match_form_action_scheduling">Agendando…</string>
+    <string name="match_form_action_save">Salvar alterações</string>
+    <string name="match_form_action_saving">Salvando…</string>
+    <string name="match_form_label_date">Data</string>
+    <string name="match_form_placeholder_date">DD/MM/AAAA</string>
+    <string name="match_form_label_time">Horário</string>
+    <string name="match_form_label_location">Local</string>
+    <string name="match_form_placeholder_location">Ex: Society Gol de Placa</string>
+    <string name="match_form_location_counter">%1$d/%2$d</string>
+    <string name="match_form_label_slots">Vagas</string>
+    <string name="match_form_slots_decrease_cd">Diminuir vagas</string>
+    <string name="match_form_slots_increase_cd">Aumentar vagas</string>
+    <string name="match_form_slots_helper_default">Entre 2 e 50 vagas</string>
+    <string name="match_form_slots_helper_min_confirmed">Entre %1$d e 50 vagas (%1$d confirmados)</string>
+    <string name="match_form_schedule_info">Todos os membros do grupo são convidados.\nDepois é só confirmar presença.</string>
+    <string name="match_form_picker_confirm">Confirmar</string>
+    <string name="match_form_picker_cancel">Cancelar</string>
+    <string name="match_form_time_picker_title">Selecionar horário</string>
+    <string name="match_form_validation_date_required">Informe a data da partida.</string>
+    <string name="match_form_validation_date_past">Escolha uma data no futuro.</string>
+    <string name="match_form_validation_time_past">Escolha um horário no futuro.</string>
+    <string name="match_form_validation_datetime_future">Escolha uma data e horário no futuro.</string>
+    <string name="match_form_validation_location_required">Informe o local.</string>
+    <string name="match_form_validation_location_max_length">O local pode ter no máximo 200 caracteres.</string>
+    <string name="match_form_validation_slots_range">Informe entre %1$d e %2$d vagas.</string>
+    <string name="match_form_edit_action_back">Voltar</string>
 </resources>

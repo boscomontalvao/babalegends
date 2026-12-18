@@ -2,7 +2,9 @@ package com.babalegends.core.ui
 
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -23,11 +25,32 @@ sealed interface MatchCountdown {
 object HomeDateTimeFormatter {
 
     private val ptBrLocale: Locale = Locale.forLanguageTag("pt-BR")
+    private val dateInputFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", ptBrLocale)
     private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", ptBrLocale)
     private val respondedAtFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM, HH:mm", ptBrLocale)
 
     fun parseScheduledLocalDateTime(rawScheduledAt: String): LocalDateTime =
         LocalDateTime.parse(rawScheduledAt)
+
+    /**
+     * Formats a local date as "dd/MM/yyyy" for form fields.
+     */
+    fun formatDateInput(date: LocalDate): String =
+        dateInputFormatter.format(date)
+
+    /**
+     * Formats a local time as "HH:mm" for form fields.
+     */
+    fun formatTimeInput(time: LocalTime): String =
+        timeFormatter.format(time)
+
+    /**
+     * Formats a local date and time as an ISO-8601 local date-time string for match create/update APIs.
+     */
+    fun formatScheduledLocalDateTimeForApi(date: LocalDate, time: LocalTime): String =
+        DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(
+            LocalDateTime.of(date, time.withSecond(0).withNano(0)),
+        )
 
     /**
      * Formats a local match date-time as e.g. "Quinta, 26 Nov · 20:00".

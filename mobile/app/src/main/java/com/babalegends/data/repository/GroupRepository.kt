@@ -8,6 +8,7 @@ import com.babalegends.data.dto.CreateGroupRequestDto
 import com.babalegends.data.dto.GroupResponseDto
 import com.babalegends.data.dto.GroupRole
 import com.babalegends.data.dto.MemberResponseDto
+import com.babalegends.data.dto.UpdateGroupRequestDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,8 +30,19 @@ class GroupRepository @Inject constructor(
     private val _activeGroupId = MutableStateFlow<String?>(null)
     val activeGroupId: StateFlow<String?> = _activeGroupId.asStateFlow()
 
+    private val _groupUpdates = MutableSharedFlow<GroupResponseDto>(extraBufferCapacity = 1)
+    val groupUpdates: SharedFlow<GroupResponseDto> = _groupUpdates.asSharedFlow()
     private val _groupMembershipUpdates = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val groupMembershipUpdates: SharedFlow<Unit> = _groupMembershipUpdates.asSharedFlow()
+
+    suspend fun getGroup(groupId: String): GroupResponseDto {
+        return try {
+            groupApi.getGroup(groupId = groupId)
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            throw apiErrorMapper.mapApiError(throwable)
+        }
+    }
 
     suspend fun listMyGroups(): List<GroupResponseDto> {
         return try {
@@ -58,6 +70,27 @@ class GroupRepository @Inject constructor(
             )
             _activeGroupId.value = createdGroup.id
             createdGroup
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            throw apiErrorMapper.mapApiError(throwable)
+        }
+    }
+
+    suspend fun updateGroup(
+        groupId: String,
+        name: String? = null,
+        allowMemberScheduling: Boolean? = null
+    ): GroupResponseDto {
+        return try {
+            val updatedGroup = groupApi.updateGroup(
+                groupId = groupId,
+                request = UpdateGroupRequestDto(
+                    name = name?.trim(),
+                    allowMemberScheduling = allowMemberScheduling
+                )
+            )
+            _groupUpdates.emit(updatedGroup)
+            updatedGroup
         } catch (throwable: Throwable) {
             if (throwable is CancellationException) throw throwable
             throw apiErrorMapper.mapApiError(throwable)

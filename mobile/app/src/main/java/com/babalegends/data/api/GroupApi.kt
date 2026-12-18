@@ -5,6 +5,7 @@ import com.babalegends.data.dto.ChangeRoleRequestDto
 import com.babalegends.data.dto.CreateGroupRequestDto
 import com.babalegends.data.dto.GroupResponseDto
 import com.babalegends.data.dto.MemberResponseDto
+import com.babalegends.data.dto.UpdateGroupRequestDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -14,11 +15,22 @@ import retrofit2.http.Path
 
 interface GroupApi {
 
+    @GET("groups/{groupId}")
+    suspend fun getGroup(
+        @Path("groupId") groupId: String
+    ): GroupResponseDto
+
     @GET("groups")
     suspend fun listMyGroups(): List<GroupResponseDto>
 
     @POST("groups")
     suspend fun createGroup(@Body request: CreateGroupRequestDto): GroupResponseDto
+
+    @PATCH("groups/{groupId}")
+    suspend fun updateGroup(
+        @Path("groupId") groupId: String,
+        @Body request: UpdateGroupRequestDto
+    ): GroupResponseDto
 
     @POST("groups/{groupId}/members")
     suspend fun addGroupMember(

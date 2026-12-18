@@ -106,6 +106,35 @@ class GroupContextController(
             }
         }
         scope.launch {
+            groupRepository.groupUpdates.collect { updatedGroup ->
+                updateState { state ->
+                    state.copy(
+                        groups = state.groups.map { option ->
+                            if (option.id == updatedGroup.id) {
+                                option.copy(
+                                    name = updatedGroup.name,
+                                    allowMemberScheduling = updatedGroup.allowMemberScheduling,
+                                    myRole = updatedGroup.myRole
+                                )
+                            } else {
+                                option
+                            }
+                        },
+                        activeGroupName = if (state.activeGroupId == updatedGroup.id) {
+                            updatedGroup.name
+                        } else {
+                            state.activeGroupName
+                        },
+                        activeGroupRole = if (state.activeGroupId == updatedGroup.id) {
+                            updatedGroup.myRole
+                        } else {
+                            state.activeGroupRole
+                        }
+                    )
+                }
+            }
+        }
+        scope.launch {
             authRepository.loggedUserUpdates.collect { updatedUser ->
                 updateState {
                     it.copy(
