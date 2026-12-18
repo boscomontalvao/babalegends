@@ -18,10 +18,13 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.babalegends.feature.auth.AuthScreen
 import com.babalegends.feature.card.MyCardScreen
+import com.babalegends.feature.group.GroupSettingsScreen
 import com.babalegends.feature.group.MembersScreen
 import com.babalegends.feature.home.HomeScreen
+import com.babalegends.feature.match.EditMatchScreen
 import com.babalegends.feature.match.MatchDetailScreen
 import com.babalegends.feature.match.MatchesScreen
+import com.babalegends.feature.match.ScheduleMatchScreen
 import com.babalegends.feature.match.TeamRevealScreen
 import com.babalegends.feature.match.TeamsOverviewScreen
 import com.babalegends.feature.profile.ProfileScreen
@@ -73,6 +76,14 @@ fun BabaLegendsNavDisplay(
         }
         backStack.removeAll { it is MatchesRoute || it is MembersRoute || it is MyCardRoute }
     }
+
+    val navigateToGroupSettings: (String) -> Unit = { groupId ->
+        val target = GroupSettingsRoute(groupId = groupId)
+        if (backStack.lastOrNull() != target) {
+            backStack.add(target)
+        }
+    }
+
     val navigateToMatches: () -> Unit = {
         backStack.removeAll { it is MembersRoute || it is MyCardRoute }
         if (backStack.lastOrNull() !is MatchesRoute) {
@@ -117,6 +128,7 @@ fun BabaLegendsNavDisplay(
             }
             entry<HomeRoute> {
                 HomeScreen(
+                    onNavigateToGroupSettings = navigateToGroupSettings,
                     onNavigateToMatches = navigateToMatches,
                     onNavigateToMembers = navigateToMembers,
                     onNavigateToMyCard = navigateToMyCard,
@@ -129,13 +141,30 @@ fun BabaLegendsNavDisplay(
                     onNavigateToProfile = navigateToProfile,
                 )
             }
+            entry<GroupSettingsRoute> { route ->
+                GroupSettingsScreen(
+                    groupId = route.groupId,
+                    onBack = {
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
+                        }
+                    }
+                )
+            }
             entry<MatchesRoute> {
                 MatchesScreen(
+                    onNavigateToGroupSettings = navigateToGroupSettings,
                     onNavigateHome = navigateHome,
                     onNavigateToMembers = navigateToMembers,
                     onNavigateToMyCard = navigateToMyCard,
                     onNavigateToMatchDetail = { matchId ->
                         val target = MatchDetailRoute(matchId = matchId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
+                    },
+                    onNavigateToScheduleMatch = { groupId ->
+                        val target = ScheduleMatchRoute(groupId = groupId)
                         if (backStack.lastOrNull() != target) {
                             backStack.add(target)
                         }
@@ -145,6 +174,7 @@ fun BabaLegendsNavDisplay(
             }
             entry<MembersRoute> {
                 MembersScreen(
+                    onNavigateToGroupSettings = navigateToGroupSettings,
                     onNavigateHome = navigateHome,
                     onNavigateToMatches = navigateToMatches,
                     onNavigateToMyCard = navigateToMyCard,
@@ -153,6 +183,7 @@ fun BabaLegendsNavDisplay(
             }
             entry<MyCardRoute> {
                 MyCardScreen(
+                    onNavigateToGroupSettings = navigateToGroupSettings,
                     onNavigateHome = navigateHome,
                     onNavigateToMatches = navigateToMatches,
                     onNavigateToMembers = navigateToMembers,
@@ -176,6 +207,12 @@ fun BabaLegendsNavDisplay(
                             backStack.removeLastOrNull()
                         }
                     },
+                    onEditMatchClick = { matchId ->
+                        val target = EditMatchRoute(matchId = matchId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
+                    },
                     onRevealTeamsClick = { matchId ->
                         val target = TeamRevealRoute(matchId = matchId)
                         if (backStack.lastOrNull() != target) {
@@ -193,6 +230,36 @@ fun BabaLegendsNavDisplay(
                         if (backStack.lastOrNull() != target) {
                             backStack.add(target)
                         }
+                    },
+                )
+            }
+            entry<ScheduleMatchRoute> { route ->
+                ScheduleMatchScreen(
+                    groupId = route.groupId,
+                    onClose = {
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
+                        }
+                    },
+                    onMatchCreated = { createdMatchId ->
+                        backStack.removeAll { it is ScheduleMatchRoute }
+                        val target = MatchDetailRoute(matchId = createdMatchId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
+                    },
+                )
+            }
+            entry<EditMatchRoute> { route ->
+                EditMatchScreen(
+                    matchId = route.matchId,
+                    onClose = {
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
+                        }
+                    },
+                    onMatchUpdated = {
+                        backStack.removeAll { it is EditMatchRoute }
                     },
                 )
             }

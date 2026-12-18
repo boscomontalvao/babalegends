@@ -94,6 +94,7 @@ private const val ATTRIBUTE_NUMBER_FEATURES = "tnum"
 
 @Composable
 fun MyCardScreen(
+    onNavigateToGroupSettings: (String) -> Unit = {},
     onNavigateHome: () -> Unit = {},
     onNavigateToMatches: () -> Unit = {},
     onNavigateToMembers: () -> Unit = {},
@@ -108,7 +109,10 @@ fun MyCardScreen(
         onOpenGroupSelector = viewModel::openGroupSelectorSheet,
         onDismissGroupSelector = viewModel::dismissGroupSelectorSheet,
         onSelectGroup = viewModel::selectActiveGroup,
-        onOpenGroupSettings = {},
+        onOpenGroupSettings = {
+            viewModel.dismissGroupSelectorSheet()
+            uiState.groupContext.activeGroupId?.let(onNavigateToGroupSettings)
+        },
         onOpenCreateGroup = viewModel::openCreateGroupSheet,
         onDismissCreateGroup = viewModel::dismissCreateGroupSheet,
         onCreateGroupNameChange = viewModel::updateCreateGroupName,

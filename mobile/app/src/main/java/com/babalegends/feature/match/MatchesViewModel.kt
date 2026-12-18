@@ -39,6 +39,7 @@ class MatchesViewModel @Inject constructor(
     init {
         loadMatchesData()
         observeActiveGroupChanges()
+        observeGroupUpdates()
         observeMatchUpdates()
         observeLoggedUserUpdates()
     }
@@ -375,6 +376,33 @@ class MatchesViewModel @Inject constructor(
                     }
                 } catch (_: ApiError) {
                     // Keep the last loaded matches list if background refresh fails.
+                }
+            }
+        }
+    }
+
+    private fun observeGroupUpdates() {
+        viewModelScope.launch {
+            groupRepository.groupUpdates.collect { updatedGroup ->
+                _uiState.update { state ->
+                    val updatedOptions = state.groups.map { option ->
+                        if (option.id == updatedGroup.id) {
+                            option.copy(
+                                name = updatedGroup.name,
+                                myRole = updatedGroup.myRole,
+                                allowMemberScheduling = updatedGroup.allowMemberScheduling,
+                            )
+                        } else {
+                            option
+                        }
+                    }
+                    val activeOption = updatedOptions.firstOrNull { it.id == state.activeGroupId }
+                    state.copy(
+                        groups = updatedOptions,
+                        activeGroupName = activeOption?.name ?: state.activeGroupName,
+                        activeGroupRole = activeOption?.myRole ?: state.activeGroupRole,
+                        canScheduleMatches = activeOption?.let(::canGroupSchedule) ?: state.canScheduleMatches,
+                    )
                 }
             }
         }

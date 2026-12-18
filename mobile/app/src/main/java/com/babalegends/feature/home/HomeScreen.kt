@@ -87,6 +87,7 @@ private const val MAX_VISIBLE_CONFIRMED_AVATARS = 5
 
 @Composable
 fun HomeScreen(
+    onNavigateToGroupSettings: (String) -> Unit = {},
     onNavigateToMatches: () -> Unit = {},
     onNavigateToMembers: () -> Unit = {},
     onNavigateToMyCard: () -> Unit = {},
@@ -102,7 +103,10 @@ fun HomeScreen(
         onOpenGroupSelector = viewModel::openGroupSelectorSheet,
         onDismissGroupSelector = viewModel::dismissGroupSelectorSheet,
         onSelectGroup = viewModel::selectActiveGroup,
-        onOpenGroupSettings = {},
+        onOpenGroupSettings = {
+            viewModel.dismissGroupSelectorSheet()
+            uiState.activeGroupId?.let(onNavigateToGroupSettings)
+        },
         onOpenCreateGroup = viewModel::openCreateGroupSheet,
         onDismissCreateGroup = viewModel::dismissCreateGroupSheet,
         onCreateGroupNameChange = viewModel::updateCreateGroupName,

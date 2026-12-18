@@ -43,6 +43,7 @@ class HomeViewModel @Inject constructor(
     init {
         loadHomeData()
         observeActiveGroupChanges()
+        observeGroupUpdates()
         observeMatchUpdates()
         observeLoggedUserUpdates()
     }
@@ -446,6 +447,38 @@ class HomeViewModel @Inject constructor(
             buildNextMatchModel(detail = detail, currentUserId = userId, now = now)
         }
         return nextMatchModel to recentMatchModels
+    }
+
+    private fun observeGroupUpdates() {
+        viewModelScope.launch {
+            groupRepository.groupUpdates.collect { updatedGroup ->
+                _uiState.update { state ->
+                    state.copy(
+                        groups = state.groups.map { option ->
+                            if (option.id == updatedGroup.id) {
+                                option.copy(
+                                    name = updatedGroup.name,
+                                    myRole = updatedGroup.myRole,
+                                    allowMemberScheduling = updatedGroup.allowMemberScheduling,
+                                )
+                            } else {
+                                option
+                            }
+                        },
+                        activeGroupName = if (state.activeGroupId == updatedGroup.id) {
+                            updatedGroup.name
+                        } else {
+                            state.activeGroupName
+                        },
+                        activeGroupRole = if (state.activeGroupId == updatedGroup.id) {
+                            updatedGroup.myRole
+                        } else {
+                            state.activeGroupRole
+                        },
+                    )
+                }
+            }
+        }
     }
 
     private fun observeLoggedUserUpdates() {

@@ -81,6 +81,7 @@ private object MembersDefaults {
 
 @Composable
 fun MembersScreen(
+    onNavigateToGroupSettings: (String) -> Unit = {},
     onNavigateHome: () -> Unit = {},
     onNavigateToMatches: () -> Unit = {},
     onNavigateToMyCard: () -> Unit = {},
@@ -95,7 +96,10 @@ fun MembersScreen(
         onOpenGroupSelector = viewModel::openGroupSelectorSheet,
         onDismissGroupSelector = viewModel::dismissGroupSelectorSheet,
         onSelectGroup = viewModel::selectActiveGroup,
-        onOpenGroupSettings = {},
+        onOpenGroupSettings = {
+            viewModel.dismissGroupSelectorSheet()
+            uiState.groupContext.activeGroupId?.let(onNavigateToGroupSettings)
+        },
         onOpenCreateGroup = viewModel::openCreateGroupSheet,
         onDismissCreateGroup = viewModel::dismissCreateGroupSheet,
         onCreateGroupNameChange = viewModel::updateCreateGroupName,

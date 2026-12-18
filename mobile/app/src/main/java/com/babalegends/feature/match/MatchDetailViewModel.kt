@@ -59,6 +59,7 @@ class MatchDetailViewModel @AssistedInject constructor(
 
     init {
         loadMatchDetail()
+        observeMatchUpdates()
         observeVoteUpdates()
     }
 
@@ -575,6 +576,47 @@ class MatchDetailViewModel @AssistedInject constructor(
                 matchId = matchId,
             ).collect { signature ->
                 _uiState.update { it.copy(revealedTeamIdsSignature = signature) }
+            }
+        }
+    }
+
+    private fun observeMatchUpdates() {
+        viewModelScope.launch {
+            matchRepository.matchUpdates.collect {
+                val loggedUserId = currentUserId ?: return@collect
+                val state = _uiState.value
+                if (
+                    state.isLoading ||
+                    state.isNotFound ||
+                    state.isSubmittingAttendance ||
+                    state.isSubmittingConfirmation
+                ) {
+                    return@collect
+                }
+                try {
+                    val (refreshedDetail, refreshedTeams) = fetchMatchAndTeams()
+                    val votingStatus = fetchVotingStatusIfEligible(
+                        status = refreshedDetail.match.status,
+                        myStatus = refreshedDetail.myStatus,
+                    )
+                    _uiState.update { currentState ->
+                        applyLoadedDataToState(
+                            state = currentState.copy(
+                                votingBanner = resolveVotingBanner(
+                                    matchStatus = refreshedDetail.match.status,
+                                    myStatus = refreshedDetail.myStatus,
+                                    votingStatus = votingStatus,
+                                ),
+                            ),
+                            detail = refreshedDetail,
+                            teams = refreshedTeams,
+                            loggedUserId = loggedUserId,
+                        )
+                    }
+                } catch (error: ApiError) {
+                    if (error is ApiError.Unauthorized) throw error
+                    // Keep the last loaded match detail if background refresh fails.
+                }
             }
         }
     }

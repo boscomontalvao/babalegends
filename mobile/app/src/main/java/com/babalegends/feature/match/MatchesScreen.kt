@@ -78,10 +78,12 @@ import com.babalegends.data.dto.MatchStatus
 
 @Composable
 fun MatchesScreen(
+    onNavigateToGroupSettings: (String) -> Unit = {},
     onNavigateHome: () -> Unit = {},
     onNavigateToMembers: () -> Unit = {},
     onNavigateToMyCard: () -> Unit = {},
     onNavigateToMatchDetail: (String) -> Unit = {},
+    onNavigateToScheduleMatch: (String) -> Unit = {},
     onNavigateToProfile: () -> Unit = {},
     viewModel: MatchesViewModel = hiltViewModel(),
 ) {
@@ -93,7 +95,10 @@ fun MatchesScreen(
         onOpenGroupSelector = viewModel::openGroupSelectorSheet,
         onDismissGroupSelector = viewModel::dismissGroupSelectorSheet,
         onSelectGroup = viewModel::selectActiveGroup,
-        onOpenGroupSettings = {},
+        onOpenGroupSettings = {
+            viewModel.dismissGroupSelectorSheet()
+            uiState.activeGroupId?.let(onNavigateToGroupSettings)
+        },
         onOpenCreateGroup = viewModel::openCreateGroupSheet,
         onDismissCreateGroup = viewModel::dismissCreateGroupSheet,
         onCreateGroupNameChange = viewModel::updateCreateGroupName,
@@ -101,7 +106,9 @@ fun MatchesScreen(
         onSubmitCreateGroup = viewModel::submitCreateGroup,
         onSelectFilter = viewModel::selectFilter,
         onToggleSortDirection = viewModel::toggleSortDirection,
-        onScheduleMatchClick = {},
+        onScheduleMatchClick = {
+            uiState.activeGroupId?.let(onNavigateToScheduleMatch)
+        },
         onViewMatchClick = onNavigateToMatchDetail,
         onNavigateToProfile = onNavigateToProfile,
         onSelectTab = { tab ->
